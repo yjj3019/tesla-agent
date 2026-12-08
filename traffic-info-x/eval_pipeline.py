@@ -45,6 +45,8 @@ def main() -> int:
     for r in rs:
         if r.get("kind") == "evidence":
             errs = check_response.check_evidence(r["text"], r.get("proposal"))
+        elif r.get("kind") == "followup":
+            errs = check_response.check_followup(r["text"])
         else:
             errs = check_response.check(r["text"], r["mode"])
         if bool(errs) == r["valid"]:

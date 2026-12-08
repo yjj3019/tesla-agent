@@ -7,7 +7,12 @@ from pathlib import Path
 D = Path(__file__).parent
 TOOLS = ("weather_get_forecast", "place_search", "highway_plan_route",
          "highway_get_congestion", "highway_get_events", "highway_get_local_traffic",
-         "highway_compare_routes")
+         "highway_compare_routes", "weather_get_highway_points", "highway_get_traffic_summary",
+         "highway_get_travel_forecast", "highway_get_congestion_history", "highway_get_road_speeds",
+         "highway_search_rest_areas", "highway_get_rest_area_details", "highway_list_official_rest_areas",
+         "ev_find_tesla_superchargers", "ev_find_chargers_nearby", "ev_get_regional_rapid_chargers",
+         "ev_get_station_status", "ev_get_availability_pattern", "ev_get_charging_prices",
+         "ev_get_data_coverage", "place_get_info")
 
 
 def run() -> list:

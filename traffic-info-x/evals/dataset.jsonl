@@ -37,3 +37,5 @@
 {"input": "집까지 교통정보 요약해줘", "intent": "route"}
 {"input": "해운대까지 얼마나 걸려", "intent": "none"}
 {"input": "서울에서 부산까지 가는 길 알려줘", "intent": "none"}
+{"input": "근처 충전소 알려줘", "intent": "none"}
+{"input": "휴게소 알려줘", "intent": "none"}

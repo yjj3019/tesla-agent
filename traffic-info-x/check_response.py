@@ -25,7 +25,7 @@ MIN_SAVE_RATIO = 0.05              # 대안 제안: 최소 단축 비율
 NEARBY_S3 = "주변 15킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
 MARKUP = re.compile(r"[*#`•\U0001F300-\U0001FAFF☀-➿]|^\s*(-|\d+[.)])\s", re.M)
-BAD_SPOKEN = re.compile(r"\b(IC|JC|km|KM)\b|[A-Za-z]{2,}IC|[-~()（）]")
+BAD_SPOKEN = re.compile(r"\b(IC|JC|km|KM)\b|\d\s?(?:km|KM|㎞)|/h\b|[A-Za-z]{2,}IC|[-~()（）]")
 ROAD_SUFFIX = r"(고속도로|대로|순환로|로|길|대교|교|터널|IC|JC|나들목|분기점|선)"
 NOT_ROAD = re.compile(r"^(도로|경로|대체로|별로|주로|새로|서로|바로|따로|우선|비교)$|(으로|므로|적으로)$")
 DUR = r"(?:\d+시간(?: \d+분)?|\d+분)"
@@ -259,4 +259,18 @@ def check_evidence(text: str, proposal: str = None) -> list:
         errs.append("3문장 형식 위반 (거리·통행료 차이)")
     if sents[3] != EV4:
         errs.append(f"4문장은 '{EV4}'")
+    return errs
+
+
+def check_followup(text: str) -> list:
+    """후속 질문 답변(8절) 검사: 최대 3문장, 음성 표기·금지 표현, 미확인 상태를 사용 가능으로 말하지 않기."""
+    s = text.strip()
+    errs = _common(s)
+    n = len(_split(s))
+    if not 1 <= n <= 3:
+        errs.append(f"후속 답변은 1~3문장 (현재 {n})")
+    if "UNKNOWN" in s:
+        errs.append("UNKNOWN을 그대로 말함 (상태는 확인되지 않았습니다.)")
+    if re.search(r"(사용|이용) 가능", s) and "확인되지 않" in s:
+        errs.append("미확인 상태를 사용 가능으로 안내함")
     return errs
