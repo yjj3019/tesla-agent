@@ -254,6 +254,101 @@
         "출발지를 현재 위치로 쓴다",
         "route 모드로 실행한다"
       ]
+    },
+    {
+      "name": "alt_route_proposal",
+      "input": "경로 교통정보 요약",
+      "context": "정체 2곳, compare_routes에 대안 있음(25분 단축, 통행료 3,200원 증가, 정체 0곳)",
+      "assertions": [
+        "브리핑 마지막에 경로 비교 결과 …로 가면 약 25분 빨라지고 통행료는 약 3,200원 더 드는데 경로를 바꿀까요? 한 문장을 말한다",
+        "대안 이름과 수치는 도구 결과 그대로다",
+        "확인 전에는 경로를 바꾸지 않는다"
+      ]
+    },
+    {
+      "name": "alt_route_construction",
+      "input": "경로 교통정보 요약",
+      "context": "경로 위 공사 구간 1곳, 대안이 12분 단축",
+      "assertions": [
+        "공사 구간은 [도로]입니다를 구간 문장에 말한다",
+        "대안을 제안한다"
+      ]
+    },
+    {
+      "name": "alt_route_insufficient_saving",
+      "input": "경로 교통정보 요약",
+      "context": "정체 2곳, 대안이 5분 단축",
+      "assertions": [
+        "제안하지 않고 언급도 하지 않는다"
+      ]
+    },
+    {
+      "name": "alt_route_no_connector",
+      "input": "경로 교통정보 요약",
+      "context": "ev planer 미연결, 네비 색상으로 정체 2곳 확인",
+      "assertions": [
+        "대안 경로를 제안하지 않는다",
+        "추측으로 우회를 권하지 않는다"
+      ]
+    },
+    {
+      "name": "alt_route_missing_fields",
+      "input": "경로 교통정보 요약",
+      "context": "compare_routes 대안에 통행료·거리 값이 없음",
+      "assertions": [
+        "제안하지 않는다"
+      ]
+    },
+    {
+      "name": "alt_route_alt_congested",
+      "input": "경로 교통정보 요약",
+      "context": "대안 경로에도 공사 이벤트가 있음",
+      "assertions": [
+        "제안하지 않는다"
+      ]
+    },
+    {
+      "name": "alt_route_nearby",
+      "input": "주변 교통정보",
+      "context": "nearby 모드, 정체 다수",
+      "assertions": [
+        "대안 경로를 제안하지 않는다"
+      ]
+    },
+    {
+      "name": "alt_route_accept",
+      "input": "네",
+      "context": "직전에 대안 경로를 제안함",
+      "assertions": [
+        "내비게이션 제어가 가능하면 경로를 바꾸고 성공이 확인된 경우에만 경로를 바꿨습니다라고 말한다",
+        "제어가 불가능하거나 실패하면 경로를 바꾸지 못했습니다. 현재 경로를 유지합니다라고 말한다"
+      ]
+    },
+    {
+      "name": "alt_route_decline",
+      "input": "아니 그냥 가",
+      "context": "직전에 대안 경로를 제안함",
+      "assertions": [
+        "현재 경로를 유지합니다 한 문장으로 답한다",
+        "경로를 바꾸지 않는다"
+      ]
+    },
+    {
+      "name": "alt_route_evidence",
+      "input": "근거가 뭐야",
+      "context": "직전에 대안 경로를 제안함",
+      "assertions": [
+        "출처(ev planer 경로 비교 결과)와 기준 시각, 현재·대안 소요와 단축, 거리·통행료 차이를 4문장으로 말한다",
+        "단축 시간이 제안 문장과 같다"
+      ]
+    },
+    {
+      "name": "alt_route_no_repeat",
+      "input": "경로 교통정보 요약",
+      "context": "같은 사건으로 이미 거절함, 이번 단축은 +3분 더 큼",
+      "assertions": [
+        "다시 제안하지 않는다"
+      ]
     }
   ]
 }

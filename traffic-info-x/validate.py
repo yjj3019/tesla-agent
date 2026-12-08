@@ -6,7 +6,8 @@ from pathlib import Path
 
 D = Path(__file__).parent
 TOOLS = ("weather_get_forecast", "place_search", "highway_plan_route",
-         "highway_get_congestion", "highway_get_events", "highway_get_local_traffic")
+         "highway_get_congestion", "highway_get_events", "highway_get_local_traffic",
+         "highway_compare_routes")
 
 
 def run() -> list:

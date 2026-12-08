@@ -43,7 +43,10 @@ def main() -> int:
     rs = jsonl(D / "evals/responses.jsonl")
     bad = 0
     for r in rs:
-        errs = check_response.check(r["text"], r["mode"])
+        if r.get("kind") == "evidence":
+            errs = check_response.check_evidence(r["text"], r.get("proposal"))
+        else:
+            errs = check_response.check(r["text"], r["mode"])
         if bool(errs) == r["valid"]:
             bad += 1
             print(f"  FAIL {r['text'][:40]!r}: valid={r['valid']} errs={errs}")

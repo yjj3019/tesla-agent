@@ -142,7 +142,42 @@ A contradiction such as a jam with M = N + 2 fails `check_response.py`.
 | No ETA | `예상 소요는 확인되지 않았습니다.` (never guessed) |
 
 ### Forbidden phrases
-`전 구간`, `모든 구간`, `모든 도로`, `대체로 원활`, `전체적으로 원활`, `이상 없`, `이상 징후`, `문제없`, `확인 중`, detour advice, emoji and markdown. The source of truth is the `forbidden` block in `SKILL.md`.
+`전 구간`, `모든 구간`, `모든 도로`, `대체로 원활`, `전체적으로 원활`, `이상 없`, `이상 징후`, `문제없`, `확인 중`, ungrounded detour advice, emoji and markdown. The source of truth is the `forbidden` block in `SKILL.md`.
+
+## Alternative-route proposals
+
+When congestion is heavy or the route contains roadwork, the skill proposes an alternative **only when evidence supports it**. No guessing and no generic "take a detour" advice.
+
+### Conditions (all must hold)
+| Condition | Rule |
+|-----------|------|
+| Need | 2+ jams, 1 jam caused by an accident, or 1+ roadwork segments on the route |
+| Source | `highway_compare_routes` from `ev planer` (within 30 min) returns the alternative's name, time, distance, toll and jam count |
+| Benefit | saves **10+ minutes and 5%+ of the trip time** |
+| Safety | the alternative has no more jams than the current route and no roadwork/accident on it |
+| Same basis | both routes compared in the same call at the same time |
+
+Navigation colors, public sites, X and model guesses are not evidence. Without a working `ev planer` there is no proposal, and none in nearby mode.
+
+### Conversation flow
+```text
+[last sentence of the briefing]
+경로 비교 결과 중부고속도로로 가면 약 25분 빨라지고 통행료는 약 3,200원 더 드는데 경로를 바꿀까요?
+
+user "네" (yes)     → change route (only if navigation control works and succeeds: "경로를 …로 바꿨습니다.")
+user "아니" (no)    → "현재 경로를 유지합니다."
+user "근거" (why)   → 4-sentence evidence below
+```
+
+Evidence (4 sentences):
+> 근거는 ev planer 경로 비교 결과이고 오후 3시 5분 기준입니다. 현재 경로는 1시간 20분이고 대안은 55분이라 25분 단축됩니다. 거리는 약 12킬로미터 늘고 통행료는 약 3,200원 늘어납니다. 경로를 바꿀까요?
+
+### Safety rules
+- **The route is never changed without an explicit yes.**
+- A toll increase is always stated. Names and numbers are taken verbatim from the tool result.
+- If the change fails or Grok has no navigation control, it says so (`경로를 바꾸지 못했습니다. 현재 경로를 유지합니다.`) instead of pretending.
+- After a refusal, the same event is not proposed again unless the saving grows by 10+ minutes.
+- The thresholds (10 min, 5%) are heuristics; tune them with in-vehicle results (`MIN_SAVE_MIN`, `MIN_SAVE_RATIO` in `check_response.py`).
 
 ## ev planer connector
 
@@ -150,7 +185,7 @@ The primary data source. Only tools from the server named `ev planer` (`ev_plane
 
 | Mode | Parallel tools | Purpose |
 |------|----------------|---------|
-| route | `weather_get_forecast` (start and destination), `highway_plan_route`, `highway_get_congestion`, `highway_get_events` | weather, route and ETA, congested segments, incident causes |
+| route | `weather_get_forecast` (start and destination), `highway_plan_route`, `highway_get_congestion`, `highway_get_events`, `highway_compare_routes` | weather, route and ETA, congested segments, incident causes, alternative-route evidence |
 | nearby | `weather_get_forecast`, `highway_get_local_traffic` (15 km), `highway_get_events` | weather, local congestion, causes |
 
 - `place_search` is called first only when the destination is a name without coordinates.
@@ -229,6 +264,7 @@ To change rules, edit only `SKILL.md`: the checking code reads the `triggers` an
 
 ## Known limitations
 - **No in-vehicle testing yet**: it is unverified that Grok follows this procedure or answers within 8 seconds (`TEST_LOG.md` is empty).
+- **Alternative routes**: the actual fields of `highway_compare_routes` (alternative name, toll, jam count, …) and whether Grok can change the navigation route are unverified. Without that control, a confirmed proposal ends with a failure notice.
 - **Connector response format unverified**: the tool mapping is based on tool descriptions, not on real responses.
 - **In-car Grok support unverified**: skill installation, connector support, access to navigation segment colors and destination coordinates, and whether a marketplace-style install exists.
 - **Scope**: Grok only; other agents are untested.
