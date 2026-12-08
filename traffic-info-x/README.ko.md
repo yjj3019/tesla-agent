@@ -184,7 +184,7 @@ N은 경로 소요 시간이고, M = N + 지연입니다.
 
 | 모드 | 병렬 호출 도구 | 용도 |
 |------|----------------|------|
-| route | `weather_get_forecast`(출발·목적지 각 1회), `highway_plan_route`, `highway_get_congestion`, `highway_get_events`, `highway_compare_routes`, `weather_get_highway_points` | 날씨, 경로·소요, 정체 구간, 사고·공사 원인, 대안 경로 근거 |
+| route | 1단계(병렬): `weather_get_forecast`(출발·목적지 각 1회), `highway_plan_route`, `highway_get_congestion`, `highway_get_events`. 2단계(대안 제안 조건이 성립할 때만): `highway_compare_routes`. `weather_get_highway_points`는 90분 이상인데 목적지 날씨가 실패했을 때만 | 날씨, 경로·소요, 정체 구간, 사고·공사 원인, 대안 경로 근거 |
 | nearby | `weather_get_forecast`, `highway_get_local_traffic`(반경 15km), `highway_get_events` | 날씨, 주변 혼잡, 원인 |
 
 - 목적지가 이름만 있을 때만 `place_search`를 먼저 호출합니다.

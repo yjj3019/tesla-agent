@@ -185,7 +185,7 @@ The primary data source. Only tools from the server named `ev planer` (`ev_plane
 
 | Mode | Parallel tools | Purpose |
 |------|----------------|---------|
-| route | `weather_get_forecast` (start and destination), `highway_plan_route`, `highway_get_congestion`, `highway_get_events`, `highway_compare_routes`, `weather_get_highway_points` | weather, route and ETA, congested segments, incident causes, alternative-route evidence |
+| route | stage 1 (parallel): `weather_get_forecast` (start and destination), `highway_plan_route`, `highway_get_congestion`, `highway_get_events`. Stage 2, only when jams or roadwork qualify for a proposal: `highway_compare_routes`. `weather_get_highway_points` only if the destination weather failed on a 90-minute-plus trip | weather, route and ETA, congested segments, incident causes, alternative-route evidence |
 | nearby | `weather_get_forecast`, `highway_get_local_traffic` (15 km), `highway_get_events` | weather, local congestion, causes |
 
 - `place_search` is called first only when the destination is a name without coordinates.
