@@ -1,0 +1,42 @@
+# tesla-agent
+
+[English](README.md) | **한국어**
+
+**테슬라 차량 Grok**용 프롬프트와 스킬 모음입니다. Grok 전용이며 Claude, ChatGPT 등 다른 에이전트는 지원 대상이 아닙니다.
+
+| 경로 | 내용 |
+|------|------|
+| [`traffic-info-x/`](traffic-info-x/README.ko.md) | 교통 음성 브리핑 스킬. `ev planer` 커넥터로 날씨·경로·정체·사고를 수집해 정확히 3문장으로 말합니다. |
+| [`tesla-agent/`](tesla-agent/) | 교통 요청을 스킬로 연결하는 시스템 프롬프트(`AGENT.md`). |
+
+## 설치
+
+```bash
+git clone https://github.com/yjj3019/tesla-agent.git
+cd tesla-agent/traffic-info-x
+./install.sh
+```
+
+설치 후 Grok을 재시작하세요. 다른 방법(GitHub 주소로 Grok에 설치 요청, 수동 복사)과 제거 방법은 [`traffic-info-x/README.ko.md`](traffic-info-x/README.ko.md#설치)를 보세요. Grok에 마켓플레이스 형태의 설치 방식이 있는지는 확인하지 못했습니다.
+
+## 사용
+
+| 말하기 | 모드 |
+|--------|------|
+| **경로 교통정보 요약** | route (권장) |
+| **교통정보 요약** | 목적지가 있으면 route, 없으면 nearby |
+| **주변 교통정보** | nearby (반경 15km) |
+
+`교통정보를 요약해줘`처럼 띄어쓰기·조사 변형도 인식하고, `교통정보` 단독은 실행되지 않습니다. 출력 형식과 폴백 등 자세한 내용은 [`traffic-info-x/README.ko.md`](traffic-info-x/README.ko.md)를 보세요.
+
+## 검증
+
+```bash
+cd traffic-info-x && python3 eval_pipeline.py
+```
+
+## 현재 상태
+구조, 트리거, 응답 형식은 자동 검사로 확인했습니다. 실차 테스트와 실제 `ev planer` 호출은 아직 하지 않았습니다.
+
+## 라이선스
+[MIT](LICENSE)

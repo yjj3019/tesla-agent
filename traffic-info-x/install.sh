@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# traffic-info-x 설치 스크립트 (로컬 체크아웃에서 실행)
+# traffic-info-x (Grok 스킬) 설치 스크립트 — 로컬 체크아웃에서 실행
 # 사용: ./install.sh [스킬 디렉터리]
 set -euo pipefail
 
@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
 TARGET_DIR="${1:-}"
 if [[ -z "$TARGET_DIR" ]]; then
-  for d in "$HOME/.grok/skills" "$HOME/.claude/skills" "./skills"; do
+  for d in "$HOME/.grok/skills" "./skills"; do
     [[ -d "$d" ]] && { TARGET_DIR="$d"; break; }
   done
 fi
