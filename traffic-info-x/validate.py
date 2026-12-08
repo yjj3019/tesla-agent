@@ -18,11 +18,15 @@ def run() -> list:
         errs.append("name != traffic-info-x")
     if len(fm.get("description", "")) < 20:
         errs.append("description 누락/짧음")
-    for ref in ("references/details.md", "references/sources.md"):
+    for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md"):
         if not (D / ref).exists():
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
             errs.append(f"SKILL.md가 {ref}를 참조하지 않음")
+    for tool in ("weather_get_forecast", "place_search", "highway_plan_route",
+                 "highway_get_congestion", "highway_get_events", "highway_get_local_traffic"):
+        if tool not in (D / "references/ev-planer.md").read_text(encoding="utf-8"):
+            errs.append(f"ev-planer.md에 도구 없음: {tool}")
     for f in ("triggers.py", "evals/dataset.jsonl", "evals/triggers.json",
               "evals/responses.jsonl"):
         if not (D / f).exists():
