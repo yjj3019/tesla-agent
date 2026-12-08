@@ -15,7 +15,7 @@ def _block(name):
 
 FORBIDDEN = _block("forbidden")
 MODES = ("route", "nearby")
-LONG_MIN = 90                      # 분. 이상이고 정체·서행이 있으면 5문장
+LONG_MIN = 90                      # 분. 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저, 5~7문장)
 FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
 FALLBACK_SEG = {"route": "네비 색상은 확인되지 않았습니다.",
                 "nearby": "주변 구간 정보는 확인되지 않았습니다."}
@@ -31,10 +31,16 @@ NOT_ROAD = re.compile(r"^(도로|경로|대체로|별로|주로|새로|서로|�
 DUR = r"(?:\d+시간(?: \d+분)?|\d+분)"
 TEMP = r"섭씨 (?:영하 )?\d+도"
 WEATHER = re.compile(rf"^날씨는 \S+( \S+)* {TEMP}입니다\.$")
-WEATHER2 = re.compile(rf"^날씨는 .+ {TEMP}이고 \S+는 .+ {TEMP}입니다\.$")
+WEATHER2 = re.compile(rf"^날씨는 .+ {TEMP}이고 \S+(?:은|는) .+ {TEMP}입니다\.$")
 ETA3 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸립니다\.$")
 ETA5 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸리고 도착은 (?:오전|오후) \d{{1,2}}시(?: \d{{1,2}}분)? 무렵입니다\.$")
-HEAD = re.compile(r"^경로에 (?:정체 (\d+)곳(?:과 서행 (\d+)곳)?|서행 (\d+)곳)이 있습니다\.$")
+HEAD = re.compile(r"^경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
+HEAD_NONE = "경로에 정체, 서행, 공사 구간은 없습니다."
+OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
+OVERVIEW_NONE = "경로 거리와 통행료는 확인되지 않았습니다."
+CAUSE_NONE2 = "원인은 확인되지 않았습니다."
+CHARGE = re.compile(r"^충전 권장 정류장은 .+이고 현재 위치에서 약 \d+킬로미터입니다\.$")
+LOC = re.compile(r"나들목|분기점|부근|터널|대교|구간|방향")
 PROPOSAL = re.compile(rf"^경로 비교 결과 (.+)로 가면 약 ({DUR}) 빨라(?:지고 통행료는 약 ([\d,]+)원 더 드는데|지는데) 경로를 바꿀까요\?$")
 EV1 = re.compile(r"^근거는 ev planer 경로 비교 결과이고 (?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 기준입니다\.$")
 EV2 = re.compile(rf"^현재 경로는 ({DUR})이고 대안은 ({DUR})이라 ({DUR}) 단축됩니다\.$")
@@ -59,13 +65,18 @@ def _roads(s):
     return out
 
 
-def _segments(s):
-    """구간 문장에서 (정체 항목 수, 서행 항목 수, 공사 항목 수)."""
+def _items(s):
+    """구간 문장에서 (정체 항목, 서행 항목, 공사 항목) 목록."""
     jam = re.search(r"정체 구간은 (.+?)(?:이고 (?:서행|공사) 구간은 |이며 |입니다\.)", s)
     slow = re.search(r"서행 구간은 (.+?)(?:이고 공사 구간은 |입니다\.)", s)
     cons = re.search(r"공사 구간은 (.+?)입니다\.", s)
-    n = lambda m: len(m.group(1).split(", ")) if m else 0
-    return n(jam), n(slow), n(cons)
+    it = lambda m: m.group(1).split(", ") if m else []
+    return it(jam), it(slow), it(cons)
+
+
+def _segments(s):
+    """구간 문장에서 (정체 항목 수, 서행 항목 수, 공사 항목 수)."""
+    return tuple(len(x) for x in _items(s))
 
 
 def _need_gap(jam, slow, cons, plain):
@@ -133,12 +144,12 @@ def check(text: str, mode: str) -> list:
         sents = sents[:-1]
         if any(x.endswith("?") for x in sents):
             errs.append("물음표 문장은 마지막 제안 문장 1개뿐이어야 함")
-    if len(sents) not in (3, 5):
-        errs.append(f"문장 수 {len(sents)} (3 또는 5, 대안 제안 시 +1)")
+    if len(sents) not in (3, 5, 6, 7):
+        errs.append(f"문장 수 {len(sents)} (3, 장거리 5~7, 대안 제안 시 +1)")
         return errs
 
     s1 = sents[0]
-    if not (s1 == FALLBACK_WEATHER or WEATHER.match(s1) or (len(sents) == 5 and WEATHER2.match(s1))):
+    if len(sents) == 3 and not (s1 == FALLBACK_WEATHER or WEATHER.match(s1)):
         errs.append("1문장 형식 위반 (날씨는 [상태] 섭씨 [영하 ]N도입니다.)")
 
     n_min = None
@@ -164,43 +175,62 @@ def check(text: str, mode: str) -> list:
                         errs.append(f"ETA 지연 부족: 구간 문장 기준 M-N ≥ {need}분 필요 (현재 {mm - n_min})")
                     if mm - n_min > 30:
                         errs.append("ETA 지연 30분 초과")
-                    if n_min >= LONG_MIN and (jam or slow):
-                        errs.append(f"예상 {LONG_MIN}분 이상이고 정체·서행이 있으면 5문장 형식 필요")
+                    if n_min >= LONG_MIN:
+                        errs.append(f"예상 {LONG_MIN}분 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저, 5문장 이상) 필요")
         base_text = " ".join(sents)
-    else:  # 5문장 (장거리, route 전용)
+    else:  # 장거리(결론 먼저): 소요, 총평, 구간, 원인, 날씨, [경로 개요], [충전 권장]. route 전용
         if mode != "route":
-            errs.append("nearby는 5문장을 쓰지 않음")
+            errs.append("nearby는 장거리 형식을 쓰지 않음")
             return errs
+        m = ETA5.match(sents[0]) or ETA3.match(sents[0])
+        if not m:
+            errs.append("1문장은 소요·도착 (예상 N에서 M 걸리고 도착은 … 무렵입니다.)")
         h = HEAD.match(sents[1])
-        if not h:
+        if not h and sents[1] != HEAD_NONE:
             errs.append("2문장 총평 형식 위반 (경로에 정체 N곳과 서행 M곳이 있습니다.)")
         seg = sents[2]
-        if not re.search(r"(정체|서행) 구간은", seg) or not _roads(seg):
+        plain = bool(GOOD_ROAD.match(seg))
+        if not plain and not re.search(r"(정체|서행|공사) 구간은", seg):
             errs.append("3문장 구간 형식 위반")
-        jam, slow, cons = _segments(seg)
+        if not _roads(seg):
+            errs.append("3문장에 도로명 없음")
+        ji, si, ci = _items(seg)
+        jam, slow, cons = len(ji), len(si), len(ci)
+        for it in ji + si + ci:
+            if not LOC.search(it):
+                errs.append(f"구간 항목에 위치(나들목·분기점·부근 등) 없음: {it}")
         if h:
-            k = int(h.group(1) or 0)
-            l = int(h.group(2) or h.group(3) or 0)
-            if k < jam or l < slow:
+            cnt = {"정체": 0, "서행": 0, "공사": 0}
+            for k, v in re.findall(r"(정체|서행|공사) (\d+)곳", h.group(1)):
+                cnt[k] = int(v)
+            if cnt["정체"] < jam or cnt["서행"] < slow or cnt["공사"] < cons:
                 errs.append("총평의 곳 수가 구간 문장의 항목 수보다 적음")
         if jam > 5 or slow > 3:
             errs.append("구간 개수 한도 초과 (정체 5, 서행 3)")
-        if sents[3] != NO_CAUSE and not (sents[3].startswith("원인은 ") and sents[3].endswith("입니다.")):
+        if sents[3] not in (NO_CAUSE, CAUSE_NONE2) and not (sents[3].startswith("원인은 ") and sents[3].endswith("입니다.")):
             errs.append("4문장은 '원인은 …입니다.' 또는 확인된 사고나 공사는 없습니다.")
-        m = ETA5.match(sents[4]) or ETA3.match(sents[4])
-        if not m:
-            errs.append("5문장이 소요·도착 형식 아님")
-        else:
+        if not (sents[4] == FALLBACK_WEATHER or WEATHER.match(sents[4]) or WEATHER2.match(sents[4])):
+            errs.append("5문장 날씨 형식 위반 (날씨는 … 섭씨 N도이고 [목적지]는 … 섭씨 N도입니다.)")
+        rest = sents[5:]
+        if rest and OVERVIEW.match(rest[0]) and (re.search(r"킬로미터|원", rest[0]) or rest[0] == OVERVIEW_NONE):
+            rest = rest[1:]
+        elif rest and rest[0] == OVERVIEW_NONE:
+            rest = rest[1:]
+        if rest and CHARGE.match(rest[0]):
+            rest = rest[1:]
+        if rest:
+            errs.append(f"장거리 형식의 6~7문장은 [경로 개요(거리·통행료)], [충전 권장] 순서만 가능: {rest[0][:20]}")
+        if m:
             n_min, mm = to_min(m.group(1)), to_min(m.group(2))
             if mm < n_min:
                 errs.append("ETA 범위 N > M")
-            need = _need_gap(jam, slow, cons, False)
+            need = _need_gap(jam, slow, cons, plain)
             if mm - n_min < need:
                 errs.append(f"ETA 지연 부족: 구간 문장 기준 M-N ≥ {need}분 필요 (현재 {mm - n_min})")
             if mm - n_min > 30:
                 errs.append("ETA 지연 30분 초과")
             if n_min < LONG_MIN:
-                errs.append(f"5문장은 예상 {LONG_MIN}분 이상일 때만 사용")
+                errs.append(f"장거리 형식은 예상 {LONG_MIN}분 이상일 때만 사용")
         base_text = " ".join(sents)
 
     if proposal is not None:

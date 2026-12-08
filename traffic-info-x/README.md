@@ -95,7 +95,7 @@ The briefing is heard, not read, so it uses **one of two formats** depending on 
 | Situation | Format |
 |-----------|--------|
 | nearby, route under 90 min, or no segment/ETA data | **3 sentences** |
-| route of 90 min or more with congestion or slowdowns | **5 sentences** |
+| route of 90 min or more with segment data | **5 to 7 sentences, ETA first** |
 
 ### 3 sentences (short trips)
 ```text
@@ -105,16 +105,27 @@ The briefing is heard, not read, so it uses **one of two formats** depending on 
 ```
 Example: `날씨는 맑음 섭씨 14도입니다. 정체 구간은 경부고속도로이며 원인은 사고입니다. 예상 42분에서 50분 걸립니다.`
 
-### 5 sentences (long trips)
+### Long trips (ETA first, 5 to 7 sentences)
+The order that scored best in the simulation (`simulate.py`): the ETA and the jams first, context such as weather, overview and charging after.
 ```text
-날씨는 [cond] 섭씨 [t]도이고 [destination]는 [cond] 섭씨 [t]도입니다.   ← weather at start and destination
-경로에 정체 [K]곳과 서행 [L]곳이 있습니다.                              ← headline
-정체 구간은 [A], [B]이고 서행 구간은 [C]입니다.                         ← in driving order, up to 5 jams and 3 slowdowns
-원인은 [segment]의 [accident], [segment]의 [roadwork]입니다.             ← or "확인된 사고나 공사는 없습니다."
-예상 [N]에서 [M] 걸리고 도착은 [오후 H시 M분] 무렵입니다.                ← arrival part omitted if the time is unknown
+예상 [N]에서 [M] 걸리고 도착은 [오후 H시 M분] 무렵입니다.               ← ETA and arrival
+경로에 정체 [K]곳, 서행 [L]곳과 공사 [M]곳이 있습니다.                  ← headline (zero items omitted)
+정체 구간은 [A], [B]이고 서행 구간은 [C]이고 공사 구간은 [D]입니다.      ← segments in driving order; every item carries a location (interchange, junction, near ...)
+원인은 [구간]의 [사고], [구간]의 [공사]입니다.                           ← or "확인된 사고나 공사는 없습니다."
+날씨는 [상태] 섭씨 [기온]도이고 [목적지]는 [상태] 섭씨 [기온]도입니다.    ← weather at start and destination
+거리는 약 [N]킬로미터이고 통행료는 약 [금액]원입니다.                    ← optional: only if the value exists and the budget allows
+충전 권장 정류장은 [이름]이고 현재 위치에서 약 [N]킬로미터입니다.         ← optional: first recommended stop from highway_plan_route
 ```
 Example (Gimpo → Haeundae):
-> 날씨는 흐림 섭씨 6도이고 해운대는 맑음 섭씨 9도입니다. 경로에 정체 2곳과 서행 1곳이 있습니다. 정체 구간은 경부고속도로 신탄진 나들목에서 남청주 나들목 구간, 중부내륙고속도로 칠곡 나들목 부근이고 서행 구간은 경부고속도로 대구 부근입니다. 원인은 경부고속도로 신탄진 나들목 부근의 사고입니다. 예상 4시간 57분에서 5시간 12분 걸리고 도착은 오후 3시 20분 무렵입니다.
+> 예상 4시간 57분에서 5시간 12분 걸리고 도착은 오후 3시 20분 무렵입니다. 경로에 정체 2곳과 서행 1곳이 있습니다. 정체 구간은 경부고속도로 신탄진 나들목에서 남청주 나들목 구간, 중부내륙고속도로 칠곡 나들목 부근이고 서행 구간은 경부고속도로 대구 부근입니다. 원인은 경부고속도로 신탄진 나들목 부근의 사고입니다. 날씨는 흐림 섭씨 6도이고 해운대는 맑음 섭씨 9도입니다. 거리는 약 412킬로미터이고 통행료는 약 24,500원입니다.
+
+The speaking budget is about 35 seconds. Beyond it, the distance and toll, the destination weather and the charging sentence are dropped in that order. ETA, headline, segments and causes are never dropped, and the alternative-route proposal is always last. A segment with no known location (for example `공사 구간은 경부선입니다.`) is not spoken.
+
+### Format simulation
+```bash
+python3 simulate.py
+```
+It applies four formats to eight synthetic scenarios and compares information coverage, speaking time and time to the first critical fact. The speaking rate (5.5 syllables per second), the information weights and the budget are **assumptions**; real TTS and driver comprehension are not measured. Confirm in a vehicle with `TEST_LOG.md`.
 
 ### Speaking rules (TTS)
 - 60 minutes or more is spoken as `4시간 57분`, never `297분`.
