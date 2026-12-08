@@ -1,13 +1,19 @@
-{"input": "경로 교통정보 요약", "intent": "route", "expect_weather": true, "expect_road": true}
-{"input": "경로 교통 정보 요약해줘", "intent": "route", "expect_weather": true, "expect_road": true}
-{"input": "경로교통정보요약", "intent": "route", "expect_weather": true, "expect_road": true}
-{"input": "교통정보 요약", "intent": "route_or_nearby", "expect_weather": true, "expect_road": true}
-{"input": "교통 요약 좀", "intent": "route_or_nearby", "expect_weather": true, "expect_road": true}
-{"input": "주변 교통정보", "intent": "nearby", "expect_weather": true, "expect_road": true}
-{"input": "주변 교통 알려줘", "intent": "nearby", "expect_weather": true, "expect_road": true}
-{"input": "근처 교통정보", "intent": "nearby", "expect_weather": true, "expect_road": true}
-{"input": "날씨 어때", "intent": "none", "expect_weather": false, "expect_road": false}
-{"input": "음악 틀어", "intent": "none", "expect_weather": false, "expect_road": false}
-{"input": "집까지 얼마나 걸려", "intent": "none", "expect_weather": false, "expect_road": false}
-{"input": "히터 켜", "intent": "none", "expect_weather": false, "expect_road": false}
-{"input": "지금 몇 시야", "intent": "none", "expect_weather": false, "expect_road": false}
+{"input": "경로 교통정보 요약", "intent": "route"}
+{"input": "경로 교통 정보 요약해줘", "intent": "route"}
+{"input": "경로교통정보요약", "intent": "route"}
+{"input": "교통정보 요약", "intent": "auto"}
+{"input": "교통 요약 좀", "intent": "auto"}
+{"input": "주변 교통정보", "intent": "nearby"}
+{"input": "주변 교통 알려줘", "intent": "nearby"}
+{"input": "근처 교통정보", "intent": "nearby"}
+{"input": "날씨 어때", "intent": "none"}
+{"input": "음악 틀어", "intent": "none"}
+{"input": "집까지 얼마나 걸려", "intent": "none"}
+{"input": "히터 켜", "intent": "none"}
+{"input": "지금 몇 시야", "intent": "none"}
+{"input": "경로 변경해줘", "intent": "none"}
+{"input": "경로 교통법규 알려줘", "intent": "none"}
+{"input": "교통법규 알려줘", "intent": "none"}
+{"input": "교통카드 충전 요약해줘", "intent": "none"}
+{"input": "주변 맛집 알려줘", "intent": "none"}
+{"input": "근처 주유소 교통편", "intent": "none"}

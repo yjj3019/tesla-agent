@@ -1,23 +1,36 @@
 #!/usr/bin/env python3
-"""Simple validation runner for traffic-info-x skill."""
-import subprocess
+"""스킬 구조 검증 (외부 경로 의존 없음). 사용: python3 validate.py"""
+import re
 import sys
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).parent
-VALIDATOR = "/usr/share/grok/bundled-skills/bundled__postmortem/scripts/validate-skill.py"
+D = Path(__file__).parent
 
-def main():
-    print("Running traffic-info-x skill validation...")
-    result = subprocess.run(
-        [sys.executable, VALIDATOR, str(SKILL_DIR)],
-        capture_output=True,
-        text=True
-    )
-    print(result.stdout)
-    if result.stderr:
-        print(result.stderr, file=sys.stderr)
-    return result.returncode
+
+def run() -> list:
+    errs = []
+    md = (D / "SKILL.md").read_text(encoding="utf-8")
+    m = re.match(r"---\n(.*?)\n---\n", md, re.S)
+    if not m:
+        return ["SKILL.md frontmatter 없음"]
+    fm = dict(re.findall(r"^(\w+):\s*(.+)$", m.group(1), re.M))
+    if fm.get("name", "").strip('"') != "traffic-info-x":
+        errs.append("name != traffic-info-x")
+    if len(fm.get("description", "")) < 20:
+        errs.append("description 누락/짧음")
+    for ref in ("references/details.md", "references/sources.md"):
+        if not (D / ref).exists():
+            errs.append(f"파일 없음: {ref}")
+        if ref not in md:
+            errs.append(f"SKILL.md가 {ref}를 참조하지 않음")
+    for f in ("triggers.py", "evals/dataset.jsonl", "evals/triggers.json",
+              "evals/responses.jsonl"):
+        if not (D / f).exists():
+            errs.append(f"파일 없음: {f}")
+    return errs
+
 
 if __name__ == "__main__":
-    sys.exit(main())
+    e = run()
+    print("OK" if not e else "\n".join("FAIL: " + x for x in e))
+    sys.exit(1 if e else 0)

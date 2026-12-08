@@ -1,68 +1,59 @@
 #!/usr/bin/env python3
-"""Automated eval pipeline for traffic-info-x skill."""
+"""로컬 평가: 구조 검증, 트리거 정확도, 응답 규격 검사. 실패 시 exit 1.
+LLM 실행이 필요한 evals.json assertion은 수동 평가 대상이다(TEST_LOG.md)."""
 import json
-import subprocess
 import sys
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).parent
-EVALS_PATH = SKILL_DIR / "evals" / "evals.json"
-TRIGGERS_PATH = SKILL_DIR / "evals" / "triggers.json"
-VALIDATOR = "/usr/share/grok/bundled-skills/bundled__postmortem/scripts/validate-skill.py"
+import check_response
+import triggers
+import validate
 
-def run_validator():
-    print("=== Skill Structure Validation ===")
-    result = subprocess.run(
-        [sys.executable, VALIDATOR, str(SKILL_DIR)],
-        capture_output=True, text=True
-    )
-    print(result.stdout)
-    if result.returncode != 0:
-        print(result.stderr)
-        return False
-    return True
+D = Path(__file__).parent
 
-def load_json(path):
-    if not path.exists():
-        print(f"Missing: {path}")
-        return None
-    with open(path) as f:
-        return json.load(f)
 
-def summarize_evals():
-    print("\n=== Eval Cases Summary ===")
-    evals = load_json(EVALS_PATH)
-    if not evals:
-        return
-    cases = evals.get("test_cases", [])
-    print(f"Total test cases: {len(cases)}")
-    for i, case in enumerate(cases, 1):
-        name = case.get("name", f"case_{i}")
-        assertions = len(case.get("assertions", []))
-        print(f"  {i}. {name} ({assertions} assertions)")
+def jsonl(p):
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
 
-def summarize_triggers():
-    print("\n=== Trigger Cases Summary ===")
-    triggers = load_json(TRIGGERS_PATH)
-    if not triggers:
-        return
-    cases = triggers.get("test_cases", [])
-    true_count = sum(1 for c in cases if c.get("should_trigger"))
-    false_count = len(cases) - true_count
-    print(f"Total triggers: {len(cases)} (should_trigger: {true_count}, negative: {false_count})")
 
-def main():
-    print("Running Automated Eval Pipeline for traffic-info-x\n")
-    ok = run_validator()
-    summarize_evals()
-    summarize_triggers()
-    print("\n=== Pipeline Complete ===")
-    if ok:
-        print("✅ Structure validation PASS")
-        print("ℹ️  Assertion execution requires runtime skill invocation (manual or CI integration)")
-    else:
-        print("❌ Structure validation FAIL")
-        sys.exit(1)
+def main() -> int:
+    fails = 0
+    print("== 구조 검증")
+    errs = validate.run()
+    for e in errs:
+        print("  FAIL", e)
+    fails += len(errs)
+
+    print("== 트리거 (dataset.jsonl + triggers.json)")
+    cases = [(r["input"], None if r["intent"] == "none" else r["intent"])
+             for r in jsonl(D / "evals/dataset.jsonl")]
+    for c in json.loads((D / "evals/triggers.json").read_text(encoding="utf-8"))["test_cases"]:
+        cases.append((c["input"], "any" if c["should_trigger"] else None))
+    bad = 0
+    for text, want in cases:
+        got = triggers.classify(text)
+        ok = (got is None) if want is None else (got is not None if want == "any" else got == want)
+        if not ok:
+            bad += 1
+            print(f"  FAIL {text!r}: expect={want} got={got}")
+    print(f"  {len(cases) - bad}/{len(cases)} 통과")
+    fails += bad
+
+    print("== 응답 규격 (responses.jsonl)")
+    rs = jsonl(D / "evals/responses.jsonl")
+    bad = 0
+    for r in rs:
+        errs = check_response.check(r["text"], r["mode"])
+        if bool(errs) == r["valid"]:
+            bad += 1
+            print(f"  FAIL {r['text'][:40]!r}: valid={r['valid']} errs={errs}")
+    print(f"  {len(rs) - bad}/{len(rs)} 통과")
+    fails += bad
+
+    print("== 실차/LLM 평가: evals.json·TEST_LOG.md (수동)")
+    print("PASS" if not fails else f"FAIL ({fails})")
+    return 1 if fails else 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

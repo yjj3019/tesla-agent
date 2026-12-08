@@ -1,60 +1,34 @@
 #!/usr/bin/env bash
-# install.sh — Automated installer for traffic-info-x skill
-# Usage:
-#   ./install.sh
-#   ./install.sh /path/to/skills/dir
-#   curl -fsSL https://raw.githubusercontent.com/<owner>/traffic-info-x/main/install.sh | bash
-
+# traffic-info-x 설치 스크립트 (로컬 체크아웃에서 실행)
+# 사용: ./install.sh [스킬 디렉터리]
 set -euo pipefail
 
 SKILL_NAME="traffic-info-x"
-DEFAULT_DIRS=(
-  "$HOME/.grok/skills"
-  "$HOME/.claude/skills"
-  "./skills"
-)
+RUNTIME_FILES=(SKILL.md references)   # 런타임에 필요한 파일만 복사
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+[[ -f "$SCRIPT_DIR/SKILL.md" ]] || { echo "SKILL.md가 없습니다. 저장소를 clone한 뒤 그 안에서 실행하세요." >&2; exit 1; }
 
 TARGET_DIR="${1:-}"
-
-echo "=== Traffic Info X Skill Installer ==="
-
-# Detect target directory
 if [[ -z "$TARGET_DIR" ]]; then
-  for dir in "${DEFAULT_DIRS[@]}"; do
-    if [[ -d "$dir" ]]; then
-      TARGET_DIR="$dir"
-      break
-    fi
+  for d in "$HOME/.grok/skills" "$HOME/.claude/skills" "./skills"; do
+    [[ -d "$d" ]] && { TARGET_DIR="$d"; break; }
   done
 fi
+TARGET_DIR="${TARGET_DIR:-$HOME/.grok/skills}"
+mkdir -p "$TARGET_DIR"
+DEST="$(cd "$TARGET_DIR" && pwd -P)/$SKILL_NAME"
 
-if [[ -z "$TARGET_DIR" ]]; then
-  TARGET_DIR="$HOME/.grok/skills"
-  mkdir -p "$TARGET_DIR"
-  echo "Created default skills directory: $TARGET_DIR"
-fi
-
-DEST="$TARGET_DIR/$SKILL_NAME"
-
-# If running from within the repo, copy local files
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ -f "$SCRIPT_DIR/SKILL.md" ]]; then
-  echo "Installing from local directory..."
-  rm -rf "$DEST"
-  cp -r "$SCRIPT_DIR" "$DEST"
-  # Clean unnecessary files if any
-  rm -f "$DEST/install.sh"
-else
-  echo "Local SKILL.md not found. Please run from the skill directory or clone the repo first."
+# 원본을 지우는 사고 방지
+if [[ "$DEST" == "$SCRIPT_DIR" ]]; then
+  echo "설치 위치가 원본과 같습니다($DEST). 다른 디렉터리를 지정하세요." >&2
   exit 1
 fi
 
-echo ""
-echo "✅ Installed to: $DEST"
-echo ""
-echo "Next steps:"
-echo "  1. Restart or reload your agent"
-echo "  2. Trigger with: 교통정보 / 교통정보 요약 / 교통정보 안내"
-echo ""
-echo "Verify:"
-echo "  python3 $DEST/validate.py"
+rm -rf -- "$DEST"
+mkdir -p "$DEST"
+for f in "${RUNTIME_FILES[@]}"; do cp -r "$SCRIPT_DIR/$f" "$DEST/"; done
+
+echo "설치 완료: $DEST"
+echo "에이전트를 재시작한 뒤 '경로 교통정보 요약' / '교통정보 요약' / '주변 교통정보'로 호출하세요."
+echo "검증(저장소에서): python3 $SCRIPT_DIR/eval_pipeline.py"
