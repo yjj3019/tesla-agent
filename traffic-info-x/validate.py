@@ -20,6 +20,8 @@ def run() -> list:
         errs.append("name != traffic-info-x")
     if len(fm.get("description", "")) < 20:
         errs.append("description 누락/짧음")
+    if "ev planer" not in fm.get("description", ""):
+        errs.append("description에 ev planer 수집 언급 없음")
     if len(fm.get("description", "")) > 1024:
         errs.append("description 1024자 초과")
     for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md"):

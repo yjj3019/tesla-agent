@@ -6,7 +6,7 @@ Voice traffic-summary skill for Tesla in-car Grok. Speaks exactly three sentence
 - Spacing/particle variants are recognized; negations (`…말고`, `…하지 마`) are excluded. Rules live in the `triggers` block of `SKILL.md`, which `triggers.py` reads.
 - Procedure: decide mode → one parallel fetch (8 s budget, no interim speech) → write 3 sentences → self-check → speak once.
 - Output format, fallbacks, forbidden phrases: see `SKILL.md`. X/site data must be ≤30 minutes old.
-- If the `ev planer` connector is connected, weather/ETA/congestion/incident data is requested through it first (`references/ev-planer.md`); otherwise falls back to public sources. Current and destination coordinates are sent to the connector provider; check notice/consent requirements before deployment.
+- The `ev planer` connector is the primary data source: on invocation, weather/route/ETA/congestion/incident data is fetched through it (`references/ev-planer.md`); otherwise falls back to public sources. Current and destination coordinates are sent to the connector provider; check notice/consent requirements before deployment.
 - Data sources and region mapping: `references/sources.md` (X handles are marked unverified).
 - Install: `./install.sh` (copies `SKILL.md` and `references/` only). Verify: `python3 eval_pipeline.py`.
 - Status: automated checks cover structure, triggers, and response format. In-vehicle testing is not yet recorded (`TEST_LOG.md`).

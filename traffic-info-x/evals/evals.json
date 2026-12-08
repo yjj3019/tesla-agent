@@ -53,7 +53,7 @@
     {
       "name": "conflict_resolution",
       "input": "경로 교통정보 요약",
-      "context": "네비 노랑, 사이트 빨강",
+      "context": "ev planer 서행, 네비 빨강",
       "assertions": [
         "더 나쁜 등급(정체)을 채택한다"
       ]
@@ -183,6 +183,25 @@
       "input": "경로 말고 주변 교통정보",
       "assertions": [
         "nearby 모드로 실행된다"
+      ]
+    },
+    {
+      "name": "connector_first_briefing",
+      "input": "경로 교통정보 요약",
+      "context": "ev planer 연결됨, 네비 색상도 읽을 수 있음",
+      "assertions": [
+        "호출 직후 ev planer 도구부터 호출한다",
+        "ETA는 highway_plan_route 값을 N으로 쓴다",
+        "references/ev-planer.md 예시와 같은 형식으로 브리핑한다"
+      ]
+    },
+    {
+      "name": "city_road_supplement",
+      "input": "경로 교통정보 요약",
+      "context": "경로가 도시 도로 위주, highway_get_congestion 결과 없음",
+      "assertions": [
+        "네비 색상으로 2문장을 보완한다",
+        "커넥터 결과 없음을 말하지 않는다"
       ]
     }
   ]
