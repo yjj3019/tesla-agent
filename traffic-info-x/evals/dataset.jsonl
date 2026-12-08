@@ -30,3 +30,10 @@
 {"input": "교통정보 요약 취소", "intent": "none"}
 {"input": "근처 교통사고 있어", "intent": "none"}
 {"input": "경로 안내 시작해줘", "intent": "none"}
+{"input": "김포에서 해운대까지 교통정보 요약해줘", "intent": "route"}
+{"input": "서울에서 부산까지 교통정보 알려줘", "intent": "route"}
+{"input": "해운대까지 교통정보 요약", "intent": "route"}
+{"input": "해운대까지 교통 상황 어때", "intent": "route"}
+{"input": "집까지 교통정보 요약해줘", "intent": "route"}
+{"input": "해운대까지 얼마나 걸려", "intent": "none"}
+{"input": "서울에서 부산까지 가는 길 알려줘", "intent": "none"}
