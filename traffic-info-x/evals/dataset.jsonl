@@ -17,3 +17,16 @@
 {"input": "교통카드 충전 요약해줘", "intent": "none"}
 {"input": "주변 맛집 알려줘", "intent": "none"}
 {"input": "근처 주유소 교통편", "intent": "none"}
+{"input": "교통정보를 요약해줘", "intent": "auto"}
+{"input": "교통 정보 좀 요약해 줘", "intent": "auto"}
+{"input": "교통 상황 요약해줘", "intent": "auto"}
+{"input": "경로상 교통 상황 어때", "intent": "route"}
+{"input": "경로의 교통정보 알려줘", "intent": "route"}
+{"input": "주변 교통 상황 알려줘", "intent": "nearby"}
+{"input": "근처 교통정보를 알려줘", "intent": "nearby"}
+{"input": "경로 말고 주변 교통정보", "intent": "nearby"}
+{"input": "교통정보 요약 말고 음악 틀어", "intent": "none"}
+{"input": "교통정보 요약하지 마", "intent": "none"}
+{"input": "교통정보 요약 취소", "intent": "none"}
+{"input": "근처 교통사고 있어", "intent": "none"}
+{"input": "경로 안내 시작해줘", "intent": "none"}

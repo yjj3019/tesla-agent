@@ -5,11 +5,13 @@ import sys
 from pathlib import Path
 
 D = Path(__file__).parent
+TOOLS = ("weather_get_forecast", "place_search", "highway_plan_route",
+         "highway_get_congestion", "highway_get_events", "highway_get_local_traffic")
 
 
 def run() -> list:
     errs = []
-    md = (D / "SKILL.md").read_text(encoding="utf-8")
+    md = (D / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     m = re.match(r"---\n(.*?)\n---\n", md, re.S)
     if not m:
         return ["SKILL.md frontmatter 없음"]
@@ -18,23 +20,35 @@ def run() -> list:
         errs.append("name != traffic-info-x")
     if len(fm.get("description", "")) < 20:
         errs.append("description 누락/짧음")
+    if len(fm.get("description", "")) > 1024:
+        errs.append("description 1024자 초과")
     for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md"):
         if not (D / ref).exists():
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
             errs.append(f"SKILL.md가 {ref}를 참조하지 않음")
-    for tool in ("weather_get_forecast", "place_search", "highway_plan_route",
-                 "highway_get_congestion", "highway_get_events", "highway_get_local_traffic"):
+    for tool in TOOLS:
+        if tool not in md:
+            errs.append(f"SKILL.md 수집 절차에 도구 없음: {tool}")
         if tool not in (D / "references/ev-planer.md").read_text(encoding="utf-8"):
             errs.append(f"ev-planer.md에 도구 없음: {tool}")
-    for f in ("triggers.py", "evals/dataset.jsonl", "evals/triggers.json",
-              "evals/responses.jsonl"):
+    try:
+        import triggers
+        if [m for m, _ in triggers.RULES] != ["route", "nearby", "auto"]:
+            errs.append("triggers 블록 모드 순서는 route, nearby, auto")
+        import check_response
+        if not check_response.FORBIDDEN:
+            errs.append("forbidden 블록 비어 있음")
+    except (ValueError, ImportError) as e:
+        errs.append(str(e))
+    for f in ("evals/dataset.jsonl", "evals/triggers.json", "evals/responses.jsonl"):
         if not (D / f).exists():
             errs.append(f"파일 없음: {f}")
     return errs
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(D))
     e = run()
     print("OK" if not e else "\n".join("FAIL: " + x for x in e))
     sys.exit(1 if e else 0)

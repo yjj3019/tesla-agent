@@ -19,13 +19,21 @@ TARGET_DIR="${TARGET_DIR:-$HOME/.grok/skills}"
 mkdir -p "$TARGET_DIR"
 DEST="$(cd "$TARGET_DIR" && pwd -P)/$SKILL_NAME"
 
-# 원본을 지우는 사고 방지
-if [[ "$DEST" == "$SCRIPT_DIR" ]]; then
-  echo "설치 위치가 원본과 같습니다($DEST). 다른 디렉터리를 지정하세요." >&2
+# 원본과 같거나 상위·하위 관계면 중단 (원본 삭제 방지)
+case "$SCRIPT_DIR/" in "$DEST/"*) bad=1 ;; *) bad=0 ;; esac
+case "$DEST/" in "$SCRIPT_DIR/"*) bad=1 ;; esac
+if [[ $bad == 1 ]]; then
+  echo "설치 위치($DEST)가 원본($SCRIPT_DIR)과 겹칩니다. 다른 디렉터리를 지정하세요." >&2
   exit 1
 fi
 
-rm -rf -- "$DEST"
+# 기존 설치본은 삭제하지 않고 백업
+if [[ -e "$DEST" || -L "$DEST" ]]; then
+  BACKUP="$DEST.bak.$(date +%Y%m%d%H%M%S)"
+  mv -- "$DEST" "$BACKUP"
+  echo "기존 설치본 백업: $BACKUP"
+fi
+
 mkdir -p "$DEST"
 for f in "${RUNTIME_FILES[@]}"; do cp -r "$SCRIPT_DIR/$f" "$DEST/"; done
 
