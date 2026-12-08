@@ -6,3 +6,7 @@
 - `traffic-info-x/` — 교통 음성 요약 스킬 (설치·검증은 해당 README 참조)
 
 검증: `cd traffic-info-x && python3 eval_pipeline.py`
+
+## 라이선스
+
+MIT. 자세한 내용은 [LICENSE](LICENSE) 참조.
