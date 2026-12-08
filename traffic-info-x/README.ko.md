@@ -188,6 +188,7 @@ N은 경로 소요 시간이고, M = N + 지연입니다.
 | nearby | `weather_get_forecast`, `highway_get_local_traffic`(반경 15km), `highway_get_events` | 날씨, 주변 혼잡, 원인 |
 
 - 목적지가 이름만 있을 때만 `place_search`를 먼저 호출합니다.
+- **ev planer 전용 정보(대안 경로 근거, 후속 질문의 휴게소·충전소·요금·이력 등)는 커넥터가 연결되어 있을 때만 유효합니다.** 연결이 없으면 브리핑만 폴백 소스로 제공하고 나머지는 `확인되지 않았습니다.`로 답합니다.
 - 보조 호출(시간이 남을 때만): `highway_get_traffic_summary`(구간 결과가 빌 때 수집 상태 확인), `highway_get_travel_forecast`(90분 이상일 때 지연 예측), `ev_get_data_coverage`.
 - **빈 결과는 '없음'이 아닙니다.** 수집 상태가 확인되지 않으면 원활이라고 말하지 않고 폴백 문장을 씁니다.
 - 상용 지도 API 도구(`place_search`, `place_get_info`, `highway_plan_route`, `highway_compare_routes`, `highway_get_local_traffic`)는 하루 호출 한도가 있어 호출어당 1회만 부르고 재시도하지 않습니다. 출발지·목적지가 외부 지도 서비스로 전달됩니다.

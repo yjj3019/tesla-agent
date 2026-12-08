@@ -189,6 +189,7 @@ The primary data source. Only tools from the server named `ev planer` (`ev_plane
 | nearby | `weather_get_forecast`, `highway_get_local_traffic` (15 km), `highway_get_events` | weather, local congestion, causes |
 
 - `place_search` is called first only when the destination is a name without coordinates.
+- **Everything specific to ev planer (alternative-route evidence, and follow-up answers on rest areas, chargers, prices and history) is valid only while the connector is connected.** Without it, only the briefing is given from the fallback sources and the rest is answered with "not confirmed" (`확인되지 않았습니다.`).
 - Auxiliary calls (only when time remains): `highway_get_traffic_summary` (collection status when segments are empty), `highway_get_travel_forecast` (delay forecast for trips of 90 minutes or more), `ev_get_data_coverage`.
 - **An empty result does not mean "nothing there".** Without a confirmed collection status the skill does not say "flowing" and uses the fallback sentence.
 - Tools backed by a commercial map API (`place_search`, `place_get_info`, `highway_plan_route`, `highway_compare_routes`, `highway_get_local_traffic`) have a daily call limit, so each is called once per trigger and never retried. The start and destination are passed to an external map service.
