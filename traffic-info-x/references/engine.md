@@ -42,4 +42,5 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 - 대안 경로의 도로명과 사고·공사는 도구가 주지 않아 정체 비율로만 안전성을 본다.
 
 ## 검사
+`engine_test.py`는 SKILL.md 3-E와 `references/examples.md`의 `example` 블록(작업표 칸과 낭독 문장)도 같은 시나리오의 엔진 결과와 대조한다. 규칙을 바꾸면 예시도 함께 고친다.
 `python3 engine_test.py`(또는 `eval_pipeline.py`)가 `evals/fixtures/*.json` 시나리오를 돌린다. 각 시나리오는 `bundle`과 `expect`(형식, 문장, 포함·제외 문구, 제안 여부, 폴백 항목)로 되어 있고, 결과 문장은 `check_response.py` 규격도 통과해야 한다.

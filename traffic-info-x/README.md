@@ -300,6 +300,7 @@ To change rules, edit only `SKILL.md`: the checking code reads the `triggers` an
 | `references/sources.md` | public sites, X accounts, region mapping |
 | `references/engine.md` | decision engine input, output and limits |
 | `references/grok-integration.md` | in-car Grok integration: confirmed vs unconfirmed, recommended setup, in-car test steps |
+| `references/examples.md` | input, worksheet and spoken output examples; `engine_test.py` checks them against the engine |
 | `engine.py`, `engine_test.py` | decision engine (standard library only), scenario tests |
 | `triggers.py`, `check_response.py` | trigger matching, output-format checker |
 | `validate.py`, `eval_pipeline.py` | structure validation, evaluation runner |
@@ -312,6 +313,7 @@ To change rules, edit only `SKILL.md`: the checking code reads the `triggers` an
 - **Alternative routes**: `highway_compare_routes` returns no road names or incidents for alternatives, so they are named like `티맵 최적 우선 경로` and judged by congestion ratio only. Whether Grok can change the navigation route is unverified; without that control, a confirmed proposal ends with a failure notice.
 - **Connector response format**: the field mapping follows the `ev planer` server source code and has not been checked against live responses. The congestion list has no coordinates, so off-route stretches of a partly used road can slip in.
 - **In-car Grok integration**: official docs list destination add/edit and four connectors (Gmail, Google Calendar, Outlook, Google Drive). Whether custom MCP connectors and skill files work in the car, and whether Korean speech works, is unconfirmed (`references/grok-integration.md`).
+- **Model arithmetic**: the response checker does not run in the car. SKILL.md now has a worksheet (3-0) and lookup tables (3-D) that replace division, rounding and threshold math with table lookups, and its examples (3-E, `references/examples.md`) are checked against the engine automatically. Whether the in-car model follows this order still needs an in-car test.
 - **Engine runtime**: whether in-car Grok can run scripts is unverified. If not, the SKILL.md rules apply directly and the engine serves as the reference implementation and regression test.
 - **In-car Grok support unverified**: skill installation, connector support, access to navigation segment colors and destination coordinates, and whether a marketplace-style install exists.
 - **Scope**: Grok only; other agents are untested.

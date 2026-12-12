@@ -197,6 +197,9 @@ def check(text: str, mode: str) -> list:
         m = ETA5.match(sents[0]) or ETA3.match(sents[0])
         if not m:
             errs.append("1문장은 소요·도착 (예상 N에서 M 걸리고 도착은 … 무렵입니다.)")
+        arrive = re.search(r"도착은 (?:오전|오후) (\d{1,2})시(?: (\d{1,2})분)? 무렵", sents[0])
+        if arrive and (not 1 <= int(arrive.group(1)) <= 12 or int(arrive.group(2) or 0) % 5):
+            errs.append("도착 시각은 12시간제이고 분은 5분 단위 (SKILL.md 3-D)")
         h = HEAD.match(sents[1])
         if not h and sents[1] != HEAD_NONE:
             errs.append("2문장 총평 형식 위반 (경로에 정체 N곳과 서행 M곳이 있습니다.)")

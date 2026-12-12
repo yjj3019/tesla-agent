@@ -31,11 +31,13 @@ def run() -> list:
     if len(fm.get("description", "")) > 1024:
         errs.append("description 1024자 초과")
     for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md", "references/engine.md",
-                "references/grok-integration.md"):
+                "references/grok-integration.md", "references/examples.md"):
         if not (D / ref).exists():
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
             errs.append(f"SKILL.md가 {ref}를 참조하지 않음")
+    if "```worksheet" not in md:
+        errs.append("SKILL.md에 작업표(worksheet) 블록 없음")
     for tool in TOOLS:
         if tool not in md:
             errs.append(f"SKILL.md 수집 절차에 도구 없음: {tool}")

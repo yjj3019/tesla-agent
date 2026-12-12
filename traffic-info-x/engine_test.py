@@ -2,6 +2,7 @@
 """engine.py 검사: evals/fixtures/*.json 시나리오와 보조 함수. 실패 목록을 돌려준다.
 시나리오는 ev planer(highway_ev_mcp) 실제 응답 필드 이름으로 만든 입력과 기대 결과다."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -79,8 +80,49 @@ def _fixture(path):
     return errs
 
 
+EXAMPLE = re.compile(r"```example (\S+)\n(.*?)\n```", re.S)
+FORMAT_KO = {"3-A": "short", "3-B": "long", "3-C": "alt"}
+SHEET_KEY = {"N": "N", "지연": "delay", "M": "M", "정체": "jam", "서행": "slow", "공사": "work",
+             "사고": "accident", "기준": "baseMin"}
+
+
+def _examples():
+    """SKILL.md 3-E와 references/examples.md의 예시가 엔진 결과와 같은지 본다(예시가 규칙과 어긋나지 않게)."""
+    errs, seen = [], 0
+    root = D.parent.parent
+    for doc in ("SKILL.md", "references/examples.md"):
+        text = (root / doc).read_text(encoding="utf-8")
+        for name, body in EXAMPLE.findall(text):
+            seen += 1
+            tag = f"{doc} 예시 {name}"
+            fx = D / f"{name}.json"
+            if not fx.exists():
+                errs.append(f"{tag}: 시나리오 파일 없음")
+                continue
+            out = engine.brief(json.loads(fx.read_text(encoding="utf-8"))["bundle"])
+            lines = dict(x.split(": ", 1) for x in body.splitlines() if ": " in x)
+            if lines.get("말") != out["text"]:
+                errs.append(f"{tag}: 말\n    doc    {lines.get('말')}\n    engine {out['text']}")
+            for kv in lines.get("작업표", "").split():
+                k, v = kv.split("=", 1)
+                if k == "형식":
+                    got, want = out["format"], FORMAT_KO.get(v)
+                elif k == "단축":
+                    got, want = (out["proposal"] or {}).get("saveMin"), None if v == "없음" else int(v)
+                elif k in SHEET_KEY:
+                    got, want = out["decisions"].get(SHEET_KEY[k]), None if v == "없음" else int(v)
+                else:
+                    errs.append(f"{tag}: 모르는 작업표 칸 {k}")
+                    continue
+                if got != want:
+                    errs.append(f"{tag}: 작업표 {k}={v}, 엔진 {got}")
+    if seen < 5:
+        errs.append(f"예시 블록이 {seen}개뿐(5개 이상 필요)")
+    return errs
+
+
 def run():
-    errs = _unit()
+    errs = _unit() + _examples()
     files = sorted(D.glob("*.json"))
     for p in files:
         try:

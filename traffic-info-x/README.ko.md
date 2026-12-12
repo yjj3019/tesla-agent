@@ -299,6 +299,7 @@ LLM 실행이 필요한 평가는 `evals/evals.json`(수동)과 [`TEST_LOG.md`](
 | `references/sources.md` | 공개 사이트·X 계정·지역 매핑 |
 | `references/engine.md` | 판단 엔진 입력·출력과 한계 |
 | `references/grok-integration.md` | 차량 Grok 연동: 공식 확인 사항과 미확인 사항, 권장 연동 방식, 실차 확인 순서 |
+| `references/examples.md` | 입력·작업표·낭독 예시. `engine_test.py`가 엔진 결과와 대조한다 |
 | `engine.py`, `engine_test.py` | 판단 엔진(표준 라이브러리), 시나리오 테스트 |
 | `triggers.py`, `check_response.py` | 호출어 판정, 출력 규격 검사 |
 | `validate.py`, `eval_pipeline.py` | 구조 검증, 평가 실행 |
@@ -311,6 +312,7 @@ LLM 실행이 필요한 평가는 `evals/evals.json`(수동)과 [`TEST_LOG.md`](
 - **대안 경로**: `highway_compare_routes`는 대안의 도로명과 사고·공사를 주지 않아 이름은 `티맵 최적 우선 경로`처럼 말하고, 안전성은 정체 비율로만 봅니다. Grok의 내비게이션 경로 변경 기능은 확인하지 못했습니다. 기능이 없으면 제안 후 변경은 실패 안내로 끝납니다.
 - **커넥터 응답 형식**: 필드 대응은 `ev planer` 서버 소스 코드 기준이며, 실제 호출 결과로는 아직 확인하지 않았습니다. 정체 목록에 좌표가 없어 경로가 노선 일부만 지나면 경로 밖 구간이 섞일 수 있습니다.
 - **차량 Grok 연동**: 공식 문서는 목적지 추가·편집과 커넥터 4종(Gmail, Google Calendar, Outlook, Google Drive)만 적고 있습니다. 차 안에서 사용자 MCP 커넥터와 스킬 파일이 쓰이는지, 한국어 음성이 되는지는 확인하지 못했습니다(`references/grok-integration.md`).
+- **모델 계산**: 차 안에서는 규격 검사기가 돌지 않습니다. SKILL.md의 작업표(3-0)와 계산표(3-D)로 나눗셈·반올림·임계값 계산을 표 조회로 바꿨고, 예시(3-E, `references/examples.md`)는 엔진 결과와 자동 대조합니다. 모델이 이 순서를 실제로 따르는지는 실차로 확인해야 합니다.
 - **엔진 실행 환경**: 차량 Grok이 스크립트를 실행할 수 있는지는 확인하지 못했습니다. 실행할 수 없으면 SKILL.md 규칙을 직접 적용하며, 엔진은 그 규칙의 기준 구현과 회귀 테스트 역할을 합니다.
 - **차량 Grok 지원 미확인**: 스킬 설치·커넥터 지원, 네비 구간 색상과 목적지 좌표 접근 가능 여부, 마켓플레이스 형태의 설치 방식 존재 여부.
 - **대상 범위**: Grok 전용입니다. Claude, ChatGPT 등은 검증하지 않았습니다.
