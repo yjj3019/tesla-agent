@@ -41,6 +41,7 @@ Restart Grok and say `경로 교통정보 요약` ("route traffic summary"). See
 | **경로 교통정보 요약** | route (recommended) | Congestion, incidents and ETA along the active navigation route |
 | **교통정보 요약** | auto | route if a destination is set, otherwise nearby |
 | **주변 교통정보** | nearby | Congestion within 15 km of the current position |
+| **다른 길 없어?**, **더 빠른 길 있어?**, **대안 경로 알려줘** | alt | No briefing; answers in 2 sentences from the route comparison. Proposes a route only when the evidence holds, otherwise says so |
 
 ### Variants that also trigger
 Spacing and particles may vary. These results come from the real matching logic (`triggers.py`).
@@ -175,6 +176,11 @@ When congestion is heavy or the route contains roadwork, the skill proposes an a
 | Safety | the alternative's `congestedPct` is no higher than the current route's; incidents on the alternative cannot be checked because the tool does not return them |
 | Same basis | the current route's values come from the same comparison (same provider as the plan, closest time) |
 
+When the driver asks directly, such as `다른 길 없어?` (alt), the Need condition is skipped and the answer is 2 sentences:
+> 지금 경로로는 약 4시간 22분 걸립니다. 경로 비교 결과 티맵 최적 우선 경로로 가면 약 21분 빨라지고 통행료는 약 1,500원 더 드는데 경로를 바꿀까요?
+
+`경로 비교 결과 10분 이상 빨라지는 길은 없습니다.` is said only when every alternative has live traffic and none saves 10 minutes. A stale comparison or weak evidence gives `더 빠른 대안 경로는 확인되지 않았습니다.` instead, never a flat "none".
+
 Navigation colors, public sites, X and model guesses are not evidence. Without a working `ev planer` there is no proposal, and none in nearby mode.
 
 ### Conversation flow
@@ -293,6 +299,7 @@ To change rules, edit only `SKILL.md`: the checking code reads the `triggers` an
 | `references/details.md` | conflict handling, freshness, severity and ETA adjustment |
 | `references/sources.md` | public sites, X accounts, region mapping |
 | `references/engine.md` | decision engine input, output and limits |
+| `references/grok-integration.md` | in-car Grok integration: confirmed vs unconfirmed, recommended setup, in-car test steps |
 | `engine.py`, `engine_test.py` | decision engine (standard library only), scenario tests |
 | `triggers.py`, `check_response.py` | trigger matching, output-format checker |
 | `validate.py`, `eval_pipeline.py` | structure validation, evaluation runner |
@@ -304,6 +311,7 @@ To change rules, edit only `SKILL.md`: the checking code reads the `triggers` an
 - **No in-vehicle testing yet**: it is unverified that Grok follows this procedure or answers within 8 seconds (`TEST_LOG.md` is empty).
 - **Alternative routes**: `highway_compare_routes` returns no road names or incidents for alternatives, so they are named like `티맵 최적 우선 경로` and judged by congestion ratio only. Whether Grok can change the navigation route is unverified; without that control, a confirmed proposal ends with a failure notice.
 - **Connector response format**: the field mapping follows the `ev planer` server source code and has not been checked against live responses. The congestion list has no coordinates, so off-route stretches of a partly used road can slip in.
+- **In-car Grok integration**: official docs list destination add/edit and four connectors (Gmail, Google Calendar, Outlook, Google Drive). Whether custom MCP connectors and skill files work in the car, and whether Korean speech works, is unconfirmed (`references/grok-integration.md`).
 - **Engine runtime**: whether in-car Grok can run scripts is unverified. If not, the SKILL.md rules apply directly and the engine serves as the reference implementation and regression test.
 - **In-car Grok support unverified**: skill installation, connector support, access to navigation segment colors and destination coordinates, and whether a marketplace-style install exists.
 - **Scope**: Grok only; other agents are untested.

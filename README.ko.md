@@ -26,6 +26,7 @@ cd tesla-agent/traffic-info-x
 | **경로 교통정보 요약** | route (권장) |
 | **교통정보 요약** | 목적지가 있으면 route, 없으면 nearby |
 | **주변 교통정보** | nearby (반경 15km) |
+| **다른 길 없어?**, **더 빠른 길 있어?** | alt (대안 경로를 비교해 2문장으로 답함) |
 
 `교통정보를 요약해줘`처럼 띄어쓰기·조사 변형도 인식하고, `교통정보` 단독은 실행되지 않습니다. 출력 형식과 폴백 등 자세한 내용은 [`traffic-info-x/README.ko.md`](traffic-info-x/README.ko.md)를 보세요.
 
@@ -36,7 +37,7 @@ cd traffic-info-x && python3 eval_pipeline.py
 ```
 
 ## 현재 상태
-구조, 트리거, 응답 형식, 판단 엔진 시나리오(커넥터 서버 소스 기준 필드)는 자동 검사로 확인했습니다. 실차 테스트와 실제 `ev planer` 호출은 아직 하지 않았습니다.
+구조, 트리거, 응답 형식, 판단 엔진 시나리오(커넥터 서버 소스 기준 필드)는 자동 검사로 확인했습니다. 실차 테스트와 실제 `ev planer` 호출은 아직 하지 않았습니다. 차량 Grok에서 사용자 커넥터와 스킬이 어떻게 쓰이는지는 공식 문서로 확인되지 않아 [`references/grok-integration.md`](traffic-info-x/references/grok-integration.md)에 확인된 것과 아닌 것을 나눠 적었습니다.
 
 ## 라이선스
 [MIT](LICENSE)

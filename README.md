@@ -26,6 +26,7 @@ Restart Grok afterwards. Other methods (ask Grok to install from the GitHub URL,
 | **경로 교통정보 요약** | route (recommended) |
 | **교통정보 요약** | route if a destination is set, otherwise nearby |
 | **주변 교통정보** | nearby (15 km) |
+| **다른 길 없어?**, **더 빠른 길 있어?** | alt (compares routes, answers in 2 sentences) |
 
 Spacing and particle variants such as `교통정보를 요약해줘` also work; `교통정보` alone does not. Details, output format and fallbacks: [`traffic-info-x/README.md`](traffic-info-x/README.md).
 
@@ -36,7 +37,7 @@ cd traffic-info-x && python3 eval_pipeline.py
 ```
 
 ## Status
-Automated checks cover structure, triggers, response format and decision-engine scenarios (fields taken from the connector server source). In-vehicle testing and a real `ev planer` call have not been done yet.
+Automated checks cover structure, triggers, response format and decision-engine scenarios (fields taken from the connector server source). In-vehicle testing and a real `ev planer` call have not been done yet. Official documentation does not confirm how in-car Grok uses custom connectors or skills; [`references/grok-integration.md`](traffic-info-x/references/grok-integration.md) separates what is confirmed from what is not.
 
 ## License
 [MIT](LICENSE)

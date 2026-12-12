@@ -41,6 +41,8 @@ PROVIDER_KO = {"kakao": "카카오", "tmap": "티맵", "osrm": "추정"}
 FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
 FALLBACK_SEG = {"route": "네비 색상은 확인되지 않았습니다.", "nearby": "주변 구간 정보는 확인되지 않았습니다."}
 FALLBACK_ETA = "예상 소요는 확인되지 않았습니다."
+ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."      # 비교는 됐고 모든 대안이 단축 부족(C)일 때만
+ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."          # 비교 결과가 없거나 근거가 부족할 때
 NEARBY_S3 = "주변 15킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
 CAUSE_UNKNOWN = "원인은 확인되지 않았습니다."
@@ -248,7 +250,8 @@ def congestion_items(bundle, now, roads):
         if any(k["key"] == m["key"] and set(m["points"]) <= set(k["points"]) for k in kept):
             continue
         kept.append(m)
-    out = [{**m, "text": f"{m['road']} {loc_phrase(m['points'])}"} for m in sorted(kept, key=lambda x: x["speed"])]
+    out = [{**m, "loc": loc_phrase(m["points"]), "text": f"{m['road']} {loc_phrase(m['points'])}"}
+           for m in sorted(kept, key=lambda x: x["speed"])]
     return out, dropped
 
 
@@ -306,56 +309,79 @@ def battery_sentence(plan):
 
 
 # ── 대안 경로 판단 (SKILL.md 7-1) ───────────────────────────────────────────────────────────
-def decide_alternative(bundle, now, n_min, need):
-    """highway_compare_routes 결과로 제안 여부를 정한다. 근거(reasons)를 항상 함께 돌려준다."""
-    reasons = []
-    if not need:
-        return None, ["A 필요성 미충족"]
+def compare_routes(bundle, now, n_min):
+    """highway_compare_routes 결과를 7-1 B~E로 판정한다.
+    반환: dict(proposal, reasons, compared, onlySlower, baseMin). compared는 비교 결과 자체가 쓸 만했는지(B의
+    출처·신선도·대안 2개), onlySlower는 기준 경로를 뺀 모든 대안이 실시간 교통을 반영하고도 단축이 부족(C)한지다.
+    교통 반영이 부족한 대안은 소요를 믿을 수 없으므로 '빠른 길이 없다'고 단정하는 근거가 되지 못한다."""
+    res = {"proposal": None, "reasons": [], "compared": False, "onlySlower": False, "baseMin": None}
     cmp_ = bundle.get("compare")
     if not _ok(cmp_):
-        return None, ["B 경로 비교 결과 없음"]
+        res["reasons"] = ["B 경로 비교 결과 없음"]
+        return res
     if bundle.get("compareAt") and not age_ok(bundle["compareAt"], now, FRESH_SEGMENT_MIN):
-        return None, ["B 경로 비교 결과가 30분 넘게 지남"]
+        res["reasons"] = ["B 경로 비교 결과가 30분 넘게 지남"]
+        return res
     alts = []
     for i, a in enumerate(cmp_.get("alternatives") or []):
         if any(a.get(k) is None for k in ("label", "provider", "totalDuration", "totalDistance")):
             continue
         alts.append({**a, "idx": i, "min": int(round(a["totalDuration"] / 60))})
     if len(alts) < 2:
-        return None, ["B 비교할 대안이 2개 미만"]
+        res["reasons"] = ["B 비교할 대안이 2개 미만"]
+        return res
     # E 같은 호출 기준: 현재 경로는 같은 비교 결과 안에서 계획 경로와 가장 비슷한 대안으로 잡는다
     provider = ((bundle.get("plan") or {}).get("route") or {}).get("provider")
     same = [a for a in alts if a.get("provider") == provider] or alts
     base = min(same, key=lambda a: abs(a["min"] - n_min)) if n_min else same[0]
-    best = None
+    res["compared"], res["baseMin"] = True, base["min"]
+    n_ref = n_min or base["min"]
+    best, only_slower = None, True
     for a in alts:
         if a is base:
             continue
         why = []
-        if a.get("provider") == "osrm" or (a.get("liveTrafficCoveragePct") or 0) < MIN_LIVE_COVERAGE:
+        live = a.get("provider") != "osrm" and (a.get("liveTrafficCoveragePct") or 0) >= MIN_LIVE_COVERAGE
+        if not live:
             why.append("교통 반영 부족")
         if a.get("tollFare") is None:
             why.append("통행료 없음")
         if (a.get("congestedPct") or 0) > (base.get("congestedPct") or 0):
             why.append("D 정체 비율이 현재보다 높음")
         save = base["min"] - a["min"]
-        if save < MIN_SAVE_MIN or save < base["min"] * MIN_SAVE_RATIO or (n_min and save < n_min * MIN_SAVE_RATIO):
+        short = save < MIN_SAVE_MIN or save < base["min"] * MIN_SAVE_RATIO or save < n_ref * MIN_SAVE_RATIO
+        if short:
             why.append(f"C 단축 {save}분 부족")
-        if n_min and save >= n_min:
+        if save >= n_ref:
             why.append("단축이 현재 소요 이상")
+        only_slower = only_slower and live and short
         if why:
-            reasons.append(f"{a['idx']}번 대안 제외: " + ", ".join(why))
+            res["reasons"].append(f"{a['idx']}번 대안 제외: " + ", ".join(why))
             continue
         if best is None or save > best[1]:
             best = (a, save)
+    base_live = base.get("provider") != "osrm" and (base.get("liveTrafficCoveragePct") or 0) >= MIN_LIVE_COVERAGE
+    res["onlySlower"] = only_slower and base_live and best is None
     if not best:
-        return None, reasons or ["조건을 충족하는 대안 없음"]
+        res["reasons"] = res["reasons"] or ["조건을 충족하는 대안 없음"]
+        return res
     a, save = best
     name = f"{PROVIDER_KO.get(a['provider'], spoken(a['provider']))} {spoken(a['label'])} 경로"
     toll_diff = (a.get("tollFare") or 0) - (base.get("tollFare") or 0)
-    return {"name": name, "saveMin": save, "baseMin": base["min"], "altMin": a["min"],
-            "tollDiff": toll_diff, "distDiffKm": int(round((a["totalDistance"] - base["totalDistance"]) / 1000)),
-            "baseIdx": base["idx"], "altIdx": a["idx"]}, reasons + ["D 대안 경로 위 사고·공사는 도구로 확인 불가(정체 비율로만 판단)"]
+    res["proposal"] = {"name": name, "saveMin": save, "baseMin": base["min"], "altMin": a["min"],
+                       "tollDiff": toll_diff,
+                       "distDiffKm": int(round((a["totalDistance"] - base["totalDistance"]) / 1000)),
+                       "baseIdx": base["idx"], "altIdx": a["idx"]}
+    res["reasons"].append("D 대안 경로 위 사고·공사는 도구로 확인 불가(정체 비율로만 판단)")
+    return res
+
+
+def decide_alternative(bundle, now, n_min, need):
+    """브리핑 끝에 붙일 제안. A(필요성)를 먼저 보고 B~E는 compare_routes로 판정한다."""
+    if not need:
+        return None, ["A 필요성 미충족"]
+    r = compare_routes(bundle, now, n_min)
+    return r["proposal"], r["reasons"]
 
 
 def proposal_sentence(p):
@@ -372,6 +398,17 @@ def evidence_sentences(p, at):
     dist = "거리는 비슷하고" if d == 0 else f"거리는 약 {abs(d)}킬로미터 {'늘고' if d > 0 else '줄고'}"
     toll = "통행료는 비슷합니다." if t == 0 else f"통행료는 약 {abs(t):,}원 {'늘어납니다' if t > 0 else '줄어듭니다'}."
     return [s1, s2, f"{dist} {toll}", "경로를 바꿀까요?"]
+
+
+def spoken_items(items, suffix=""):
+    """[{road, loc}] → 말할 항목. 같은 도로는 처음 나온 자리에 모으고 두 번째부터 도로명을 빼서
+    '경부선 회덕 분기점에서 남청주 나들목 구간, 구미 나들목 부근'처럼 짧게 말한다(순서는 도로별 첫 등장 순)."""
+    groups = {}
+    for it in items:
+        groups.setdefault(it.get("key") or it["road"], []).append(it)
+    tail = suffix if callable(suffix) else (lambda _it: suffix)
+    return [(f"{it['road']} " if i == 0 else "") + it["loc"] + tail(it)
+            for grp in groups.values() for i, it in enumerate(grp)]
 
 
 # ── 구간 문장 ─────────────────────────────────────────────────────────────────────────────
@@ -402,9 +439,11 @@ def head_sentence(j, s, w):
 def brief(bundle):
     """번들 → 결과 dict(text, sentences, format, proposal, evidence, fallbackNeeded, decisions)."""
     mode = bundle.get("mode", "route")
-    if mode not in ("route", "nearby"):
-        raise ValueError("mode는 route 또는 nearby")
+    if mode not in ("route", "nearby", "alt"):
+        raise ValueError("mode는 route, nearby, alt 중 하나")
     now, _ = parse_time(bundle.get("now"))
+    if mode == "alt":
+        return _brief_alt(bundle, now)
     fallback = []
     w1 = weather_phrase(bundle.get("weatherOrigin"))
     if not w1:
@@ -412,6 +451,40 @@ def brief(bundle):
     if mode == "nearby":
         return _brief_nearby(bundle, now, w1, fallback)
     return _brief_route(bundle, now, w1, fallback)
+
+
+def _brief_alt(bundle, now):
+    """'다른 길 없어?' 같은 직접 요청: 소요 1문장 + 제안 또는 없음 1문장. A(필요성)는 묻지 않는다(사용자가 요청함).
+    소요와 단축은 같은 비교 결과(E)에서 가져와 두 문장의 수치 기준을 맞춘다."""
+    plan = bundle.get("plan") if _ok(bundle.get("plan")) else None
+    route = (plan or {}).get("route") or {}
+    n_min = int(round(route["totalDuration"] / 60)) if route.get("totalDuration") else bundle.get("navEtaMin")
+    r = compare_routes(bundle, now, n_min) if now is not None else \
+        {"proposal": None, "reasons": ["현재 시각 없음: 비교 결과 신선도 판단 불가"], "compared": False,
+         "onlySlower": False, "baseMin": None}
+    fallback = []
+    base = r["baseMin"] if r["compared"] else None
+    if base is None:
+        fallback.append("eta")
+    s1 = f"지금 경로로는 약 {fmt_dur(base)} 걸립니다." if base is not None else FALLBACK_ETA
+    p = r["proposal"]
+    if p:
+        s2 = proposal_sentence(p)
+    elif r["onlySlower"]:
+        s2 = ALT_NONE
+    else:
+        s2 = ALT_UNKNOWN
+    sents = [s1, s2]
+    evidence = None
+    if p:
+        at, _ = parse_time(bundle.get("compareAt"))
+        evidence = " ".join(evidence_sentences(p, at or now))
+    return {
+        "mode": "alt", "format": "alt", "sentences": sents, "text": " ".join(sents),
+        "proposal": p, "evidence": evidence, "fallbackNeeded": fallback,
+        "decisions": {"N": n_min, "baseMin": base, "compared": r["compared"], "onlySlower": r["onlySlower"],
+                      "alternative": r["reasons"], "readSecs": round(read_secs([s1]), 1)},
+    }
 
 
 def _brief_nearby(bundle, now, w1, fallback):
@@ -510,14 +583,14 @@ def _brief_route(bundle, now, w1, fallback):
 def _short(w1, n_min, m_min, jams, slows, works, accidents, seg_known, main, roads, battery):
     s1 = f"날씨는 {w1}입니다." if w1 else FALLBACK_WEATHER
     room = LIMITS["short"]
-    j = [c["text"] for c in jams[:room]]
-    s = [c["text"] for c in slows[:max(0, room - len(j))]]
-    wk = [f"{e['road']} {e['loc']}" for e in works[:max(0, room - len(j) - len(s))]]
+    j = jams[:room]
+    s = slows[:max(0, room - len(j))]
+    wk = works[:max(0, room - len(j) - len(s))]
     cause = None
     if len(j) == 1 and jams and not s and not wk:
         hit = next((e for e in accidents if e["key"] == jams[0]["key"]), None)
         cause = hit["kind"] if hit else None
-    seg = seg_sentence(j, s, wk, cause)
+    seg = seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk), cause)
     if not seg:
         seg = f"{roads[main]}{josa(roads[main])} 원활합니다." if (seg_known and main) else FALLBACK_SEG["route"]
     s3 = f"예상 {fmt_dur(n_min)}에서 {fmt_dur(m_min)} 걸립니다." if n_min is not None else FALLBACK_ETA
@@ -534,10 +607,11 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_know
     else:
         s1 = f"예상 {fmt_dur(n_min)}에서 {fmt_dur(m_min)} 걸립니다."
     s2 = head_sentence(len(jams), len(slows), len(works))
-    j = [c["text"] for c in jams[:LIMITS["long_jam"]]]
-    s = [c["text"] for c in slows[:LIMITS["long_slow"]]]
-    wk = [f"{e['road']} {e['loc']}" for e in works[:LIMITS["long_work"]]]
-    causes = [f"{e['road']} {e['loc']}의 {e['kind']}" for e in (accidents + works) if e["loc"]][:LIMITS["cause"]]
+    j = list(jams[:LIMITS["long_jam"]])
+    s = list(slows[:LIMITS["long_slow"]])
+    wk = list(works[:LIMITS["long_work"]])
+    causes = spoken_items([e for e in (accidents + works) if e["loc"]][:LIMITS["cause"]],
+                          lambda e: f"의 {e['kind']}")
     if causes:
         s4 = f"원인은 {', '.join(causes)}입니다."
     else:
@@ -562,7 +636,8 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_know
     order = ["ov", "w2"] + ([] if battery else ["tail"])   # 낭독 예산을 넘으면 이 순서로 뺀다
 
     def build():
-        s3 = seg_sentence(j, s, wk) or f"{roads[main]}{josa(roads[main])} 원활합니다."
+        s3 = (seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk))
+              or f"{roads[main]}{josa(roads[main])} 원활합니다.")
         return [s1, s2, s3, s4, keep["w2"] or w_one] + [x for x in (keep["ov"], keep["tail"]) if x]
     body = build()
     while read_secs(body) > BUDGET_SEC["long"] and order:

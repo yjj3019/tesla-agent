@@ -4,7 +4,7 @@ from pathlib import Path
 
 _SKILL = Path(__file__).with_name("SKILL.md")
 NEGATE_PREFIX = re.compile(r".*(말고|빼고|대신)")
-CANCEL_SUFFIX = re.compile(r"(하지마|그만|취소)$")
+CANCEL_SUFFIX = re.compile(r"(지마|그만|취소)$")
 
 
 def load_rules(text=None):

@@ -26,6 +26,11 @@ def _unit():
         (engine.parse_time("2026121214")[1], 60),
         (engine.delay_for(1, 0, 0), 8),
         (engine.delay_for(0, 0, 1), 3),
+        # 같은 도로는 모아서 두 번째부터 도로명을 뺀다(순서는 도로별 첫 등장 순)
+        (engine.spoken_items([{"key": "경부", "road": "경부선", "loc": "A 부근"},
+                              {"key": "중부", "road": "중부선", "loc": "B 부근"},
+                              {"key": "경부", "road": "경부선", "loc": "C 부근"}]),
+         ["경부선 A 부근", "C 부근", "중부선 B 부근"]),
     ]
     for got, want in cases:
         if got != want:

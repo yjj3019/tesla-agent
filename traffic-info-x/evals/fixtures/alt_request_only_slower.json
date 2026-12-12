@@ -1,0 +1,155 @@
+{
+  "name": "alt_request_only_slower",
+  "about": "비교는 신선하고 모든 대안이 교통 반영·통행료를 갖췄지만 단축이 10분 미만이거나 더 느리다. 이때만 '10분 이상 빨라지는 길은 없습니다'라고 말한다.",
+  "bundle": {
+    "mode": "alt",
+    "now": "2026-12-12T14:20:00+09:00",
+    "plan": {
+      "route": {
+        "totalDistance": 395000,
+        "totalDuration": 15720,
+        "tollFare": 21400,
+        "provider": "kakao",
+        "smoothPct": 70,
+        "congestedPct": 12,
+        "liveTrafficCoveragePct": 88
+      },
+      "generatedAt": "2026-12-12T14:19:00+09:00",
+      "feasible": true,
+      "destinationArrivalSoc": 34,
+      "totalChargingStops": 1,
+      "stops": [
+        {
+          "id": "s1",
+          "name": "기흥휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 38000
+        },
+        {
+          "id": "s2",
+          "name": "천안삼거리휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 82000
+        },
+        {
+          "id": "s3",
+          "name": "칠곡휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 250000
+        }
+      ],
+      "events": [
+        {
+          "eventType": "ACCIDENT",
+          "label": "사고",
+          "severity": "high",
+          "description": "2차로 사고 처리 중",
+          "roadName": "경부고속도로",
+          "location": "신탄진IC",
+          "lat": 36.4,
+          "lng": 127.4,
+          "startedAt": "2026-12-12T13:50:00+09:00",
+          "expectedEnd": "2026-12-12T15:30:00+09:00",
+          "distFromRouteKm": 0.05
+        },
+        {
+          "eventType": "CONSTRUCTION",
+          "label": "공사",
+          "severity": "medium",
+          "description": "차로 축소 공사",
+          "roadName": "경부고속도로",
+          "location": "칠곡물류IC",
+          "lat": 36.0,
+          "lng": 128.4,
+          "startedAt": "2026-11-30T09:00:00+09:00",
+          "expectedEnd": "2026-12-20T18:00:00+09:00",
+          "distFromRouteKm": 0.1
+        },
+        {
+          "eventType": "CONSTRUCTION",
+          "label": "공사",
+          "severity": "medium",
+          "description": "차로 축소 공사",
+          "roadName": "경부고속도로",
+          "location": "옥천IC",
+          "lat": 36.0,
+          "lng": 128.4,
+          "startedAt": "2026-11-30T09:00:00+09:00",
+          "expectedEnd": "2026-12-10T18:00:00+09:00",
+          "distFromRouteKm": 0.1
+        }
+      ],
+      "chargingStops": [
+        {
+          "id": "c1",
+          "name": "천안삼거리휴게소(부산방향)",
+          "route": "경부선",
+          "distanceFromStart": 82000,
+          "isRecommendedStop": true
+        }
+      ]
+    },
+    "compare": {
+      "alternatives": [
+        {
+          "label": "최적 우선",
+          "provider": "kakao",
+          "totalDistance": 395000,
+          "totalDuration": 15720,
+          "tollFare": 21400,
+          "fuelPrice": null,
+          "taxiFare": null,
+          "smoothPct": 70,
+          "congestedPct": 12,
+          "liveTrafficCoveragePct": 85
+        },
+        {
+          "label": "최단 거리",
+          "provider": "kakao",
+          "totalDistance": 381000,
+          "totalDuration": 16080,
+          "tollFare": 20800,
+          "fuelPrice": null,
+          "taxiFare": null,
+          "smoothPct": 70,
+          "congestedPct": 14,
+          "liveTrafficCoveragePct": 85
+        },
+        {
+          "label": "최적 우선",
+          "provider": "tmap",
+          "totalDistance": 402000,
+          "totalDuration": 15420,
+          "tollFare": 22900,
+          "fuelPrice": null,
+          "taxiFare": null,
+          "smoothPct": 70,
+          "congestedPct": 9,
+          "liveTrafficCoveragePct": 85
+        },
+        {
+          "label": "무료 우선",
+          "provider": "kakao",
+          "totalDistance": 380000,
+          "totalDuration": 17000,
+          "tollFare": 0,
+          "fuelPrice": null,
+          "taxiFare": null,
+          "smoothPct": 70,
+          "congestedPct": 8,
+          "liveTrafficCoveragePct": 85
+        }
+      ],
+      "recommendedIdx": 0
+    },
+    "compareAt": "2026-12-12T14:19:30+09:00"
+  },
+  "expect": {
+    "format": "alt",
+    "proposal": false,
+    "text": "지금 경로로는 약 4시간 22분 걸립니다. 경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
+  }
+}

@@ -30,7 +30,8 @@ def run() -> list:
         errs.append("description에 ev planer 수집 언급 없음")
     if len(fm.get("description", "")) > 1024:
         errs.append("description 1024자 초과")
-    for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md", "references/engine.md"):
+    for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md", "references/engine.md",
+                "references/grok-integration.md"):
         if not (D / ref).exists():
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
@@ -42,14 +43,14 @@ def run() -> list:
             errs.append(f"ev-planer.md에 도구 없음: {tool}")
     try:
         import triggers
-        if [m for m, _ in triggers.RULES] != ["route", "nearby", "auto"]:
-            errs.append("triggers 블록 모드 순서는 route, nearby, auto")
+        if [m for m, _ in triggers.RULES] != ["route", "nearby", "alt", "auto"]:
+            errs.append("triggers 블록 모드 순서는 route, nearby, alt, auto")
         import check_response
         if not check_response.FORBIDDEN:
             errs.append("forbidden 블록 비어 있음")
         import engine
         for k in ("LONG_MIN", "MIN_SAVE_MIN", "MIN_SAVE_RATIO", "FALLBACK_WEATHER", "FALLBACK_ETA",
-                  "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE"):
+                  "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE", "ALT_NONE", "ALT_UNKNOWN"):
             if getattr(engine, k) != getattr(check_response, k):
                 errs.append(f"engine.py와 check_response.py의 {k} 값이 다름")
         if engine.CAUSE_UNKNOWN != check_response.CAUSE_NONE2:

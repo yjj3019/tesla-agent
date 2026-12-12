@@ -14,7 +14,7 @@ def _block(name):
 
 
 FORBIDDEN = _block("forbidden")
-MODES = ("route", "nearby")
+MODES = ("route", "nearby", "alt")
 LONG_MIN = 90                      # 분. 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저, 5~7문장)
 FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
 FALLBACK_SEG = {"route": "네비 색상은 확인되지 않았습니다.",
@@ -24,6 +24,8 @@ MIN_SAVE_MIN = 10                  # 대안 제안: 최소 단축 시간(분)
 MIN_SAVE_RATIO = 0.05              # 대안 제안: 최소 단축 비율
 NEARBY_S3 = "주변 15킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
+ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
+ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."
 MARKUP = re.compile(r"[*#`•\U0001F300-\U0001FAFF☀-➿]|^\s*(-|\d+[.)])\s", re.M)
 BAD_SPOKEN = re.compile(r"\b(IC|JC|km|KM)\b|\d\s?(?:km|KM|㎞)|/h\b|[A-Za-z]{2,}IC|[-~()（）]")
 ROAD_SUFFIX = r"(고속도로|대로|순환로|로|길|대교|교|터널|IC|JC|나들목|분기점|선)"
@@ -48,6 +50,7 @@ EV1 = re.compile(r"^근거는 ev planer 경로 비교 결과이고 (?:오전|오
 EV2 = re.compile(rf"^현재 경로는 ({DUR})이고 대안은 ({DUR})이라 ({DUR}) 단축됩니다\.$")
 EV3 = re.compile(r"^거리는 (?:약 \d+킬로미터 (?:늘고|줄고)|비슷하고) 통행료는 (?:약 [\d,]+원 (?:늘어납니다|줄어듭니다)|비슷합니다)\.$")
 EV4 = "경로를 바꿀까요?"
+ALT_ETA = re.compile(rf"^지금 경로로는 약 ({DUR}) 걸립니다\.$")
 GOOD_ROAD = re.compile(r"^[가-힣A-Za-z0-9]+(은|는) 원활합니다\.$")
 SENT = r"(?:[^.?]|(?<=\d)\.(?=\d))+[.?]"
 
@@ -132,12 +135,14 @@ def _split(s):
 
 
 def check(text: str, mode: str) -> list:
-    """브리핑 검사. 위반 목록(빈 리스트면 통과). mode: route | nearby."""
+    """브리핑 검사. 위반 목록(빈 리스트면 통과). mode: route | nearby | alt."""
     if mode not in MODES:
         raise ValueError(f"mode는 {MODES} 중 하나: {mode!r}")
     s = text.strip()
     errs = _common(s)
     sents = _split(s)
+    if mode == "alt":
+        return errs + _alt_errors(sents)
 
     # 대안 제안 문장은 마지막 문장(물음표)
     proposal = None
@@ -242,6 +247,37 @@ def check(text: str, mode: str) -> list:
 
     if proposal is not None:
         errs += _proposal_errors(proposal, mode, jam, cons, base_text, n_min)
+    return errs
+
+
+def _alt_errors(sents):
+    """대안 경로 직접 요청(alt): 소요 1문장 + 제안 또는 없음 1문장."""
+    if len(sents) != 2:
+        return [f"대안 요청 응답은 2문장 (현재 {len(sents)})"]
+    errs = []
+    m = ALT_ETA.match(sents[0])
+    if not m and sents[0] != FALLBACK_ETA:
+        errs.append("1문장은 '지금 경로로는 약 [소요] 걸립니다.' 또는 소요 폴백")
+    base = to_min(m.group(1)) if m else None
+    s2 = sents[1]
+    if s2 == ALT_NONE:
+        if base is None:
+            errs.append("비교 소요 없이 '10분 이상 빨라지는 길은 없습니다'라고 단정할 수 없음")
+        return errs
+    if s2 == ALT_UNKNOWN:
+        return errs
+    p = PROPOSAL.match(s2)
+    if not p:
+        errs.append(f"2문장은 제안 문장, '{ALT_NONE}', '{ALT_UNKNOWN}' 중 하나")
+        return errs
+    save = to_min(p.group(2))
+    if base is None:
+        errs.append("제안 조건 C 확인 불가: 같은 비교 결과의 현재 경로 소요가 없음")
+        return errs
+    if save < MIN_SAVE_MIN or save < base * MIN_SAVE_RATIO:
+        errs.append(f"제안 조건 C 미충족: 단축 {save}분")
+    if save >= base:
+        errs.append("단축 시간이 현재 소요 이상 (불가능한 수치)")
     return errs
 
 

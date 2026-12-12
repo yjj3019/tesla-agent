@@ -12,7 +12,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 
 | 키 | 값 |
 |----|----|
-| `mode` | `route` 또는 `nearby` |
+| `mode` | `route`, `nearby`, `alt`(대안 경로 직접 요청. `now`, `plan`, `compare`, `compareAt`만 쓴다) |
 | `now` | 현재 시각 ISO 8601 (예: `2026-12-12T14:20:00+09:00`). 없으면 신선한 값이 없다고 보고 구간·대안을 쓰지 않는다 |
 | `destName` | 목적지 이름(장거리 날씨 문장) |
 | `weatherOrigin`, `weatherDest` | `weather_get_forecast` 결과 |
@@ -27,10 +27,14 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 
 ## 결과
 - `text`, `sentences`: 그대로 말한다. 마지막 문장이 `?`로 끝나면 대안 제안이다.
-- `format`: `short`(3-A) 또는 `long`(3-B).
+- `format`: `short`(3-A), `long`(3-B), `alt`(3-C).
 - `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다.
 - `proposal`, `evidence`: 대안 제안의 이름·단축 분·통행료 차이와 근거 안내 4문장(7-4).
-- `decisions`: N, M, 지연과 그 출처, 경로 노선, 정체·서행·공사·사고 수, 버린 항목 수(`stale`, `offRoute`, `closure`), 대안 판단 사유, 낭독 시간.
+- `decisions`: alt는 비교 기준 소요(`baseMin`), 비교 사용 여부(`compared`), 모든 대안이 느린지(`onlySlower`)와 대안 판단 사유. route는 N, M, 지연과 그 출처, 경로 노선, 정체·서행·공사·사고 수, 버린 항목 수(`stale`, `offRoute`, `closure`), 대안 판단 사유, 낭독 시간.
+
+## 음성 길이 줄이기
+같은 도로의 구간이 여러 개면 처음 나온 자리에 모으고 두 번째부터 도로명을 뺀다.
+예: `정체 구간은 경부선 회덕 분기점에서 남청주 나들목 구간, 구미 나들목에서 칠곡물류 나들목 구간이고`. 원인 문장도 같다.
 
 ## 한계
 - 정체 목록에 좌표가 없어 노선 단위로만 경로 위를 판단한다. 경로가 노선의 일부만 지나면 경로 밖 구간이 섞일 수 있다.

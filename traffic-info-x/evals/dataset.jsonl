@@ -39,3 +39,12 @@
 {"input": "서울에서 부산까지 가는 길 알려줘", "intent": "none"}
 {"input": "근처 충전소 알려줘", "intent": "none"}
 {"input": "휴게소 알려줘", "intent": "none"}
+{"input": "다른 길 없어?", "intent": "alt"}
+{"input": "더 빠른 길 있어?", "intent": "alt"}
+{"input": "대안 경로 알려줘", "intent": "alt"}
+{"input": "경로 비교해줘", "intent": "alt"}
+{"input": "우회로 있어?", "intent": "alt"}
+{"input": "빠른길 찾아줘", "intent": "alt"}
+{"input": "빠른 길 알려주지 마", "intent": "none"}
+{"input": "다른 노래 틀어줘", "intent": "none"}
+{"input": "다른 도로 교통법규 알려줘", "intent": "none"}
