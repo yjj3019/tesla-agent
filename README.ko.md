@@ -6,7 +6,7 @@
 
 | 경로 | 내용 |
 |------|------|
-| [`traffic-info-x/`](traffic-info-x/README.ko.md) | 교통 음성 브리핑 스킬. `ev planer` 커넥터로 날씨·경로·정체·사고를 수집해 정확히 3문장으로 말합니다. |
+| [`traffic-info-x/`](traffic-info-x/README.ko.md) | 교통 음성 브리핑 스킬. `ev planer` 커넥터로 날씨·경로·정체·사고·충전 계획을 수집해 단거리는 3문장, 장거리는 소요를 먼저 말하는 5~7문장으로 말합니다. 판단 규칙은 `engine.py`로도 구현되어 있습니다. |
 | [`tesla-agent/`](tesla-agent/) | 교통 요청을 스킬로 연결하는 시스템 프롬프트(`AGENT.md`). |
 
 ## 설치
@@ -36,7 +36,7 @@ cd traffic-info-x && python3 eval_pipeline.py
 ```
 
 ## 현재 상태
-구조, 트리거, 응답 형식은 자동 검사로 확인했습니다. 실차 테스트와 실제 `ev planer` 호출은 아직 하지 않았습니다.
+구조, 트리거, 응답 형식, 판단 엔진 시나리오(커넥터 서버 소스 기준 필드)는 자동 검사로 확인했습니다. 실차 테스트와 실제 `ev planer` 호출은 아직 하지 않았습니다.
 
 ## 라이선스
 [MIT](LICENSE)

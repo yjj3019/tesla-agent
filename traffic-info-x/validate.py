@@ -30,7 +30,7 @@ def run() -> list:
         errs.append("description에 ev planer 수집 언급 없음")
     if len(fm.get("description", "")) > 1024:
         errs.append("description 1024자 초과")
-    for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md"):
+    for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md", "references/engine.md"):
         if not (D / ref).exists():
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
@@ -47,6 +47,13 @@ def run() -> list:
         import check_response
         if not check_response.FORBIDDEN:
             errs.append("forbidden 블록 비어 있음")
+        import engine
+        for k in ("LONG_MIN", "MIN_SAVE_MIN", "MIN_SAVE_RATIO", "FALLBACK_WEATHER", "FALLBACK_ETA",
+                  "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE"):
+            if getattr(engine, k) != getattr(check_response, k):
+                errs.append(f"engine.py와 check_response.py의 {k} 값이 다름")
+        if engine.CAUSE_UNKNOWN != check_response.CAUSE_NONE2:
+            errs.append("engine.py와 check_response.py의 원인 미확인 문장이 다름")
     except (ValueError, ImportError) as e:
         errs.append(str(e))
     for f in ("evals/dataset.jsonl", "evals/triggers.json", "evals/responses.jsonl"):

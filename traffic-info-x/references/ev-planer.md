@@ -15,7 +15,7 @@
 | | `highway_plan_route`(출발→목적지) | 소요 시간 N, 경로 구간 |
 | | `highway_get_congestion` | 정체·서행 구간 (경로 위만) |
 | | `highway_get_events` | 사고·공사 원인 |
-| route 2단계 (조건부) | `highway_compare_routes`(출발→목적지) | 조건 A 성립 시에만. 7절 대안 경로 제안의 근거(대안 이름·소요·거리·통행료·정체 수) |
+| route 2단계 (조건부) | `highway_compare_routes`(출발→목적지) | 조건 A 성립 시에만. 7절 대안 경로 제안의 근거(대안 label·제공자·소요·거리·통행료·정체 비율) |
 | 보완 | `weather_get_highway_points`(경로) | 목적지 날씨 실패이고 N이 90분 이상일 때만, 도착지에 가까운 지점 값 |
 | nearby | `weather_get_forecast`(현재 좌표) | 1문장 |
 | | `highway_get_local_traffic`(현재 좌표, 반경 15km) | 구간 문장 |
@@ -37,12 +37,26 @@
 | 문장 | 사용하는 결과 | 규칙 |
 |------|---------------|------|
 | 날씨 | `weather_get_forecast`의 현재(또는 가장 가까운 시각) 날씨 상태·기온 | 정수 반올림, 영하는 `영하 N도` |
-| 구간 (route) | `highway_get_congestion` 구간 중 `highway_plan_route` 경로 위 도로만 | 진행 순서, 정체 먼저. 3문장은 최대 3개, 장거리는 정체 5·서행 3 |
+| 구간 (route) | `highway_get_congestion` 구간 중 `routeName`이 경로 노선인 것만 | 느린 구간부터, 정체 먼저. 3문장은 최대 3개, 장거리는 정체 5·서행 3 |
 | 구간 (nearby) | `highway_get_local_traffic` 구간 | 같은 규칙 |
-| 원인 | `highway_get_events` 중 같은 도로의 이벤트 | 60분 이내, 장거리는 최대 3개 |
+| 원인 | `highway_plan_route`의 `events`(경로 1킬로미터 이내). 수집 상태는 `highway_get_events`의 `dataStatus` | 진행 중인 것만, 장거리는 최대 3개 |
+| 배터리 경고 | `highway_plan_route`의 `feasible`, `destinationArrivalSoc`, `chargingStops[0].name` | SKILL.md 3절 배터리 경고 |
 | 경로 개요 (장거리, 선택) | `highway_plan_route`의 경로 도로·거리·통행료 | 있는 값만. 없으면 그 부분을 뺀다 |
 | 충전 권장 (장거리, 선택) | `highway_plan_route`의 충전 권장 정류장 | 첫 1곳만, 없으면 문장 생략 |
 | 소요 | `highway_plan_route` 소요 시간 = N | M = N + 구간 문장 기준 지연(`details.md`) |
+
+## 실제 응답 필드 (highway_ev_mcp 기준)
+엔진(`engine.py`)과 테스트 시나리오(`evals/fixtures`)는 이 필드 이름을 쓴다. 서버가 바뀌면 이 표와 시나리오를 함께 고친다.
+
+| 도구 | 쓰는 필드 | 해석 |
+|------|-----------|------|
+| `weather_get_forecast` | `weather_label`, `temp`, `base_date` | `base_date`가 없으면 기본값이므로 쓰지 않는다 |
+| `highway_plan_route` | `route.totalDuration`(초), `route.totalDistance`(미터), `route.tollFare`, `route.provider`, `stops[].route`, `chargingStops[].name`·`distanceFromStart`(미터), `events[]`, `feasible`, `destinationArrivalSoc`, `generatedAt` | `stops[].route`로 경로 노선을 안다 |
+| `highway_get_congestion` | `items[].conzoneName`(`신탄진IC-남청주IC`), `routeName`, `direction`, `speed`(km/h), `trafficAmount`, `stdTime`, `dataStatus.collection` | 정체 구간만 들어 있다. `speed` 30 이하는 정체, 넘으면 서행. 속도 5 이하이고 교통량 0이면 통제일 수 있어 등급으로 쓰지 않는다. `timeAvg`는 단위를 몰라 쓰지 않는다 |
+| `highway_get_events` / `plan.events` | `eventType`(`ACCIDENT`, `CONSTRUCTION`, `BROKEN_VEHICLE`, `FALLEN_OBJECT`), `roadName`, `location`, `startedAt`, `expectedEnd`, `distFromRouteKm`, `dataStatus` | 고장 차량·낙하물은 사고로 말한다 |
+| `highway_get_local_traffic` | `items[].roadName`, `congestion`(0 모름, 1 원활, 2~3 서행, 4 정체) | 결과가 없으면 오류가 난다 |
+| `highway_compare_routes` | `alternatives[].label`, `provider`, `totalDuration`, `totalDistance`, `tollFare`, `congestedPct`, `liveTrafficCoveragePct` | 대안의 도로명·사고·공사는 없다 |
+| `highway_get_travel_forecast` | `matched.carMinutes` | 표의 지연보다 클 때만 M에 반영 |
 
 ## 작성 예시 (가상의 결과값)
 

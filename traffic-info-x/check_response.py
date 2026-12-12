@@ -39,6 +39,8 @@ HEAD_NONE = "경로에 정체, 서행, 공사 구간은 없습니다."
 OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
 OVERVIEW_NONE = "경로 거리와 통행료는 확인되지 않았습니다."
 CAUSE_NONE2 = "원인은 확인되지 않았습니다."
+BATTERY = re.compile(r"^(?:현재 잔량으로는 목적지까지 갈 수 (?:없어 .+에서 충전이 필요합니다|없습니다)|"
+                     r"도착 예상 잔량이 \d+퍼센트로 낮아 .+에서 충전을 권장합니다)\.$")
 CHARGE = re.compile(r"^충전 권장 정류장은 .+이고 현재 위치에서 약 \d+킬로미터입니다\.$")
 LOC = re.compile(r"나들목|분기점|부근|터널|대교|구간|방향")
 PROPOSAL = re.compile(rf"^경로 비교 결과 (.+)로 가면 약 ({DUR}) 빨라(?:지고 통행료는 약 ([\d,]+)원 더 드는데|지는데) 경로를 바꿀까요\?$")
@@ -144,6 +146,11 @@ def check(text: str, mode: str) -> list:
         sents = sents[:-1]
         if any(x.endswith("?") for x in sents):
             errs.append("물음표 문장은 마지막 제안 문장 1개뿐이어야 함")
+    # 배터리 경고(ev planer 계획이 도착 불가·낮은 잔량일 때): 짧은 형식의 4문장째로만 허용
+    if len(sents) == 4 and BATTERY.match(sents[3]):
+        if mode != "route":
+            errs.append("배터리 경고는 route 모드에서만 가능")
+        sents = sents[:3]
     if len(sents) not in (3, 5, 6, 7):
         errs.append(f"문장 수 {len(sents)} (3, 장거리 5~7, 대안 제안 시 +1)")
         return errs
@@ -216,10 +223,10 @@ def check(text: str, mode: str) -> list:
             rest = rest[1:]
         elif rest and rest[0] == OVERVIEW_NONE:
             rest = rest[1:]
-        if rest and CHARGE.match(rest[0]):
+        if rest and (CHARGE.match(rest[0]) or BATTERY.match(rest[0])):
             rest = rest[1:]
         if rest:
-            errs.append(f"장거리 형식의 6~7문장은 [경로 개요(거리·통행료)], [충전 권장] 순서만 가능: {rest[0][:20]}")
+            errs.append(f"장거리 형식의 6~7문장은 [경로 개요(거리·통행료)], [충전 권장 또는 배터리 경고] 순서만 가능: {rest[0][:20]}")
         if m:
             n_min, mm = to_min(m.group(1)), to_min(m.group(2))
             if mm < n_min:

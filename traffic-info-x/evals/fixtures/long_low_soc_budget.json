@@ -1,0 +1,108 @@
+{
+ "about": "장거리 원활 + 도착 잔량 10퍼센트: 배터리 경고는 낭독 예산이 빠듯해도 빼지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "부산역",
+  "weatherOrigin": {
+   "temp": 6,
+   "pty": 0,
+   "sky": 1,
+   "humidity": 40,
+   "wind_speed": 2.1,
+   "weather_label": "맑음",
+   "base_date": "20261212",
+   "base_time": "1400"
+  },
+  "weatherDest": {
+   "temp": 9,
+   "pty": 0,
+   "sky": 1,
+   "humidity": 40,
+   "wind_speed": 2.1,
+   "weather_label": "비",
+   "base_date": "20261212",
+   "base_time": "1400"
+  },
+  "plan": {
+   "route": {
+    "totalDistance": 395000,
+    "totalDuration": 15000,
+    "tollFare": 21400,
+    "provider": "kakao",
+    "smoothPct": 70,
+    "congestedPct": 12,
+    "liveTrafficCoveragePct": 88
+   },
+   "generatedAt": "2026-12-12T14:19:00+09:00",
+   "feasible": true,
+   "destinationArrivalSoc": 10.2,
+   "totalChargingStops": 1,
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 38000
+    },
+    {
+     "id": "s2",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 82000
+    },
+    {
+     "id": "s3",
+     "name": "칠곡휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 250000
+    }
+   ],
+   "events": [],
+   "chargingStops": [
+    {
+     "id": "c1",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "distanceFromStart": 82000,
+     "isRecommendedStop": true
+    }
+   ]
+  },
+  "congestion": {
+   "items": [],
+   "total": 0,
+   "count": 0,
+   "nextOffset": null,
+   "dataStatus": {
+    "collection": "ok",
+    "checkedAt": "2026-12-12T14:18:00+09:00",
+    "lastOkAt": "2026-12-12T14:18:00+09:00",
+    "warning": null
+   }
+  },
+  "events": {
+   "items": [],
+   "dataStatus": {
+    "collection": "ok",
+    "checkedAt": "2026-12-12T14:18:00+09:00"
+   }
+  }
+ },
+ "expect": {
+  "format": "long",
+  "proposal": false,
+  "battery": true,
+  "contains": [
+   "경로에 정체, 서행, 공사 구간은 없습니다.",
+   "경부선은 원활합니다.",
+   "확인된 사고나 공사는 없습니다.",
+   "도착 예상 잔량이 10퍼센트로 낮아 천안삼거리휴게소에서 충전을 권장합니다.",
+   "도착은 오후 6시 30분 무렵"
+  ]
+ },
+ "name": "long_low_soc_budget"
+}

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""로컬 평가: 구조 검증, 트리거 정확도, 응답 규격 검사. 실패 시 exit 1.
+"""로컬 평가: 구조 검증, 트리거 정확도, 응답 규격 검사, 브리핑 엔진 시나리오. 실패 시 exit 1.
 LLM 실행이 필요한 evals.json assertion은 수동 평가 대상이다(TEST_LOG.md)."""
 import json
 import sys
 from pathlib import Path
 
 import check_response
+import engine_test
 import triggers
 import validate
 
@@ -54,6 +55,13 @@ def main() -> int:
             print(f"  FAIL {r['text'][:40]!r}: valid={r['valid']} errs={errs}")
     print(f"  {len(rs) - bad}/{len(rs)} 통과")
     fails += bad
+
+    print("== 브리핑 엔진 (engine_test.py, evals/fixtures)")
+    errs, n = engine_test.run()
+    for e in errs:
+        print("  FAIL", e)
+    print(f"  시나리오 {n}개, 실패 {len(errs)}")
+    fails += len(errs)
 
     print("== 실차/LLM 평가: evals.json·TEST_LOG.md (수동)")
     print("PASS" if not fails else f"FAIL ({fails})")

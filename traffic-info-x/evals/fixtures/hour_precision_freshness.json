@@ -1,0 +1,96 @@
+{
+ "about": "stdTime이 시 단위(YYYYMMDDHH)면 그 시간대가 끝난 뒤 30분까지만 신선. 14시 20분에 12시대 값은 버리고 14시대 값은 쓴다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "평택",
+  "weatherOrigin": {
+   "temp": 4,
+   "pty": 0,
+   "sky": 1,
+   "humidity": 40,
+   "wind_speed": 2.1,
+   "weather_label": "맑음",
+   "base_date": "20261212",
+   "base_time": "1400"
+  },
+  "plan": {
+   "route": {
+    "totalDistance": 70000,
+    "totalDuration": 3300,
+    "tollFare": 3200,
+    "provider": "kakao",
+    "smoothPct": 70,
+    "congestedPct": 12,
+    "liveTrafficCoveragePct": 88
+   },
+   "generatedAt": "2026-12-12T14:19:00+09:00",
+   "feasible": true,
+   "destinationArrivalSoc": 34,
+   "totalChargingStops": 1,
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 38000
+    },
+    {
+     "id": "s2",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 82000
+    }
+   ],
+   "events": [],
+   "chargingStops": [
+    {
+     "id": "c1",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "distanceFromStart": 82000,
+     "isRecommendedStop": true
+    }
+   ]
+  },
+  "congestion": {
+   "items": [
+    {
+     "conzoneName": "오산IC-안성IC",
+     "routeName": "경부선",
+     "direction": "부산방향",
+     "speed": 20,
+     "trafficAmount": 900,
+     "timeAvg": 12,
+     "stdTime": "2026121212"
+    },
+    {
+     "conzoneName": "기흥IC-오산IC",
+     "routeName": "경부선",
+     "direction": "부산방향",
+     "speed": 40,
+     "trafficAmount": 900,
+     "timeAvg": 12,
+     "stdTime": "2026121214"
+    }
+   ],
+   "total": 2,
+   "count": 2,
+   "nextOffset": null,
+   "dataStatus": {
+    "collection": "ok",
+    "checkedAt": "2026-12-12T14:18:00+09:00",
+    "lastOkAt": "2026-12-12T14:18:00+09:00",
+    "warning": null
+   }
+  }
+ },
+ "expect": {
+  "format": "short",
+  "proposal": false,
+  "text": "날씨는 맑음 섭씨 4도입니다. 서행 구간은 경부선 기흥 나들목에서 오산 나들목 구간입니다. 예상 55분에서 58분 걸립니다."
+ },
+ "name": "hour_precision_freshness"
+}

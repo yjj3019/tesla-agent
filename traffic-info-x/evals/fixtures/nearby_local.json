@@ -1,0 +1,68 @@
+{
+ "about": "주변: 혼잡도 4는 정체, 2~3은 서행, 정체 도로의 사고 원인",
+ "bundle": {
+  "mode": "nearby",
+  "now": "2026-12-12T14:20:00+09:00",
+  "weatherOrigin": {
+   "temp": 4,
+   "pty": 0,
+   "sky": 1,
+   "humidity": 40,
+   "wind_speed": 2.1,
+   "weather_label": "흐림",
+   "base_date": "20261212",
+   "base_time": "1400"
+  },
+  "local": {
+   "items": [
+    {
+     "roadName": "강변북로",
+     "congestion": 4,
+     "level": "정체"
+    },
+    {
+     "roadName": "올림픽대로",
+     "congestion": 3,
+     "level": "서행"
+    },
+    {
+     "roadName": "동부간선도로",
+     "congestion": 1,
+     "level": "원활"
+    },
+    {
+     "roadName": "강변북로",
+     "congestion": 4
+    }
+   ]
+  },
+  "events": {
+   "items": [
+    {
+     "eventType": "ACCIDENT",
+     "label": "사고",
+     "severity": "high",
+     "description": "2차로 사고 처리 중",
+     "roadName": "강변북로",
+     "location": "한남대교 북단",
+     "lat": 36.4,
+     "lng": 127.4,
+     "startedAt": "2026-12-12T13:50:00+09:00",
+     "expectedEnd": "2026-12-12T15:30:00+09:00",
+     "distFromRouteKm": 0.05
+    }
+   ],
+   "dataStatus": {
+    "collection": "ok",
+    "checkedAt": "2026-12-12T14:18:00+09:00",
+    "lastOkAt": "2026-12-12T14:18:00+09:00",
+    "warning": null
+   }
+  }
+ },
+ "expect": {
+  "format": "short",
+  "text": "날씨는 흐림 섭씨 4도입니다. 정체 구간은 강변북로이고 서행 구간은 올림픽대로입니다. 주변 15킬로미터 안의 정보입니다."
+ },
+ "name": "nearby_local"
+}

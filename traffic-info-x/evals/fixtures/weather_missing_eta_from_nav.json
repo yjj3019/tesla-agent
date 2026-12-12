@@ -1,0 +1,49 @@
+{
+ "about": "날씨 base_date 없음과 계획 실패: 날씨 폴백, ETA는 내비 값, 노선을 몰라 구간 폴백",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "일산",
+  "weatherOrigin": {
+   "temp": 15,
+   "weather_label": "맑음",
+   "base_date": null
+  },
+  "plan": {
+   "error": "route provider timeout"
+  },
+  "navEtaMin": 35,
+  "congestion": {
+   "items": [
+    {
+     "conzoneName": "오산IC-안성IC",
+     "routeName": "경부선",
+     "direction": "부산방향",
+     "speed": 42,
+     "trafficAmount": 900,
+     "timeAvg": 12,
+     "stdTime": "2026121214"
+    }
+   ],
+   "total": 1,
+   "count": 1,
+   "nextOffset": null,
+   "dataStatus": {
+    "collection": "ok",
+    "checkedAt": "2026-12-12T14:18:00+09:00",
+    "lastOkAt": "2026-12-12T14:18:00+09:00",
+    "warning": null
+   }
+  }
+ },
+ "expect": {
+  "format": "short",
+  "proposal": false,
+  "fallbackNeeded": [
+   "weather",
+   "segments"
+  ],
+  "text": "날씨는 확인되지 않았습니다. 네비 색상은 확인되지 않았습니다. 예상 35분에서 37분 걸립니다."
+ },
+ "name": "weather_missing_eta_from_nav"
+}

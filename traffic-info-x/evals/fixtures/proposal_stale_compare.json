@@ -1,0 +1,155 @@
+{
+ "about": "경로 비교 결과가 30분을 넘기면 제안하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "부산역",
+  "weatherOrigin": {
+   "temp": 6,
+   "pty": 0,
+   "sky": 1,
+   "humidity": 40,
+   "wind_speed": 2.1,
+   "weather_label": "맑음",
+   "base_date": "20261212",
+   "base_time": "1400"
+  },
+  "weatherDest": {
+   "temp": 10,
+   "pty": 0,
+   "sky": 1,
+   "humidity": 40,
+   "wind_speed": 2.1,
+   "weather_label": "맑음",
+   "base_date": "20261212",
+   "base_time": "1400"
+  },
+  "plan": {
+   "route": {
+    "totalDistance": 395000,
+    "totalDuration": 15720,
+    "tollFare": 21400,
+    "provider": "kakao",
+    "smoothPct": 70,
+    "congestedPct": 12,
+    "liveTrafficCoveragePct": 88
+   },
+   "generatedAt": "2026-12-12T14:19:00+09:00",
+   "feasible": true,
+   "destinationArrivalSoc": 34,
+   "totalChargingStops": 1,
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 38000
+    },
+    {
+     "id": "s2",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 82000
+    },
+    {
+     "id": "s3",
+     "name": "칠곡휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 250000
+    }
+   ],
+   "events": [
+    {
+     "eventType": "CONSTRUCTION",
+     "label": "공사",
+     "severity": "medium",
+     "description": "차로 축소 공사",
+     "roadName": "경부고속도로",
+     "location": "칠곡물류IC",
+     "lat": 36.0,
+     "lng": 128.4,
+     "startedAt": "2026-11-30T09:00:00+09:00",
+     "expectedEnd": "2026-12-20T18:00:00+09:00",
+     "distFromRouteKm": 0.1
+    }
+   ],
+   "chargingStops": [
+    {
+     "id": "c1",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "distanceFromStart": 82000,
+     "isRecommendedStop": true
+    }
+   ]
+  },
+  "congestion": {
+   "items": [
+    {
+     "conzoneName": "회덕JC-신탄진IC",
+     "routeName": "경부선",
+     "direction": "부산방향",
+     "speed": 18,
+     "trafficAmount": 900,
+     "timeAvg": 12,
+     "stdTime": "2026121214"
+    },
+    {
+     "conzoneName": "구미IC-칠곡물류IC",
+     "routeName": "경부선",
+     "direction": "부산방향",
+     "speed": 26,
+     "trafficAmount": 900,
+     "timeAvg": 12,
+     "stdTime": "2026121214"
+    }
+   ],
+   "total": 2,
+   "count": 2,
+   "nextOffset": null,
+   "dataStatus": {
+    "collection": "ok",
+    "checkedAt": "2026-12-12T14:18:00+09:00",
+    "lastOkAt": "2026-12-12T14:18:00+09:00",
+    "warning": null
+   }
+  },
+  "compare": {
+   "alternatives": [
+    {
+     "label": "최적 우선",
+     "provider": "kakao",
+     "totalDistance": 395000,
+     "totalDuration": 15720,
+     "tollFare": 21400,
+     "fuelPrice": null,
+     "taxiFare": null,
+     "smoothPct": 70,
+     "congestedPct": 10,
+     "liveTrafficCoveragePct": 85
+    },
+    {
+     "label": "무료 우선",
+     "provider": "tmap",
+     "totalDistance": 402000,
+     "totalDuration": 14460,
+     "tollFare": 22900,
+     "fuelPrice": null,
+     "taxiFare": null,
+     "smoothPct": 70,
+     "congestedPct": 9,
+     "liveTrafficCoveragePct": 85
+    }
+   ]
+  },
+  "compareAt": "2026-12-12T13:30:00+09:00"
+ },
+ "expect": {
+  "format": "long",
+  "proposal": false
+ },
+ "name": "proposal_stale_compare"
+}

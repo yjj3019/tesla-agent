@@ -1,0 +1,65 @@
+{
+ "about": "정체 수집 실패(dataStatus failed)면 원활이라고 말하지 않고 내비 색상 폴백",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "수원",
+  "weatherOrigin": {
+   "temp": 3,
+   "pty": 0,
+   "sky": 1,
+   "humidity": 40,
+   "wind_speed": 2.1,
+   "weather_label": "맑음",
+   "base_date": "20261212",
+   "base_time": "1400"
+  },
+  "plan": {
+   "route": {
+    "totalDistance": 38000,
+    "totalDuration": 2400,
+    "tollFare": 1500,
+    "provider": "kakao",
+    "smoothPct": 70,
+    "congestedPct": 12,
+    "liveTrafficCoveragePct": 88
+   },
+   "generatedAt": "2026-12-12T14:19:00+09:00",
+   "feasible": true,
+   "destinationArrivalSoc": 34,
+   "totalChargingStops": 1,
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "distanceFromStart": 38000
+    }
+   ],
+   "events": [],
+   "chargingStops": []
+  },
+  "congestion": {
+   "items": [],
+   "total": 0,
+   "count": 0,
+   "nextOffset": null,
+   "dataStatus": {
+    "collection": "failed",
+    "checkedAt": "2026-12-12T14:18:00+09:00",
+    "lastOkAt": "2026-12-12T11:00:00+09:00",
+    "warning": "수집 실패"
+   }
+  }
+ },
+ "expect": {
+  "format": "short",
+  "proposal": false,
+  "fallbackNeeded": [
+   "segments"
+  ],
+  "text": "날씨는 맑음 섭씨 3도입니다. 네비 색상은 확인되지 않았습니다. 예상 40분에서 42분 걸립니다."
+ },
+ "name": "short_collection_failed"
+}

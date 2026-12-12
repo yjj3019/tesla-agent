@@ -1,0 +1,41 @@
+# 판단 엔진 (`engine.py`)
+
+수집한 ev planer 결과를 하나의 JSON 번들로 묶어 넣으면 브리핑 문장과 판단 근거를 돌려준다. 표준 라이브러리만 쓰고 네트워크를 쓰지 않는다. 같은 입력이면 같은 결과가 나온다.
+
+```
+python3 engine.py bundle.json          # 말할 문장
+python3 engine.py bundle.json --json   # 판단 근거 포함
+```
+
+## 번들
+값은 도구 응답을 가공하지 않고 그대로 넣는다. 없는 항목은 빼거나 `null`로 둔다. 실패한 호출은 `{"error": "..."}`로 넣는다.
+
+| 키 | 값 |
+|----|----|
+| `mode` | `route` 또는 `nearby` |
+| `now` | 현재 시각 ISO 8601 (예: `2026-12-12T14:20:00+09:00`). 없으면 신선한 값이 없다고 보고 구간·대안을 쓰지 않는다 |
+| `destName` | 목적지 이름(장거리 날씨 문장) |
+| `weatherOrigin`, `weatherDest` | `weather_get_forecast` 결과 |
+| `plan` | `highway_plan_route` 결과 |
+| `congestion` | `highway_get_congestion` 결과 |
+| `events` | `highway_get_events` 결과 (route는 `dataStatus`만, nearby는 항목도 쓴다) |
+| `local` | `highway_get_local_traffic` 결과 (nearby) |
+| `compare`, `compareAt` | `highway_compare_routes` 결과와 받은 시각 |
+| `travelForecast` | `highway_get_travel_forecast` 결과 |
+| `navEtaMin` | 계획 소요가 없을 때 쓸 네비 ETA(분) |
+| `routeRoads` | 네비 경로가 지나는 도로명 목록(선택). 계획의 정류장 노선에 더해진다 |
+
+## 결과
+- `text`, `sentences`: 그대로 말한다. 마지막 문장이 `?`로 끝나면 대안 제안이다.
+- `format`: `short`(3-A) 또는 `long`(3-B).
+- `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다.
+- `proposal`, `evidence`: 대안 제안의 이름·단축 분·통행료 차이와 근거 안내 4문장(7-4).
+- `decisions`: N, M, 지연과 그 출처, 경로 노선, 정체·서행·공사·사고 수, 버린 항목 수(`stale`, `offRoute`, `closure`), 대안 판단 사유, 낭독 시간.
+
+## 한계
+- 정체 목록에 좌표가 없어 노선 단위로만 경로 위를 판단한다. 경로가 노선의 일부만 지나면 경로 밖 구간이 섞일 수 있다.
+- `stdTime`이 시 단위라 30분 신선도를 시간대 단위로 근사한다.
+- 대안 경로의 도로명과 사고·공사는 도구가 주지 않아 정체 비율로만 안전성을 본다.
+
+## 검사
+`python3 engine_test.py`(또는 `eval_pipeline.py`)가 `evals/fixtures/*.json` 시나리오를 돌린다. 각 시나리오는 `bundle`과 `expect`(형식, 문장, 포함·제외 문구, 제안 여부, 폴백 항목)로 되어 있고, 결과 문장은 `check_response.py` 규격도 통과해야 한다.

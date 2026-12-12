@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""engine.py 검사: evals/fixtures/*.json 시나리오와 보조 함수. 실패 목록을 돌려준다.
+시나리오는 ev planer(highway_ev_mcp) 실제 응답 필드 이름으로 만든 입력과 기대 결과다."""
+import json
+import sys
+from pathlib import Path
+
+import check_response
+import engine
+
+D = Path(__file__).parent / "evals" / "fixtures"
+
+
+def _unit():
+    errs = []
+    cases = [
+        (engine.spoken("신탄진IC-남청주IC"), "신탄진 나들목 남청주 나들목"),
+        (engine.spoken("천안삼거리휴게소(부산방향)"), "천안삼거리휴게소"),
+        (engine.road_key("경부고속도로"), engine.road_key("경부선")),
+        (engine.josa("경부선"), "은"),
+        (engine.josa("올림픽대로"), "는"),
+        (engine.josa_ro("경로"), "로"),
+        (engine.josa_ro("서울역"), "으로"),
+        (engine.fmt_dur(125), "2시간 5분"),
+        (engine.fmt_clock(engine.parse_time("2026-12-12T00:05:00+09:00")[0]), "오전 12시 5분"),
+        (engine.parse_time("2026121214")[1], 60),
+        (engine.delay_for(1, 0, 0), 8),
+        (engine.delay_for(0, 0, 1), 3),
+    ]
+    for got, want in cases:
+        if got != want:
+            errs.append(f"unit: {got!r} != {want!r}")
+    return errs
+
+
+def _fixture(path):
+    f = json.loads(path.read_text(encoding="utf-8"))
+    exp, name = f["expect"], f["name"]
+    out = engine.brief(f["bundle"])
+    errs = [f"{name}: 규격 {e}" for e in check_response.check(out["text"], out["mode"])]
+    dec = out["decisions"]
+    if "format" in exp and out["format"] != exp["format"]:
+        errs.append(f"{name}: format {out['format']} != {exp['format']}")
+    if "text" in exp and out["text"] != exp["text"]:
+        errs.append(f"{name}: text\n    got  {out['text']}\n    want {exp['text']}")
+    for s in exp.get("contains", []):
+        if s not in out["text"]:
+            errs.append(f"{name}: '{s}' 없음")
+    for s in exp.get("absent", []):
+        if s in out["text"]:
+            errs.append(f"{name}: '{s}'가 들어감")
+    for k in ("jam", "slow", "work"):
+        if k in exp and dec.get(k) != exp[k]:
+            errs.append(f"{name}: {k} {dec.get(k)} != {exp[k]}")
+    if "fallbackNeeded" in exp and sorted(out["fallbackNeeded"]) != sorted(exp["fallbackNeeded"]):
+        errs.append(f"{name}: fallbackNeeded {out['fallbackNeeded']} != {exp['fallbackNeeded']}")
+    if "proposal" in exp and bool(out["proposal"]) != exp["proposal"]:
+        errs.append(f"{name}: proposal {bool(out['proposal'])} != {exp['proposal']} ({dec.get('alternative')})")
+    p = out["proposal"]
+    if p:
+        if "altName" in exp and p["name"] != exp["altName"]:
+            errs.append(f"{name}: 대안 {p['name']} != {exp['altName']}")
+        if "saveMin" in exp and p["saveMin"] != exp["saveMin"]:
+            errs.append(f"{name}: 단축 {p['saveMin']} != {exp['saveMin']}")
+        errs += [f"{name}: 근거 {e}" for e in check_response.check_evidence(out["evidence"], out["sentences"][-1])]
+    if "battery" in exp:
+        has = any(check_response.BATTERY.match(s) for s in out["sentences"])
+        if has != exp["battery"]:
+            errs.append(f"{name}: 배터리 경고 {has} != {exp['battery']}")
+    if out["format"] == "long" and dec["readSecs"] > engine.BUDGET_SEC["long"]:
+        errs.append(f"{name}: 낭독 {dec['readSecs']}초 > 예산 {engine.BUDGET_SEC['long']}초")
+    if engine.brief(f["bundle"]) != out:
+        errs.append(f"{name}: 같은 입력에 다른 결과")
+    return errs
+
+
+def run():
+    errs = _unit()
+    files = sorted(D.glob("*.json"))
+    for p in files:
+        try:
+            errs += _fixture(p)
+        except Exception as e:  # 시나리오 하나의 예외가 전체 평가를 멈추지 않게 실패로 기록
+            errs.append(f"{p.stem}: 예외 {type(e).__name__}: {e}")
+    return errs, len(files)
+
+
+if __name__ == "__main__":
+    errs, n = run()
+    for e in errs:
+        print("FAIL", e)
+    print(f"시나리오 {n}개, 실패 {len(errs)}")
+    sys.exit(1 if errs else 0)

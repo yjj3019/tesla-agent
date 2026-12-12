@@ -4,7 +4,7 @@
 set -euo pipefail
 
 SKILL_NAME="traffic-info-x"
-RUNTIME_FILES=(SKILL.md references)   # 런타임에 필요한 파일만 복사
+RUNTIME_FILES=(SKILL.md references engine.py)   # 런타임에 필요한 파일만 복사 (engine.py는 스크립트 실행 환경에서만 쓰임)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 [[ -f "$SCRIPT_DIR/SKILL.md" ]] || { echo "SKILL.md가 없습니다. 저장소를 clone한 뒤 그 안에서 실행하세요." >&2; exit 1; }
