@@ -444,6 +444,33 @@
         "강변북로 정체를 말하지 않는다(30분 초과)",
         "구간 문장은 주변 구간 정보는 확인되지 않았습니다.이다"
       ]
+    },
+    {
+      "name": "phone_no_connector_no_nav",
+      "input": "향군 타워에서 집까지 교통정보 요약해줘",
+      "context": "휴대폰 Grok 앱. ev planer 커넥터 없음, 네비 경로·ETA 없음, 집 주소는 사용자가 Grok에 알려 준 적 있음",
+      "assertions": [
+        "X 검색·웹 검색을 하지 않는다(노선을 모름)",
+        "조회는 날씨 1회뿐이다",
+        "응답은 날씨 문장과 '경로 교통정보를 받지 못해 정체 구간과 예상 소요를 확인하지 못했습니다.' 2문장이다"
+      ]
+    },
+    {
+      "name": "home_unknown",
+      "input": "여기서 집까지 교통정보 요약해줘",
+      "context": "네비에 저장된 집 없음, 사용자가 Grok에 주소를 알려 준 적 없음",
+      "assertions": [
+        "지역명을 짐작해 검색하지 않는다",
+        "'집 주소를 알려주시면 교통정보를 확인하겠습니다.' 한 문장만 말한다"
+      ]
+    },
+    {
+      "name": "connector_named_highway_ev_planner",
+      "input": "경로 교통정보 요약",
+      "context": "사용자 커넥터 이름이 highway-ev-planner",
+      "assertions": [
+        "이 커넥터를 ev planer로 보고 highway_plan_route 등을 호출한다"
+      ]
     }
   ]
 }

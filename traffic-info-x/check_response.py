@@ -20,6 +20,7 @@ FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
 FALLBACK_SEG = {"route": "네비 색상은 확인되지 않았습니다.",
                 "nearby": "주변 구간 정보는 확인되지 않았습니다."}
 FALLBACK_ETA = "예상 소요는 확인되지 않았습니다."
+NO_SOURCE = "경로 교통정보를 받지 못해 정체 구간과 예상 소요를 확인하지 못했습니다."  # 경로 정보원이 하나도 없을 때(2문장)
 MIN_SAVE_MIN = 10                  # 대안 제안: 최소 단축 시간(분)
 MIN_SAVE_RATIO = 0.05              # 대안 제안: 최소 단축 비율
 NEARBY_S3 = "주변 15킬로미터 안의 정보입니다."
@@ -156,6 +157,12 @@ def check(text: str, mode: str) -> list:
         if mode != "route":
             errs.append("배터리 경고는 route 모드에서만 가능")
         sents = sents[:3]
+    if NO_SOURCE in sents:
+        if mode != "route" or proposal or len(sents) != 2 or sents[1] != NO_SOURCE:
+            errs.append(f"정보원 없음 형식은 route 2문장(날씨 문장 + '{NO_SOURCE}')만 가능")
+        elif not (sents[0] == FALLBACK_WEATHER or WEATHER.match(sents[0])):
+            errs.append("1문장 형식 위반 (날씨는 [상태] 섭씨 [영하 ]N도입니다.)")
+        return errs
     if len(sents) not in (3, 5, 6, 7):
         errs.append(f"문장 수 {len(sents)} (3, 장거리 5~7, 대안 제안 시 +1)")
         return errs
