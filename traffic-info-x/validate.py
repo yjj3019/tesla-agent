@@ -36,6 +36,8 @@ def run() -> list:
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
             errs.append(f"SKILL.md가 {ref}를 참조하지 않음")
+    if "2-4a" not in md or "## 조회 방법" not in (D / "references/sources.md").read_text(encoding="utf-8"):
+        errs.append("공개 사이트·X 폴백 절차(SKILL.md 2-4a, sources.md 조회 방법) 없음")
     if "```worksheet" not in md:
         errs.append("SKILL.md에 작업표(worksheet) 블록 없음")
     for tool in TOOLS:

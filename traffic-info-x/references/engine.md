@@ -28,7 +28,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 ## 결과
 - `text`, `sentences`: 그대로 말한다. 마지막 문장이 `?`로 끝나면 대안 제안이다.
 - `format`: `short`(3-A), `long`(3-B), `alt`(3-C).
-- `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다.
+- `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다. `segments`를 공개 사이트·X(2-4a)로 채워 정체·서행·공사가 생기면 소요 문장의 M도 3-D 지연표대로 다시 맞춘다.
 - `proposal`, `evidence`: 대안 제안의 이름·단축 분·통행료 차이와 근거 안내 4문장(7-4).
 - `decisions`: alt는 비교 기준 소요(`baseMin`), 비교 사용 여부(`compared`), 모든 대안이 느린지(`onlySlower`)와 대안 판단 사유. route는 N, M, 지연과 그 출처, 경로 노선, 정체·서행·공사·사고 수, 버린 항목 수(`stale`, `offRoute`, `closure`), 대안 판단 사유, 낭독 시간.
 
