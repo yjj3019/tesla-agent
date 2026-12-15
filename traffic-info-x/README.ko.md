@@ -267,6 +267,10 @@ https://github.com/yjj3019/tesla-agent 의 traffic-info-x 스킬을 설치해줘
 ### D. 시스템 프롬프트 (선택)
 호출어 외의 교통 질문을 안내 문구로 처리하려면 [`../tesla-agent/AGENT.md`](../tesla-agent/AGENT.md)의 프롬프트를 쓰세요. 차량 Grok에서 시스템 프롬프트를 설정할 수 있는지는 확인되지 않았습니다.
 
+### E. 커넥터가 안 될 때: 공개 요약 주소 (선택)
+Grok이 ev planer 커넥터 도구를 불러오지 못하면 스킬은 같은 서버의 공개 요약(`/brief`)을 웹으로 읽습니다(SKILL.md 2-4b). 정체·돌발 문자·진입조절·전광판·사고만 담긴 읽기 전용 텍스트이고, 소요 시간·날씨·충전소는 없습니다.
+서버 주소는 이 저장소에 넣지 않습니다. Grok 메모리에 `ev planer 요약 주소`라는 이름으로 직접 저장하세요. 서버 쪽에서 `MCP_PUBLIC_BRIEF=1`로 켜 둬야 열립니다.
+
 ### 제거
 ```bash
 rm -rf ~/.grok/skills/traffic-info-x
