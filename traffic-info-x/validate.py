@@ -12,7 +12,8 @@ TOOLS = ("weather_get_forecast", "place_search", "highway_plan_route",
          "highway_search_rest_areas", "highway_get_rest_area_details", "highway_list_official_rest_areas",
          "ev_find_tesla_superchargers", "ev_find_chargers_nearby", "ev_get_regional_rapid_chargers",
          "ev_get_station_status", "ev_get_availability_pattern", "ev_get_charging_prices",
-         "ev_get_data_coverage", "place_get_info")
+         "ev_get_data_coverage", "place_get_info", "highway_get_vms_messages", "highway_get_entry_control",
+         "highway_get_ex_alerts", "highway_find_speed_cameras", "system_get_source_status")
 
 
 def run() -> list:

@@ -4,7 +4,7 @@
 
 ## 연결 판단
 **이 문서의 모든 정보는 커넥터가 연결되어 있고 응답했을 때만 유효하다.** 연결이 없으면 대안 경로 제안과 후속 질문(8절)은 하지 않고 `확인되지 않았습니다.`로 답한다. 브리핑만 폴백 소스로 3문장을 만든다.
-커넥터 이름이 `ev planer`, `ev_planer`, `ev-planer` 중 하나인 서버의 도구만 쓴다. 도구 이름에는 서버 접두어가 붙을 수 있다. `place_search`처럼 다른 커넥터에도 있을 수 있는 이름은, 이 서버 소속이 아니면 쓰지 않는다. 연결이 없거나 호출이 실패·시간 초과되면 오류를 말하지 않고 SKILL.md 2-4절의 폴백 소스를 쓴다.
+커넥터 이름이 `ev planer`, `ev_planer`, `ev-planer` 중 하나인 서버의 도구만 쓴다. 도구 검색이 필요한 환경에서는 아래 표의 정확한 도구 이름으로 검색한다. 설명어로 검색하면 찾지 못할 수 있다. 도구 이름에는 서버 접두어가 붙을 수 있다. `place_search`처럼 다른 커넥터에도 있을 수 있는 이름은, 이 서버 소속이 아니면 쓰지 않는다. 연결이 없거나 호출이 실패·시간 초과되면 오류를 말하지 않고 SKILL.md 2-4절의 폴백 소스를 쓴다.
 
 ## 호출 계획 (1단계 병렬, 전체 8초)
 
@@ -99,7 +99,7 @@
 ## 개인 정보
 커넥터에는 조회에 필요한 현재 좌표와 목적지 좌표·장소명만 보낸다. 이 값들도 위치 정보이므로, 커넥터 제공자에게 전송된다는 점을 사용자에게 사전에 고지한다(README 참조).
 
-## 도구별 사용처 (전체 20개 중 사용하는 도구)
+## 도구별 사용처 (서버 도구 전체 28개)
 | 구분 | 도구 | 브리핑 | 후속 질문(8절) |
 |------|------|:------:|:--------------:|
 | 교통 | `highway_get_congestion` | ● | |
@@ -111,6 +111,11 @@
 | | `highway_get_travel_forecast` | 보조 | |
 | | `highway_get_congestion_history` | | ● 평소 정체 |
 | | `highway_get_road_speeds` | | ● 도로 속도 |
+| | `highway_get_vms_messages` | | ● 전광판 문구 |
+| | `highway_get_entry_control` | | ● 영업소 진입조절 |
+| | `highway_get_ex_alerts` | | ● 돌발 문자 |
+| | `highway_find_speed_cameras` | | ● 단속 카메라 |
+| | `system_get_source_status` | | ● 수집 상태 |
 | 휴게소 | `highway_search_rest_areas` | | ● |
 | | `highway_get_rest_area_details` | | ● 메뉴·시설 |
 | | `highway_list_official_rest_areas` | | ● 이름 확인 |
