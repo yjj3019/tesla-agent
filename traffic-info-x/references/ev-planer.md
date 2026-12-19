@@ -12,9 +12,10 @@
 |------|-----------|-----------|
 | route | `weather_get_forecast`(출발 좌표) | 1문장 날씨·기온 |
 | | `weather_get_forecast`(목적지 좌표) | 장거리 1문장의 도착지 날씨 |
-| | `highway_plan_route`(출발→목적지) | 소요 시간 N, 경로 구간 |
-| | `highway_get_congestion` | 정체·서행 구간 (경로 위만) |
+| | `highway_plan_route`(출발→목적지, 차량 잔량을 알면 `soc`) | 소요 시간 N, 경로 노선·진행 방향, 배터리 판단 |
+| | `highway_get_congestion`(`limit` 50) | 정체·서행 구간 (경로 위·진행 방향만). 기본 20건은 전국 목록이 잘린다 |
 | | `highway_get_events` | 사고·공사 원인 |
+| route 2단계 (조건부) | `highway_get_congestion`(`road`=경로 노선, `limit` 50) | 1단계 정체 목록이 잘렸을 때(`nextOffset` 있음)만. 노선 최대 3개 병렬 |
 | route 2단계 (조건부) | `highway_compare_routes`(출발→목적지) | 조건 A 성립 시에만. 7절 대안 경로 제안의 근거(대안 label·제공자·소요·거리·통행료·정체 비율) |
 | 보완 | `weather_get_highway_points`(경로) | 목적지 날씨 실패이고 N이 90분 이상일 때만, 도착지에 가까운 지점 값 |
 | nearby | `weather_get_forecast`(현재 좌표) | 1문장 |
@@ -24,6 +25,7 @@
 - 출발지·목적지가 발화에 이름으로만 있으면(`김포에서 해운대까지`) `place_search`로 좌표를 먼저 얻는다. 이때만 2회 왕복이다.
 - 발화에 없으면 현재 위치와 네비 목적지 좌표를 쓴다. 네비 목적지가 이름만 있어도 `place_search`를 먼저 부른다.
 - 목적지 날씨는 소요 N이 90분 이상일 때만 말에 쓴다. 호출은 항상 병렬로 미리 해 둔다.
+- 정체 진행 방향: 정체 항목의 `기점 방향`·`종점 방향`을 휴게소 진행 방향(예: `부산`)과 맞춘다. 경부선은 기점 부산·종점 서울이므로 부산으로 가면 `기점 방향`만 쓴다. 기점·종점은 노선명 괄호(`남해선(순천-부산)`)나 엔진의 `ROAD_ENDS` 표(경부·영동·서해안·중앙·중부내륙)로 안다. 모르는 노선은 방향으로 거르지 않는다.
 - `highway_compare_routes`는 1단계 결과가 SKILL.md 7-1의 필요성 조건 A를 충족할 때만 2단계로 부른다. 같은 시각 기준(조건 E)을 위해 `highway_plan_route`와 시각 차이가 크지 않아야 하며, 결과 시각이 30분을 넘으면 쓰지 않는다.
 - 보조 도구는 위 호출이 끝나고 시간이 남을 때만 부른다. 말에 새 문장을 더하지 않는다.
   - `highway_get_traffic_summary`: 구간 결과가 빌 때 수집 상태(원활·서행·정체 링크 수)를 확인한다. 상태가 불완전하면 원활이라고 말하지 않는다.
@@ -51,8 +53,8 @@
 | 도구 | 쓰는 필드 | 해석 |
 |------|-----------|------|
 | `weather_get_forecast` | `weather_label`, `temp`, `base_date` | `base_date`가 없으면 기본값이므로 쓰지 않는다 |
-| `highway_plan_route` | `route.totalDuration`(초), `route.totalDistance`(미터), `route.tollFare`, `route.provider`, `stops[].route`, `chargingStops[].name`·`distanceFromStart`(미터), `events[]`, `feasible`, `destinationArrivalSoc`, `generatedAt` | `stops[].route`로 경로 노선을 안다 |
-| `highway_get_congestion` | `items[].conzoneName`(`신탄진IC-남청주IC`), `routeName`, `direction`, `speed`(km/h), `trafficAmount`, `stdTime`, `dataStatus.collection` | 정체 구간만 들어 있다. `speed` 30 이하는 정체, 넘으면 서행. 속도 5 이하이고 교통량 0이면 통제일 수 있어 등급으로 쓰지 않는다. `timeAvg`는 단위를 몰라 쓰지 않는다 |
+| `highway_plan_route` | `route.totalDuration`(초), `route.totalDistance`(미터), `route.tollFare`, `route.provider`, `stops[].route`·`direction`(진행 방향 도시), `chargingStops[].name`·`distanceFromStart`(미터), `events[]`, `feasible`, `destinationArrivalSoc`, `generatedAt` | `stops[].route`로 경로 노선을, `stops[].direction`으로 진행 방향을 안다. `soc`를 넣지 않으면 기본 80%로 계산하므로 `feasible`·`destinationArrivalSoc`는 차량 잔량을 넣었을 때만 쓴다 |
+| `highway_get_congestion` | `items[].conzoneName`(`신탄진IC-남청주IC`), `routeName`, `direction`(`기점 방향`·`종점 방향`), `speed`(km/h), `trafficAmount`, `stdTime`(`YYYYMMDDHHMM`), `total`, `count`, `nextOffset`, `dataStatus.collection` | 느린 순으로 온다. `nextOffset`이 있으면 목록이 잘린 것이라, 경로 노선 정체가 안 보여도 원활이 아니다. 정체 구간만 들어 있다. `speed` 30 이하는 정체, 넘으면 서행. 속도 5 이하이고 교통량 0이면 통제일 수 있어 등급으로 쓰지 않는다. `timeAvg`는 단위를 몰라 쓰지 않는다 |
 | `highway_get_events` / `plan.events` | `eventType`(`ACCIDENT`, `CONSTRUCTION`, `BROKEN_VEHICLE`, `FALLEN_OBJECT`), `roadName`, `location`, `startedAt`, `expectedEnd`, `distFromRouteKm`, `dataStatus` | 고장 차량·낙하물은 사고로 말한다 |
 | `highway_get_local_traffic` | `items[].roadName`, `congestion`(0 모름, 1 원활, 2~3 서행, 4 정체) | 결과가 없으면 오류가 난다 |
 | `highway_compare_routes` | `alternatives[].label`, `provider`, `totalDuration`, `totalDistance`, `tollFare`, `congestedPct`, `liveTrafficCoveragePct` | 대안의 도로명·사고·공사는 없다 |

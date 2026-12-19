@@ -69,6 +69,8 @@ def _fixture(path):
         if "saveMin" in exp and p["saveMin"] != exp["saveMin"]:
             errs.append(f"{name}: 단축 {p['saveMin']} != {exp['saveMin']}")
         errs += [f"{name}: 근거 {e}" for e in check_response.check_evidence(out["evidence"], out["sentences"][-1])]
+    if "nextCalls" in exp and [c["tool"] for c in out.get("nextCalls", [])] != exp["nextCalls"]:
+        errs.append(f"{name}: nextCalls {[c['tool'] for c in out.get('nextCalls', [])]} != {exp['nextCalls']}")
     if "battery" in exp:
         has = any(check_response.BATTERY.match(s) for s in out["sentences"])
         if has != exp["battery"]:

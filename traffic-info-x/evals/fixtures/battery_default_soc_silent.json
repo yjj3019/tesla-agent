@@ -1,0 +1,95 @@
+{
+  "name": "battery_default_soc_silent",
+  "note": "차량 잔량을 넣지 않고 부른 계획(도구 기본값 80%)의 feasible·도착 잔량은 이 차와 무관하므로 배터리 경고를 하지 않는다.",
+  "bundle": {
+    "mode": "route",
+    "now": "2026-12-12T14:20:00+09:00",
+    "destName": "대전",
+    "weatherOrigin": {
+      "temp": 5,
+      "pty": 0,
+      "sky": 1,
+      "humidity": 40,
+      "wind_speed": 2.1,
+      "weather_label": "맑음",
+      "base_date": "20261212",
+      "base_time": "1400"
+    },
+    "plan": {
+      "route": {
+        "totalDistance": 140000,
+        "totalDuration": 4500,
+        "tollFare": 7300,
+        "provider": "kakao",
+        "smoothPct": 70,
+        "congestedPct": 12,
+        "liveTrafficCoveragePct": 88
+      },
+      "generatedAt": "2026-12-12T14:19:00+09:00",
+      "feasible": false,
+      "destinationArrivalSoc": null,
+      "totalChargingStops": 1,
+      "stops": [
+        {
+          "id": "s1",
+          "name": "기흥휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 38000
+        },
+        {
+          "id": "s2",
+          "name": "천안삼거리휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 82000
+        },
+        {
+          "id": "s3",
+          "name": "칠곡휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 250000
+        }
+      ],
+      "events": [],
+      "chargingStops": [
+        {
+          "id": "c1",
+          "name": "천안삼거리휴게소(부산방향)",
+          "route": "경부선",
+          "distanceFromStart": 82000,
+          "isRecommendedStop": true
+        }
+      ]
+    },
+    "congestion": {
+      "items": [
+        {
+          "conzoneName": "오산IC-안성IC",
+          "routeName": "경부선",
+          "direction": "부산방향",
+          "speed": 42,
+          "trafficAmount": 900,
+          "timeAvg": 12,
+          "stdTime": "2026121214"
+        }
+      ],
+      "total": 1,
+      "count": 1,
+      "nextOffset": null,
+      "dataStatus": {
+        "collection": "ok",
+        "checkedAt": "2026-12-12T14:18:00+09:00",
+        "lastOkAt": "2026-12-12T14:18:00+09:00",
+        "warning": null
+      }
+    }
+  },
+  "expect": {
+    "battery": false,
+    "absent": [
+      "잔량"
+    ]
+  }
+}

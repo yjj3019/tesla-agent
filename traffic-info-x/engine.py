@@ -37,6 +37,11 @@ BUDGET_SEC = {"short": 15, "long": 35}
 LIMITS = {"short": 3, "long_jam": 5, "long_slow": 3, "long_work": 3, "cause": 3}
 ACCIDENT_TYPES = {"ACCIDENT", "BROKEN_VEHICLE", "FALLEN_OBJECT"}
 PROVIDER_KO = {"kakao": "카카오", "tmap": "티맵", "osrm": "추정"}
+CONGESTION_PAGE = 50          # highway_get_congestion 한 번에 받을 최대 건수(도구 상한). 기본값 20은 전국 결과가 잘린다
+# 노선의 기점·종점 도시. 정체 항목의 '기점 방향/종점 방향'을 휴게소 진행 방향(예: 부산)과 맞추는 데 쓴다.
+# 노선명에 '(순천-부산)'처럼 구간이 적혀 있으면 그 값을 먼저 쓴다. 표에 없는 노선은 방향으로 거르지 않는다.
+ROAD_ENDS = {"경부": ("부산", "서울"), "영동": ("인천", "강릉"), "서해안": ("목포", "서울"),
+             "중앙": ("부산", "춘천"), "중부내륙": ("창원", "양평")}
 
 FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
 FALLBACK_SEG = {"route": "네비 색상은 확인되지 않았습니다.", "nearby": "주변 구간 정보는 확인되지 않았습니다."}
@@ -203,19 +208,95 @@ def loc_phrase(points):
     return ""
 
 
+def road_ends(name):
+    """노선명 → (기점 도시, 종점 도시) 또는 None."""
+    m = re.search(r"\(([가-힣]+)\s*[-~]\s*([가-힣]+)\)", str(name or ""))
+    if m:
+        return m.group(1), m.group(2)
+    return ROAD_ENDS.get(road_key(name))
+
+
+def _dir_of(direction, ends):
+    """'기점 방향'·'종점 방향'·'부산방향'·'부산' → '기점' 또는 '종점'. 모르면 None."""
+    d = re.sub(r"\s", "", str(direction or ""))
+    if "기점" in d:
+        return "기점"
+    if "종점" in d:
+        return "종점"
+    city = d.replace("방향", "")
+    if ends and city:
+        if city == ends[0]:
+            return "기점"
+        if city == ends[1]:
+            return "종점"
+    return None
+
+
+def route_dirs(bundle):
+    """노선 키 → 진행 방향('기점'/'종점'). 계획의 휴게소·충전 정류장 direction(예: 부산)에서 얻는다.
+    한 노선에서 두 방향이 섞이거나 모르면 그 노선은 빼서 방향으로 거르지 않는다."""
+    plan = bundle.get("plan") or {}
+    seen = {}
+    for key in ("stops", "chargingStops"):
+        for st in plan.get(key) or []:
+            d = _dir_of(st.get("direction"), road_ends(st.get("route")))
+            k = road_key(st.get("route"))
+            if k and d:
+                seen.setdefault(k, set()).add(d)
+    return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+
+
+def _complete(res):
+    """한 번의 정체 조회 결과가 잘리지 않았는지(수집 ok, 다음 쪽 없음)."""
+    if not (_ok(res) and _collection_ok(res)):
+        return False
+    if res.get("nextOffset") is not None:
+        return False
+    total, count = res.get("total"), res.get("count")
+    return not (isinstance(total, int) and isinstance(count, int) and count < total)
+
+
+def congestion_sources(bundle):
+    """[(노선 키 또는 None=전국, 결과)]. congestion은 전국, congestionByRoad는 {노선명: 결과}."""
+    out = [(None, bundle.get("congestion"))] if bundle.get("congestion") is not None else []
+    for name, res in (bundle.get("congestionByRoad") or {}).items():
+        out.append((road_key(name), res))
+    return out
+
+
+def coverage(bundle, roads):
+    """경로 노선마다 정체 목록이 빠짐없이 왔는지. 반환: (모두 덮였는지, 덮이지 않은 노선 키 목록)."""
+    srcs = congestion_sources(bundle)
+    national = any(k is None and _complete(r) for k, r in srcs)
+    missing = [k for k in roads
+               if not national and not any(sk and (k.startswith(sk) or sk.startswith(k)) and _complete(r)
+                                           for sk, r in srcs)]
+    return (bool(roads) and not missing), missing
+
+
 def congestion_items(bundle, now, roads):
-    """highway_get_congestion → 경로 위·신선한 정체/서행 항목. 이어진 콘존은 하나로 합친다."""
-    res = bundle.get("congestion")
-    dropped = {"stale": 0, "offRoute": 0, "closure": 0}
-    if not _ok(res):
+    """highway_get_congestion → 경로 위·진행 방향·신선한 정체/서행 항목. 이어진 콘존은 하나로 합친다."""
+    srcs = [r for _, r in congestion_sources(bundle) if _ok(r)]
+    dropped = {"stale": 0, "offRoute": 0, "closure": 0, "opposite": 0}
+    if not srcs:
         return None, dropped
     if not roads:                       # 경로 노선을 모르면 경로 위인지 판단할 수 없다
         return None, dropped
-    raw = []
-    for it in res.get("items") or []:
+    dirs = route_dirs(bundle)
+    raw, seen = [], set()
+    for it in (x for r in srcs for x in r.get("items") or []):
+        uid = (it.get("routeName"), it.get("conzoneName"), it.get("direction"))
+        if uid in seen:                 # 전국 조회와 노선별 재조회에 같은 항목이 겹친다
+            continue
+        seen.add(uid)
         k = road_key(it.get("routeName"))
         if k not in roads:
             dropped["offRoute"] += 1
+            continue
+        want = dirs.get(k)
+        got = _dir_of(it.get("direction"), road_ends(it.get("routeName")))
+        if want and got and want != got:
+            dropped["opposite"] += 1    # 반대 차로의 정체는 이 경로와 관계없다
             continue
         if not age_ok(it.get("stdTime"), now, FRESH_SEGMENT_MIN):
             dropped["stale"] += 1
@@ -292,9 +373,10 @@ def delay_for(jam, slow, work):
     return DELAY_TABLE["plain"]
 
 
-def battery_sentence(plan):
-    """도착 불가·낮은 도착 잔량이면 경고 문장. highway_plan_route 값만 쓴다."""
-    if not _ok(plan):
+def battery_sentence(plan, vehicle_soc=None):
+    """도착 불가·낮은 도착 잔량이면 경고 문장. highway_plan_route 값만 쓴다.
+    도구는 잔량을 넣지 않으면 기본값(80%)으로 계산하므로, 차량 잔량을 넣어 부른 경우(vehicleSoc)에만 말한다."""
+    if not _ok(plan) or vehicle_soc is None:
         return None
     stop = next((s for s in plan.get("chargingStops") or [] if s.get("name")), None)
     name = spoken(stop["name"]) if stop else None
@@ -528,7 +610,8 @@ def _brief_route(bundle, now, w1, fallback):
         fallback.append("eta")
 
     cong, dropped = congestion_items(bundle, now, roads)
-    seg_known = cong is not None and now is not None and _collection_ok(bundle.get("congestion"))
+    covered, missing = coverage(bundle, roads)
+    seg_known = cong is not None and now is not None and covered
     cong = cong or []
     ev_res = bundle.get("events")
     ev_status_ok = now is not None and _collection_ok(ev_res)
@@ -548,7 +631,7 @@ def _brief_route(bundle, now, w1, fallback):
     if n_min and tf.get("carMinutes") and tf["carMinutes"] - n_min > delay:
         delay, delay_src = min(MAX_DELAY_MIN, tf["carMinutes"] - n_min), "travel_forecast"
     m_min = n_min + delay if n_min is not None else None
-    battery = battery_sentence(plan)
+    battery = battery_sentence(plan, bundle.get("vehicleSoc"))
 
     if long_form:
         sents, spoken_counts = _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents,
@@ -561,9 +644,18 @@ def _brief_route(bundle, now, w1, fallback):
         if sents[1] == FALLBACK_SEG["route"]:
             fallback.append("segments")
 
-    j, w = spoken_counts
-    need = j >= 2 or w >= 1 or (j == 1 and bool(jams) and any(e["key"] == jams[0]["key"] for e in accidents))
+    # A(필요성)는 말에서 줄인 개수가 아니라 작업표 전체 개수로 본다(3-D).
+    need = len(jams) >= 2 or len(works) >= 1 or \
+        (len(jams) == 1 and any(e["key"] == jams[0]["key"] for e in accidents))
     proposal, alt_reasons = (None, ["ETA 없음"]) if n_min is None else decide_alternative(bundle, now, n_min, need)
+    next_calls = []
+    if cong is not None or _ok(bundle.get("congestion")):
+        for k in missing[:3]:           # 잘린 정체 목록: 경로 노선별로 다시 받는다(쿼터 없음)
+            next_calls.append({"tool": "highway_get_congestion", "args": {"road": k, "limit": CONGESTION_PAGE},
+                               "why": "정체 목록이 잘려 이 노선의 정체를 모두 받지 못함"})
+    if need and n_min is not None and bundle.get("compare") is None:
+        next_calls.append({"tool": "highway_compare_routes", "args": {},
+                           "why": "대안 제안 조건 A 성립, 경로 비교 결과 없음"})
     evidence = None
     if proposal:
         sents.append(proposal_sentence(proposal))
@@ -571,11 +663,12 @@ def _brief_route(bundle, now, w1, fallback):
         evidence = " ".join(evidence_sentences(proposal, at or now)) if (at or now) else None
     return {
         "mode": "route", "format": fmt, "sentences": sents, "text": " ".join(sents),
-        "proposal": proposal, "evidence": evidence, "fallbackNeeded": fallback,
+        "proposal": proposal, "evidence": evidence, "fallbackNeeded": fallback, "nextCalls": next_calls,
         "decisions": {"N": n_min, "M": m_min, "delay": delay, "delaySource": delay_src,
                       "routeRoads": sorted(roads), "mainRoad": main,
                       "jam": len(jams), "slow": len(slows), "work": len(works), "accident": len(accidents),
-                      "dropped": dropped, "segmentsKnown": seg_known, "alternative": alt_reasons,
+                      "dropped": dropped, "segmentsKnown": seg_known,
+                      "segmentsComplete": covered, "routeDirections": route_dirs(bundle), "alternative": alt_reasons,
                       "readSecs": round(read_secs([x for x in sents if not x.endswith("?")]), 1)},
     }
 
@@ -586,6 +679,8 @@ def _short(w1, n_min, m_min, jams, slows, works, accidents, seg_known, main, roa
     j = jams[:room]
     s = slows[:max(0, room - len(j))]
     wk = works[:max(0, room - len(j) - len(s))]
+    if works and not wk and s:          # 공사는 대안 제안 조건이므로 서행 하나를 빼고서라도 말한다
+        s, wk = s[:-1], works[:1]
     cause = None
     if len(j) == 1 and jams and not s and not wk:
         hit = next((e for e in accidents if e["key"] == jams[0]["key"]), None)

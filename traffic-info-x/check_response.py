@@ -218,6 +218,8 @@ def check(text: str, mode: str) -> list:
             errs.append("3문장에 도로명 없음")
         ji, si, ci = _items(seg)
         jam, slow, cons = len(ji), len(si), len(ci)
+        if jam > 5 or slow > 3:
+            errs.append("구간 개수 한도 초과 (정체 5, 서행 3)")
         for it in ji + si + ci:
             if not LOC.search(it):
                 errs.append(f"구간 항목에 위치(나들목·분기점·부근 등) 없음: {it}")
@@ -227,8 +229,8 @@ def check(text: str, mode: str) -> list:
                 cnt[k] = int(v)
             if cnt["정체"] < jam or cnt["서행"] < slow or cnt["공사"] < cons:
                 errs.append("총평의 곳 수가 구간 문장의 항목 수보다 적음")
-        if jam > 5 or slow > 3:
-            errs.append("구간 개수 한도 초과 (정체 5, 서행 3)")
+            # 지연과 대안 제안 조건 A는 말에서 줄인 개수가 아니라 총평의 전체 개수로 본다(SKILL.md 3-D)
+            jam, slow, cons = max(jam, cnt["정체"]), max(slow, cnt["서행"]), max(cons, cnt["공사"])
         if sents[3] not in (NO_CAUSE, CAUSE_NONE2) and not (sents[3].startswith("원인은 ") and sents[3].endswith("입니다.")):
             errs.append("4문장은 '원인은 …입니다.' 또는 확인된 사고나 공사는 없습니다.")
         if not (sents[4] == FALLBACK_WEATHER or WEATHER.match(sents[4]) or WEATHER2.match(sents[4])):

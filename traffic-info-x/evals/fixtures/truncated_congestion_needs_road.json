@@ -1,0 +1,80 @@
+{
+  "name": "truncated_congestion_needs_road",
+  "note": "전국 정체 목록이 20건에서 잘렸고(실제 기본값) 경부선 항목이 없다. 원활이라고 말하지 않고 경부 노선 재조회를 요청한다.",
+  "bundle": {
+    "mode": "route",
+    "now": "2026-12-12T14:20:00+09:00",
+    "destName": "수원",
+    "weatherOrigin": {
+      "temp": -2.6,
+      "pty": 0,
+      "sky": 1,
+      "humidity": 40,
+      "wind_speed": 2.1,
+      "weather_label": "구름많음",
+      "base_date": "20261212",
+      "base_time": "1400"
+    },
+    "plan": {
+      "route": {
+        "totalDistance": 38000,
+        "totalDuration": 2400,
+        "tollFare": 1500,
+        "provider": "kakao",
+        "smoothPct": 70,
+        "congestedPct": 12,
+        "liveTrafficCoveragePct": 88
+      },
+      "generatedAt": "2026-12-12T14:19:00+09:00",
+      "feasible": true,
+      "destinationArrivalSoc": 34,
+      "totalChargingStops": 1,
+      "stops": [
+        {
+          "id": "s1",
+          "name": "기흥휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 38000
+        }
+      ],
+      "events": [],
+      "chargingStops": []
+    },
+    "congestion": {
+      "total": 68,
+      "count": 20,
+      "nextOffset": 20,
+      "items": [
+        {
+          "conzoneName": "마성IC-용인IC",
+          "routeName": "영동선",
+          "direction": "종점 방향",
+          "speed": 12,
+          "trafficAmount": 500,
+          "timeAvg": 100,
+          "stdTime": "202612121415"
+        }
+      ],
+      "dataStatus": {
+        "collection": "ok",
+        "checkedAt": "2026-12-12T14:18:00+09:00"
+      }
+    }
+  },
+  "expect": {
+    "format": "short",
+    "contains": [
+      "네비 색상은 확인되지 않았습니다."
+    ],
+    "absent": [
+      "원활"
+    ],
+    "nextCalls": [
+      "highway_get_congestion"
+    ],
+    "fallbackNeeded": [
+      "segments"
+    ]
+  }
+}

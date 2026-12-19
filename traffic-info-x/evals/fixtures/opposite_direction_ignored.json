@@ -1,0 +1,75 @@
+{
+  "name": "opposite_direction_ignored",
+  "note": "경부선의 기점은 부산이다. 부산 방향으로 가는 경로에 서울 방향(종점 방향) 정체만 있으면 경로는 원활하다.",
+  "bundle": {
+    "mode": "route",
+    "now": "2026-12-12T14:20:00+09:00",
+    "destName": "수원",
+    "weatherOrigin": {
+      "temp": -2.6,
+      "pty": 0,
+      "sky": 1,
+      "humidity": 40,
+      "wind_speed": 2.1,
+      "weather_label": "구름많음",
+      "base_date": "20261212",
+      "base_time": "1400"
+    },
+    "plan": {
+      "route": {
+        "totalDistance": 38000,
+        "totalDuration": 2400,
+        "tollFare": 1500,
+        "provider": "kakao",
+        "smoothPct": 70,
+        "congestedPct": 12,
+        "liveTrafficCoveragePct": 88
+      },
+      "generatedAt": "2026-12-12T14:19:00+09:00",
+      "feasible": true,
+      "destinationArrivalSoc": 34,
+      "totalChargingStops": 1,
+      "stops": [
+        {
+          "id": "s1",
+          "name": "기흥휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 38000
+        }
+      ],
+      "events": [],
+      "chargingStops": []
+    },
+    "congestion": {
+      "total": 1,
+      "count": 1,
+      "nextOffset": null,
+      "items": [
+        {
+          "conzoneName": "오산IC-기흥IC",
+          "routeName": "경부선",
+          "direction": "종점 방향",
+          "speed": 18,
+          "trafficAmount": 500,
+          "timeAvg": 100,
+          "stdTime": "202612121415"
+        }
+      ],
+      "dataStatus": {
+        "collection": "ok",
+        "checkedAt": "2026-12-12T14:18:00+09:00"
+      }
+    }
+  },
+  "expect": {
+    "format": "short",
+    "jam": 0,
+    "contains": [
+      "경부선은 원활합니다."
+    ],
+    "absent": [
+      "오산"
+    ]
+  }
+}

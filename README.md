@@ -37,7 +37,7 @@ cd traffic-info-x && python3 eval_pipeline.py
 ```
 
 ## Status
-Automated checks cover structure, triggers, response format and decision-engine scenarios (fields taken from the connector server source). In-vehicle testing and a real `ev planer` call have not been done yet. Official documentation does not confirm how in-car Grok uses custom connectors or skills; [`references/grok-integration.md`](traffic-info-x/references/grok-integration.md) separates what is confirmed from what is not.
+Automated checks cover structure, triggers, response format and decision-engine scenarios (fields taken from the connector server source). In-vehicle testing has not been done yet. Real `ev planer` responses were checked only with three no-quota lookups (national congestion, the 경부 route briefing, weather); route planning and route comparison, which use the commercial map quota, were not called. Official documentation does not confirm how in-car Grok uses custom connectors or skills; [`references/grok-integration.md`](traffic-info-x/references/grok-integration.md) separates what is confirmed from what is not.
 
 ## License
 [MIT](LICENSE)

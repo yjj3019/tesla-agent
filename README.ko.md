@@ -37,7 +37,7 @@ cd traffic-info-x && python3 eval_pipeline.py
 ```
 
 ## 현재 상태
-구조, 트리거, 응답 형식, 판단 엔진 시나리오(커넥터 서버 소스 기준 필드)는 자동 검사로 확인했습니다. 실차 테스트와 실제 `ev planer` 호출은 아직 하지 않았습니다. 차량 Grok에서 사용자 커넥터와 스킬이 어떻게 쓰이는지는 공식 문서로 확인되지 않아 [`references/grok-integration.md`](traffic-info-x/references/grok-integration.md)에 확인된 것과 아닌 것을 나눠 적었습니다.
+구조, 트리거, 응답 형식, 판단 엔진 시나리오(커넥터 서버 소스 기준 필드)는 자동 검사로 확인했습니다. 실차 테스트는 아직 하지 않았습니다. 실제 `ev planer` 응답은 쿼터를 쓰지 않는 조회 3개(전국 정체, 경부선 요약, 날씨)로만 확인했고, 경로·경로 비교(상용 지도 쿼터 사용)는 실제 호출로 확인하지 않았습니다. 차량 Grok에서 사용자 커넥터와 스킬이 어떻게 쓰이는지는 공식 문서로 확인되지 않아 [`references/grok-integration.md`](traffic-info-x/references/grok-integration.md)에 확인된 것과 아닌 것을 나눠 적었습니다.
 
 ## 라이선스
 [MIT](LICENSE)

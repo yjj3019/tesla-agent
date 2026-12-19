@@ -22,6 +22,8 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 | `local` | `highway_get_local_traffic` 결과 (nearby) |
 | `compare`, `compareAt` | `highway_compare_routes` 결과와 받은 시각 |
 | `travelForecast` | `highway_get_travel_forecast` 결과 |
+| `congestionByRoad` | `{노선명: highway_get_congestion(road=노선명) 결과}`. 1단계 전국 목록이 잘렸을 때(`nextOffset`) 다시 받은 노선별 결과 |
+| `vehicleSoc` | `highway_plan_route`에 넣은 차량 잔량(%). 없으면 배터리 경고를 하지 않는다(도구 기본값 80%로 계산된 값이라서) |
 | `navEtaMin` | 계획 소요가 없을 때 쓸 네비 ETA(분) |
 | `routeRoads` | 네비 경로가 지나는 도로명 목록(선택). 계획의 정류장 노선에 더해진다 |
 
@@ -29,6 +31,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 - `text`, `sentences`: 그대로 말한다. 마지막 문장이 `?`로 끝나면 대안 제안이다.
 - `format`: `short`(3-A), `long`(3-B), `alt`(3-C).
 - `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다. `segments`를 공개 사이트·X(2-4a)로 채워 정체·서행·공사가 생기면 소요 문장의 M도 3-D 지연표대로 다시 맞춘다.
+- `nextCalls`: 더 불러야 할 도구와 인수(route). 정체 목록이 잘려 덮이지 않은 노선의 `highway_get_congestion(road, limit 50)`, 조건 A가 성립했는데 비교 결과가 없을 때 `highway_compare_routes`. 불러서 번들에 넣고 엔진을 한 번 더 돌린다. 빈 목록이면 그대로 말한다.
 - `proposal`, `evidence`: 대안 제안의 이름·단축 분·통행료 차이와 근거 안내 4문장(7-4).
 - `decisions`: alt는 비교 기준 소요(`baseMin`), 비교 사용 여부(`compared`), 모든 대안이 느린지(`onlySlower`)와 대안 판단 사유. route는 N, M, 지연과 그 출처, 경로 노선, 정체·서행·공사·사고 수, 버린 항목 수(`stale`, `offRoute`, `closure`), 대안 판단 사유, 낭독 시간.
 
@@ -38,6 +41,8 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 
 ## 한계
 - 정체 목록에 좌표가 없어 노선 단위로만 경로 위를 판단한다. 경로가 노선의 일부만 지나면 경로 밖 구간이 섞일 수 있다.
+- 진행 방향은 휴게소 방향 도시와 노선의 기점·종점으로 판단한다. 기점·종점은 노선명 괄호나 `ROAD_ENDS` 표(경부·영동·서해안·중앙·중부내륙, 실차 확인 전 가정)에서 얻고, 없는 노선은 양방향을 모두 쓴다.
+- 노선명 괄호(`남해선(순천-부산)`)는 같은 노선 키로 합쳐지므로, 이름이 같은 다른 구간의 정체가 섞일 수 있다.
 - `stdTime`이 시 단위라 30분 신선도를 시간대 단위로 근사한다.
 - 대안 경로의 도로명과 사고·공사는 도구가 주지 않아 정체 비율로만 안전성을 본다.
 

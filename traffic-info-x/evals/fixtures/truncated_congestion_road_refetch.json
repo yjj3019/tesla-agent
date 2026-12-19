@@ -1,0 +1,108 @@
+{
+  "name": "truncated_congestion_road_refetch",
+  "note": "노선별 재조회 결과로 경부선 정체를 채운다. 진행 방향은 휴게소 방향(부산)이라 기점 방향만 쓰고 종점 방향(서울행) 정체는 버린다.",
+  "bundle": {
+    "mode": "route",
+    "now": "2026-12-12T14:20:00+09:00",
+    "destName": "수원",
+    "weatherOrigin": {
+      "temp": -2.6,
+      "pty": 0,
+      "sky": 1,
+      "humidity": 40,
+      "wind_speed": 2.1,
+      "weather_label": "구름많음",
+      "base_date": "20261212",
+      "base_time": "1400"
+    },
+    "plan": {
+      "route": {
+        "totalDistance": 38000,
+        "totalDuration": 2400,
+        "tollFare": 1500,
+        "provider": "kakao",
+        "smoothPct": 70,
+        "congestedPct": 12,
+        "liveTrafficCoveragePct": 88
+      },
+      "generatedAt": "2026-12-12T14:19:00+09:00",
+      "feasible": true,
+      "destinationArrivalSoc": 34,
+      "totalChargingStops": 1,
+      "stops": [
+        {
+          "id": "s1",
+          "name": "기흥휴게소(부산방향)",
+          "route": "경부선",
+          "direction": "부산",
+          "distanceFromStart": 38000
+        }
+      ],
+      "events": [],
+      "chargingStops": []
+    },
+    "congestion": {
+      "total": 68,
+      "count": 20,
+      "nextOffset": 20,
+      "items": [
+        {
+          "conzoneName": "마성IC-용인IC",
+          "routeName": "영동선",
+          "direction": "종점 방향",
+          "speed": 12,
+          "trafficAmount": 500,
+          "timeAvg": 100,
+          "stdTime": "202612121415"
+        }
+      ],
+      "dataStatus": {
+        "collection": "ok",
+        "checkedAt": "2026-12-12T14:18:00+09:00"
+      }
+    },
+    "congestionByRoad": {
+      "경부": {
+        "total": 2,
+        "count": 2,
+        "nextOffset": null,
+        "items": [
+          {
+            "conzoneName": "신갈JC-수원신갈IC",
+            "routeName": "경부선",
+            "direction": "기점 방향",
+            "speed": 22,
+            "trafficAmount": 500,
+            "timeAvg": 100,
+            "stdTime": "202612121415"
+          },
+          {
+            "conzoneName": "오산IC-기흥IC",
+            "routeName": "경부선",
+            "direction": "종점 방향",
+            "speed": 18,
+            "trafficAmount": 500,
+            "timeAvg": 100,
+            "stdTime": "202612121415"
+          }
+        ],
+        "dataStatus": {
+          "collection": "ok",
+          "checkedAt": "2026-12-12T14:18:00+09:00"
+        }
+      }
+    }
+  },
+  "expect": {
+    "format": "short",
+    "jam": 1,
+    "contains": [
+      "정체 구간은 경부선 신갈 분기점에서 수원신갈 나들목 구간"
+    ],
+    "absent": [
+      "오산",
+      "원활"
+    ],
+    "nextCalls": []
+  }
+}
