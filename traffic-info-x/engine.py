@@ -37,6 +37,8 @@ BUDGET_SEC = {"short": 15, "long": 35}
 LIMITS = {"short": 3, "long_jam": 5, "long_slow": 3, "long_work": 3, "cause": 3}
 ACCIDENT_TYPES = {"ACCIDENT", "BROKEN_VEHICLE", "FALLEN_OBJECT"}
 PROVIDER_KO = {"kakao": "카카오", "tmap": "티맵", "osrm": "추정"}
+END_COORDS = {"부산": (35.18, 129.08), "서울": (37.57, 126.98), "인천": (37.46, 126.71), "강릉": (37.75, 128.90),
+              "목포": (34.81, 126.39), "춘천": (37.88, 127.73), "창원": (35.23, 128.68), "양평": (37.49, 127.49)}
 CONGESTION_PAGE = 50          # highway_get_congestion 한 번에 받을 최대 건수(도구 상한). 기본값 20은 전국 결과가 잘린다
 # 노선의 기점·종점 도시. 정체 항목의 '기점 방향/종점 방향'을 휴게소 진행 방향(예: 부산)과 맞추는 데 쓴다.
 # 노선명에 '(순천-부산)'처럼 구간이 적혀 있으면 그 값을 먼저 쓴다. 표에 없는 노선은 방향으로 거르지 않는다.
@@ -83,9 +85,16 @@ def spoken(text):
     return re.sub(r"\s+", " ", t).strip()
 
 
+ROAD_NUMBERS = {"1": "경부", "15": "서해안", "45": "중부내륙", "50": "영동", "55": "중앙"}
+
+
 def road_key(name):
-    """도로명 비교용 키: '경부고속도로'와 '경부선'을 같은 노선으로 본다."""
+    """도로명 비교용 키: '경부고속도로'와 '경부선', '45번 고속도로'와 '중부내륙선'을 같은 노선으로 본다."""
     n = re.sub(r"\([^)]*\)|\s", "", str(name or ""))
+    m = re.match(r"^(\d+)번(.*)$", n)
+    if m:                               # 단속 카메라 자료의 '45번 고속도로', '45번 중부내륙고속도로'
+        rest = re.sub(r"(고속도로|고속국도|고속)$", "", m.group(2))
+        n = rest or ROAD_NUMBERS.get(m.group(1), "")
     n = re.sub(r"(고속도로|고속국도|고속)$", "", n)
     n = re.sub(r"(지선|선)$", "", n)
     return n
@@ -170,26 +179,72 @@ def weather_phrase(w):
     return f"{label} {temp}"
 
 
+def _expressway(name):
+    n = re.sub(r"\([^)]*\)|\s", "", str(name or ""))
+    return bool(re.search(r"(고속도로|고속국도|선|지선)$", n)) or bool(re.match(r"^\d+번", n))
+
+
+def _cameras(plan):
+    """경로상 단속 카메라 중 반대 방향 의심이 아닌 것(distAlongM 순). 실제 응답에서 노선명을 가장 많이 담고 있다."""
+    cams = [c for c in (plan or {}).get("speedCameras") or [] if c.get("roadName") and not c.get("oppositeSuspect")]
+    return sorted(cams, key=lambda c: c.get("distAlongM") or 0)
+
+
 def route_roads(bundle):
-    """경로가 지나는 노선 키 집합. 번들의 routeRoads(내비 경로), 계획의 휴게소·충전 정류장 노선을 합친다."""
+    """경로가 지나는 노선 키 집합. 번들의 routeRoads(내비 경로), 계획의 휴게소·충전 정류장 노선(route가 있을 때),
+    경로상 단속 카메라의 roadName을 합친다. 실제 highway_plan_route의 stops에는 route가 없어 카메라가 주 출처다."""
     plan = bundle.get("plan") or {}
     names = list(bundle.get("routeRoads") or [])
     for key in ("stops", "chargingStops"):
         names += [s.get("route") for s in plan.get(key) or [] if s.get("route")]
+    cams = _cameras(plan)
+    names += [c["roadName"] for c in cams if _expressway(c["roadName"])]
     keys, order = {}, []
     for n in names:
         k = road_key(n)
-        if k and k not in keys:
-            keys[k] = spoken(n)
+        if not k:
+            continue
+        if k not in keys or re.match(r"^\d", keys[k]):   # '45번 고속도로'보다 이름 있는 표기를 쓴다
+            keys[k] = spoken(re.sub(r"^\d+번\s*", "", str(n))) or spoken(n)
+        if k not in order:
             order.append(k)
-    # 주요 도로: 정류장이 가장 많이 걸친 노선
+    # 주요 도로: 정류장(route가 있을 때) 또는 카메라가 가장 많이 걸친 노선
     counts = {}
     for s in plan.get("stops") or []:
         k = road_key(s.get("route"))
         if k:
             counts[k] = counts.get(k, 0) + 1
+    if not counts:
+        for c in cams:
+            k = road_key(c["roadName"])
+            if k in keys and _expressway(c["roadName"]):
+                counts[k] = counts.get(k, 0) + 1
     main = max(counts, key=counts.get) if counts else (order[0] if order else None)
     return keys, main
+
+
+def _km(a, b):
+    """두 (위도, 경도) 사이 거리(킬로미터, 평면 근사)."""
+    dy = (a[0] - b[0]) * 111.0
+    dx = (a[1] - b[1]) * 111.0 * 0.82
+    return (dx * dx + dy * dy) ** 0.5
+
+
+def along_km(plan, lat, lng, max_km=5):
+    """좌표에서 가장 가까운 경로상 기준점(카메라·정류장)의 출발점부터 거리(킬로미터). 멀면 None."""
+    if lat is None or lng is None:
+        return None
+    pts = [((c.get("lat"), c.get("lng")), c.get("distAlongM")) for c in (plan or {}).get("speedCameras") or []]
+    pts += [(((st.get("location") or {}).get("lat"), (st.get("location") or {}).get("lng")), st.get("distanceFromStart"))
+            for st in (plan or {}).get("stops") or []]
+    best = None
+    for (la, ln), d in pts:
+        if la is None or ln is None or d is None:
+            continue
+        k = _km((lat, lng), (la, ln))
+        if k <= max_km and (best is None or k < best[0]):
+            best = (k, d)
+    return int(round(best[1] / 1000)) if best else None
 
 
 def zone_location(conzone):
@@ -243,6 +298,22 @@ def route_dirs(bundle):
             k = road_key(st.get("route"))
             if k and d:
                 seen.setdefault(k, set()).add(d)
+    # 카메라 순서(출발점부터)로 노선별 진행 방향을 본다: 기점 도시에 가까워지면 기점 방향
+    by_road = {}
+    for c in _cameras(plan):
+        k = road_key(c["roadName"])
+        if k in ROAD_ENDS and c.get("lat") is not None:
+            by_road.setdefault(k, []).append(c)
+    for k, cs in by_road.items():
+        if k in seen or len(cs) < 2 or (cs[-1]["distAlongM"] - cs[0]["distAlongM"]) < 5000:
+            continue
+        start = END_COORDS.get(ROAD_ENDS[k][0])
+        if not start:
+            continue
+        d0 = _km((cs[0]["lat"], cs[0]["lng"]), start)
+        d1 = _km((cs[-1]["lat"], cs[-1]["lng"]), start)
+        if abs(d1 - d0) >= 3:
+            seen[k] = {"기점" if d1 < d0 else "종점"}
     return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
 
 
@@ -336,7 +407,22 @@ def congestion_items(bundle, now, roads):
     return out, dropped
 
 
-def event_items(events, now, roads, observed_at, near_km=None):
+def event_location(e, plan=None):
+    """이벤트 위치 문구. location이 비어 있으면(실제 응답에 흔함) 설명의 '::도로::A::B::'에서 구간을,
+    그것도 없으면 경로상 가장 가까운 기준점으로 '약 N킬로미터 앞'을 만든다. 모르면 빈 문자열."""
+    loc = spoken(e.get("location"))
+    if loc:
+        return loc_phrase([loc])
+    parts = [x.strip() for x in str(e.get("description") or "").split("::")]
+    if len(parts) >= 4 and parts[2] and parts[3]:
+        a, b = spoken(parts[2]), spoken(parts[3])
+        if a and b and a != b:
+            return f"{a}에서 {b} 구간"
+    km = along_km(plan, e.get("lat"), e.get("lng")) if plan else None
+    return f"약 {km}킬로미터 앞 부근" if km else ""
+
+
+def event_items(events, now, roads, observed_at, near_km=None, plan=None):
     """사고·공사 이벤트 → 현재 유효하고 경로 노선 위인 것. observed_at은 수집 시각(피드 checkedAt·계획 generatedAt)."""
     if observed_at is not None and not age_ok(observed_at, now, FRESH_CAUSE_MIN):
         return []
@@ -356,10 +442,13 @@ def event_items(events, now, roads, observed_at, near_km=None):
         near = near_km is not None and dist is not None and dist <= near_km
         if not (k in roads or near):
             continue
-        loc = spoken(e.get("location"))
-        out.append({"key": k, "road": roads.get(k) or spoken(e.get("roadName")),
-                    "kind": "공사" if etype == "CONSTRUCTION" else "사고",
-                    "loc": loc_phrase([loc]) if loc else ""})
+        if near_km is not None and dist is not None and dist > near_km:
+            continue                    # 같은 이름 도로라도 경로에서 떨어진 이벤트(옆 차로·인접 구간)는 뺀다
+        road = roads.get(k) or spoken(e.get("roadName"))
+        if not road:
+            continue
+        out.append({"key": k, "road": road, "kind": "공사" if etype == "CONSTRUCTION" else "사고",
+                    "loc": event_location(e, plan), "highway": _expressway(e.get("roadName"))})
     return out
 
 
@@ -373,12 +462,18 @@ def delay_for(jam, slow, work):
     return DELAY_TABLE["plain"]
 
 
+def _named(name):
+    """말할 수 있는 충전소 이름인지. 'OSM 충전소'처럼 출처만 적힌 이름과 영문 이름은 운전자가 찾을 수 없다."""
+    n = spoken(name)
+    return bool(n) and not re.search(r"[A-Za-z]", n) and n not in ("휴게소", "충전소")
+
+
 def battery_sentence(plan, vehicle_soc=None):
     """도착 불가·낮은 도착 잔량이면 경고 문장. highway_plan_route 값만 쓴다.
     도구는 잔량을 넣지 않으면 기본값(80%)으로 계산하므로, 차량 잔량을 넣어 부른 경우(vehicleSoc)에만 말한다."""
     if not _ok(plan) or vehicle_soc is None:
         return None
-    stop = next((s for s in plan.get("chargingStops") or [] if s.get("name")), None)
+    stop = next((s for s in plan.get("chargingStops") or [] if _named(s.get("name"))), None)
     name = spoken(stop["name"]) if stop else None
     if plan.get("feasible") is False:
         if name:
@@ -616,7 +711,7 @@ def _brief_route(bundle, now, w1, fallback):
     ev_res = bundle.get("events")
     ev_status_ok = now is not None and _collection_ok(ev_res)
     observed = (plan or {}).get("generatedAt") or ((ev_res or {}).get("dataStatus") or {}).get("checkedAt")
-    events = event_items((plan or {}).get("events"), now, roads, observed, near_km=0.3) if plan else []
+    events = event_items((plan or {}).get("events"), now, roads, observed, near_km=0.3, plan=plan) if plan else []
 
     jams = [c for c in cong if c["grade"] == "정체"]
     slows = [c for c in cong if c["grade"] == "서행"]
@@ -645,7 +740,7 @@ def _brief_route(bundle, now, w1, fallback):
             fallback.append("segments")
 
     # A(필요성)는 말에서 줄인 개수가 아니라 작업표 전체 개수로 본다(3-D).
-    need = len(jams) >= 2 or len(works) >= 1 or \
+    need = len(jams) >= 2 or any(w.get("highway", True) for w in works) or \
         (len(jams) == 1 and any(e["key"] == jams[0]["key"] for e in accidents))
     proposal, alt_reasons = (None, ["ETA 없음"]) if n_min is None else decide_alternative(bundle, now, n_min, need)
     next_calls = []
@@ -723,8 +818,8 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_know
         ov_parts.append(f"통행료는 약 {int(route['tollFare']):,}원")
     overview = ("이고 ".join(ov_parts) + "입니다.") if ov_parts else None
     charge = None
-    stop = next((x for x in (plan or {}).get("chargingStops") or [] if x.get("name")), None)
-    if stop and stop.get("distanceFromStart") is not None:
+    stop = next((x for x in (plan or {}).get("chargingStops") or [] if _named(x.get("name"))), None)
+    if bundle.get("vehicleSoc") is not None and stop and stop.get("distanceFromStart") is not None:
         charge = f"충전 권장 정류장은 {spoken(stop['name'])}이고 현재 위치에서 약 {int(round(stop['distanceFromStart'] / 1000))}킬로미터입니다."
     tail = battery or charge          # 배터리 경고가 있으면 충전 권장 자리를 대신하고 빼지 않는다
     keep = {"ov": overview, "w2": w_both, "tail": tail}
