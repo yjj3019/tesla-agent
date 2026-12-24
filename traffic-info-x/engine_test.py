@@ -48,6 +48,9 @@ def _unit():
     evs = [{"type": t, "road": "경부선"} for t in ("고장차량", "낙하물", "행사", "사고", "공사")]
     kinds = [e["kind"] for e in engine.event_items(evs, now, {engine.road_key("경부선"): "경부선"}, None)]
     cases += [(kinds, ["사고", "공사", "고장차", "낙하물"])]
+    # 전광판 지명은 구간의 통과 지명과 맞을 때만: 서울요금소는 서울산이 아니다
+    south = ("영천", "서울산", "양산", "구서")
+    cases += [(engine._spot("서울 요금소", south), None), (engine._spot("양산쉼터", south), 2), (engine._spot("천안 휴게소", south), None)]
     for got, want in cases:
         if got != want:
             errs.append(f"unit: {got!r} != {want!r}")
@@ -138,8 +141,28 @@ def _examples():
     return errs
 
 
+def _tables():
+    """SKILL.md 2-5a의 지명표·분기점표·구간표 예가 엔진과 같은지 본다(Grok은 문서를, 엔진은 코드를 읽는다)."""
+    md = (D.parent.parent / "SKILL.md").read_text(encoding="utf-8")
+    block = lambda tag: re.search(rf"```{tag}[^\n]*\n(.*?)\n```", md, re.S).group(1)
+    places = {k: tuple(v.split()) for k, v in re.findall(r"^(\S+?)\([^)]*\): (.+)$", block("places"), re.M)}
+    junctions = {(a, b): n for a, b, n in re.findall(r"([가-힣\d]+)-([가-힣\d]+) ([가-힣]+)", block("junctions"))}
+    errs = [] if places == engine.ROAD_ORDER else ["SKILL.md places 표가 engine.ROAD_ORDER와 다름"]
+    errs += [] if junctions == engine.JUNCTIONS else ["SKILL.md junctions 표가 engine.JUNCTIONS와 다름"]
+    errs += [f"분기점 {n}이 {k} 지명표에 없음" for (a, b), n in engine.JUNCTIONS.items() for k in (a, b)
+             if k in engine.ROAD_ORDER and n not in engine.ROAD_ORDER[k]]
+    name = re.search(r"```segments (\S+)", md).group(1)
+    b = json.loads((D / f"{name}.json").read_text(encoding="utf-8"))["bundle"]
+    roads, _ = engine.route_roads(b)
+    want = [f"{s['key']} {s['places'][0]}→{s['places'][-1]} {s['dir']}: {' '.join(s['places'])}"
+            for s in engine.route_segments(b["plan"], roads, engine.route_dirs(b))]
+    if [x for x in block("segments").splitlines() if not x.endswith("안 씀")] != want:
+        errs.append("SKILL.md segments 예가 엔진 구간과 다름")
+    return errs
+
+
 def run():
-    errs = _unit() + _examples()
+    errs = _unit() + _examples() + _tables()
     files = sorted(D.glob("*.json"))
     for p in files:
         try:

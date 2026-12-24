@@ -52,8 +52,9 @@ ROAD_ENDS = {"경부": ("부산", "서울"), "영동": ("인천", "강릉"), "�
 # 두 노선이 만나는 분기점. 경로가 한 노선에서 다른 노선으로 이어지면 이 분기점을 지난다(전광판 지명 확인용)
 JUNCTIONS = {("경부", "영동"): "신갈", ("영동", "중부내륙"): "여주", ("영동", "중부"): "호법", ("영동", "중앙"): "만종",
              ("경부", "상주영천"): "영천", ("경부", "중부"): "남이", ("경부", "호남지선"): "회덕", ("경부", "평택제천"): "안성",
-             ("경부", "중부내륙"): "김천", ("영동", "서해안"): "안산", ("경부", "수도권제1순환"): "판교"}
-# 주요 노선의 지명을 기점 쪽부터 늘어놓은 순서. 거리는 없고 '두 지명 사이에 있는가'만 본다(전광판 지명 확인용)
+             ("경부", "중부내륙"): "김천", ("영동", "서해안"): "안산", ("경부", "수도권제1순환"): "판교",
+             ("중부내륙", "상주영천"): "상주", ("경부", "신대구부산"): "동대구", ("경부", "중앙"): "금호"}
+# 주요 노선의 지명을 기점 쪽부터 늘어놓은 순서. SKILL.md 2-5a의 places 표와 같아야 한다(engine_test.py가 대조). 거리는 없고 '두 지명 사이에 있는가'만 본다(전광판 지명 확인용)
 ROAD_ORDER = {
     "경부": ("구서", "노포", "양산", "통도사", "서울산", "언양", "활천", "경주", "건천", "영천", "경산", "동대구", "북대구", "금호", "칠곡물류",
              "왜관", "남구미", "구미", "김천", "추풍령", "황간", "영동", "금강", "옥천", "비룡", "대전", "회덕", "신탄진", "죽암", "남이", "청주",
@@ -469,14 +470,22 @@ def _core(name):
     return re.sub(r"(하이패스)?(나들목|분기점|휴게소|졸음쉼터|영업소|요금소|만남의광장|터널)+(영업소)?$", "", n)
 
 
-def route_places(plan, roads):
-    """노선 키 → 경로가 그 노선에서 지나는 지명 묶음. 전광판 문구에는 좌표가 없어, 경로가 그 노선의 일부만 지날 때
-    (서울에서 신갈까지만 경부선) 천안 정체를 거르려면 필요하다. 카메라 위치 설명, 지나는 휴게소, 노선이 바뀌는
-    분기점에서 이름을 얻고, 한 번에 이어 달리는 구간(run)마다 ROAD_ORDER에서 양 끝 사이의 이름을 채운다."""
+def _near_city(point, city, max_km=20):
+    return bool(city in END_COORDS and point and point.get("lat") and _km((point["lat"], point["lng"]), END_COORDS[city]) <= max_km)
+
+
+def route_segments(plan, roads, dirs, ends_named=(None, None)):
+    """경로를 한 노선으로 이어 달리는 구간으로 나눠 [{key, dir, places}]를 돌려준다. places는 그 구간에서 지나는 지명(지나는 순서).
+    전광판 문구에는 좌표가 없어, 경로가 그 노선의 일부만 지날 때(서울에서 신갈까지만 경부선) 천안 정체를 거르려면 필요하다.
+    구간의 끝은 노선이 바뀌는 분기점(JUNCTIONS), 출발지·도착지가 노선 끝 도시면 그쪽 끝, 이름(ends_named)이
+    지명으로 시작하면(대전역 → 대전) 그 지명, 모두 모르면 카메라 위치 설명과
+    지나는 휴게소 이름으로 잡는다. ROAD_ORDER에 없는 노선과 끝이나 방향을 모르는 구간은 뺀다."""
+    cams = sorted((c for c in ((plan or {}).get("cameras") or {}).get("items") or [] if c.get("km") is not None),
+                  key=lambda c: c["km"])
     runs = []
-    for c in sorted(((plan or {}).get("cameras") or {}).get("items") or [], key=lambda x: x.get("km") or 0):
+    for c in cams:
         k = road_key(c.get("road"))
-        if k not in roads or c.get("km") is None:
+        if k not in roads:
             continue
         if not runs or runs[-1]["key"] != k:
             runs.append({"key": k, "from": c["km"], "to": c["km"], "names": set()})
@@ -489,23 +498,50 @@ def route_places(plan, roads):
             pad = 30 if own == r["key"] else 10
             if km is not None and own in (None, r["key"]) and r["from"] - pad <= km <= r["to"] + pad:
                 r["names"].add(_core(st.get("name")))
-    for r, nxt in zip(runs, runs[1:]):
-        name = JUNCTIONS.get((r["key"], nxt["key"])) or JUNCTIONS.get((nxt["key"], r["key"]))
-        if name:
-            r["names"].add(name)
-            nxt["names"].add(name)
-    out = {k: set() for k in roads}
-    for r in runs:
-        names = {n for n in r["names"] if len(n) >= 2 and n not in ("서울", "부산")}
-        order = ROAD_ORDER.get(r["key"], ())
-        at = [i for i, x in enumerate(order) if any(n == x or n.startswith(x) for n in names)]
-        out[r["key"]] |= names | set(order[min(at):max(at) + 1] if at else ())
+    out = []
+    for i, r in enumerate(runs):
+        order = ROAD_ORDER.get(r["key"])
+        if not order:
+            continue
+        ends = []                       # [들어간 곳, 나온 곳]의 order 안 위치
+        for j, point, called in ((i - 1, cams[0], ends_named[0]), (i + 1, cams[-1], ends_named[1])):
+            if 0 <= j < len(runs):
+                pair = (r["key"], runs[j]["key"])
+                name = JUNCTIONS.get(pair) or JUNCTIONS.get(pair[::-1])
+                ends.append(order.index(name) if name in order else None)
+            else:
+                first, last = ROAD_ENDS.get(r["key"], (None, None))
+                first = None if r["key"] == "중앙" else first       # 지명표가 부산이 아니라 금호에서 시작한다
+                ends.append(0 if _near_city(point, first) else len(order) - 1 if _near_city(point, last) else
+                            next((n for n, x in enumerate(order) if str(called or "").startswith(x)), None))
+        want = dirs.get(r["key"])
+        at = [n for n, x in enumerate(order) if any(len(y) >= 2 and (y == x or y.startswith(x)) for y in r["names"])]
+        if None in ends:
+            at += [e for e in ends if e is not None]
+            if not at or not want:
+                continue
+            ends = [max(at), min(at)] if want == "기점" else [min(at), max(at)]
+        got = "종점" if ends[1] > ends[0] else "기점"
+        if ends[0] == ends[1] or (want and want != got):
+            continue
+        lo, hi = sorted(ends)
+        places = order[lo:hi + 1]
+        out.append({"key": r["key"], "dir": got, "places": places if got == "종점" else places[::-1]})
     return out
 
 
-def _on_route(point, places):
+def _segments(bundle, roads):
+    return route_segments(bundle.get("plan"), roads, route_dirs(bundle), (bundle.get("originName"), bundle.get("destName")))
+
+
+def _spot(point, places):
+    """지명이 구간의 몇 번째인지. 없으면 None."""
     c = _core(point)
-    return len(c) >= 2 and any(c == n or c.startswith(n) or n.startswith(c) for n in places)
+    if len(c) < 2:
+        return None
+    if c in places:
+        return places.index(c)
+    return next((n for n, x in enumerate(places) if c.startswith(x)), None)     # '양산쉼터' → 양산. '서울'은 서울산이 아니다
 
 
 VMS_JAM = re.compile(r"(?:([가-힣\d()]+?)\s*[-~→]\s*)?([가-힣\d()]+)\s*(?:(\d+)\s*km)?\s*정체(?!\s*시)(?:\s*,?\s*(교통량\s*증가))?")
@@ -514,8 +550,9 @@ VMS_ROAD = re.compile(r"^((?:제\d)?[가-힣\d]+선)\s*(?:\(\s*([가-힣]+)\s*\)
 
 def vms_jams(bundle, now, roads):
     """highway_get_vms_messages 문구 → 경로 위·진행 방향의 정체. 문구는 자료일 뿐이라 정해진 꼴(지명, 길이, 교통량 증가)만 뽑는다.
-    방향을 확인하지 못했거나 지명이 경로가 지나는 곳인지 모르면 버린다."""
-    dirs, places = route_dirs(bundle), route_places(bundle.get("plan"), roads)
+    지명이 구간의 통과 지명에 없으면 버린다. 지나는 순서로 돌려주고, rank는 말에 넣을 우선순위다: 한 노선이 자리를 다 쓰지 않게
+    구간마다 가장 긴 것 하나씩 먼저, 그다음 남은 것 중 긴 것."""
+    segs = _segments(bundle, roads)
     found = []
     for res in (bundle.get("vms") or {}).values():
         if not vms_fresh(res, now):
@@ -527,24 +564,33 @@ def vms_jams(bundle, now, roads):
                 if m:                   # '중부내륙선(창원) 여주분기점 정체': 다른 노선을 안내하는 문구
                     k, got = road_key(m.group(1)), _dir_of(m.group(2), road_ends(m.group(1)))
                     line = line[m.end():]
-                if k not in roads or not got or got != dirs.get(k):
-                    continue
                 for a, b, km, cause in VMS_JAM.findall(line):
                     pts = [_place(x) for x in (a, b) if x and _core(x) not in ("전방", "진출로", "진입로", "")]
-                    if not pts or not any(_on_route(x, places[k]) for x in pts):
-                        continue
-                    found.append({"key": k, "road": roads[k], "points": pts, "km": int(km) if km else None, "cause": bool(cause)})
+                    for n, seg in enumerate(segs):
+                        spots = [x for x in (_spot(p, seg["places"]) for p in pts) if x is not None]
+                        if (k, got) == (seg["key"], seg["dir"]) and spots:
+                            found.append({"key": k, "road": roads[k], "points": pts, "km": int(km) if km else None,
+                                          "cause": bool(cause), "at": (n, min(spots))})
+                            break
     out = []
     for f in sorted(found, key=lambda x: (-(x["km"] or 0), -len(x["points"]))):   # 같은 곳을 알리는 문구는 가장 긴 것 하나로
         cores = [_core(x) for x in f["points"]]
-        same = next((o for o in out if o["key"] == f["key"] and
+        same = next((o for o in out if o["at"][0] == f["at"][0] and
                      any(x.startswith(y) or y.startswith(x) for x in cores for y in map(_core, o["points"]))), None)
         if same:
             same["cause"] = same["cause"] or f["cause"]
             continue
         out.append({**f, "loc": loc_phrase(f["points"])})
-    order = list(roads)
-    return sorted(out, key=lambda x: (order.index(x["key"]), -(x["km"] or 0)))
+    out.sort(key=lambda x: (-(x["km"] or 0), x["at"]))             # 긴 것부터, 같으면 먼저 지나는 곳
+    first = [next(x for x in out if x["at"][0] == n) for n in dict.fromkeys(x["at"][0] for x in out)]
+    for rank, f in enumerate(first + [x for x in out if not any(x is y for y in first)]):
+        f["rank"] = rank
+    return sorted(out, key=lambda x: x["at"])
+
+
+def top_signs(signs, n):
+    """우선순위가 높은 n개를 지나는 순서대로."""
+    return [x for x in signs if x["rank"] in sorted(y["rank"] for y in signs)[:n]]
 
 
 def event_location(e, plan=None):
@@ -763,8 +809,9 @@ def seg_sentence(jams, slows, works, cause=None):
 def vms_clause(signs):
     """전광판 정체 문구. 관측값이 아니라 안내 문구임을 밝힌다."""
     every = all(x["cause"] for x in signs)
-    items = spoken_items(signs, lambda x: (f" {x['km']}킬로미터" if x["km"] else "") +
-                         (" 교통량 증가" if x["cause"] and not every else "") + " 정체")
+    items = [("" if i and signs[i - 1]["key"] == x["key"] else x["road"] + " ") + x["loc"] +     # 지나는 순서, 도로가 바뀔 때만 도로명
+             (f" {x['km']}킬로미터" if x["km"] else "") + (" 교통량 증가" if x["cause"] and not every else "") + " 정체"
+             for i, x in enumerate(signs)]
     return "전광판에는 " + ("교통량 증가로 " if every else "") + ", ".join(items) + "가 안내되어 있"
 
 
@@ -897,7 +944,7 @@ def _brief_route(bundle, now, w1, fallback):
     works = [e for e in events if e["kind"] == "공사" and e["loc"]]
     accidents = [e for e in events if e["kind"] != "공사"]
     jam_unknown = not seg_known and not jams and not slows      # 받은 목록이 낡았거나 없거나 다 오지 않음
-    signs = vms_jams(bundle, now, roads)[:LIMITS["vms"]] if jam_unknown and now is not None else []
+    signs = top_signs(vms_jams(bundle, now, roads), LIMITS["vms"]) if jam_unknown and now is not None else []
     has_seg_info = bool(jams or slows or works or signs) or (seg_known and main is not None)
 
     long_form = n_min is not None and n_min >= LONG_MIN and has_seg_info
@@ -930,7 +977,8 @@ def _brief_route(bundle, now, w1, fallback):
             next_calls.append({"tool": "highway_get_congestion", "args": {"road": k, "limit": CONGESTION_PAGE},
                                "why": "정체 목록이 잘려 이 노선의 정체를 모두 받지 못함"})
     if jam_unknown and not next_calls and roads and now is not None and bundle.get("vms") is None:
-        for k in list(roads)[:VMS_ROADS]:   # 정체 목록을 못 쓰면 전광판 문구로 채운다(쿼터 없음, 지나는 순서로)
+        # 정체 목록을 못 쓰면 전광판 문구로 채운다(쿼터 없음, 지나는 순서로). 통과 지명을 아는 노선만 부른다
+        for k in list(dict.fromkeys(g["key"] for g in _segments(bundle, roads)))[:VMS_ROADS]:
             next_calls.append({"tool": "highway_get_vms_messages", "args": {"road": k, "limit": CONGESTION_PAGE},
                                "why": "정체 목록을 쓸 수 없어 전광판 문구로 확인"})
     if need and n_min is not None and bundle.get("compare") is None:
@@ -967,7 +1015,7 @@ def _short(w1, n_min, m_min, jams, slows, works, accidents, seg_known, main, roa
         hit = next((e for e in accidents if e["key"] == jams[0]["key"]), None)
         cause = hit["kind"] if hit else None
     if signs and works:                 # 합쳐서 3개까지, 공사 한 곳은 남긴다
-        signs = signs[:room - 1]
+        signs = top_signs(signs, room - 1)
     seg = (unknown_seg_sentence(signs, works[:room - len(signs)]) if jam_unknown else
            seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk), cause))
     if not seg:
@@ -1035,7 +1083,7 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_know
         elif len(j) > 2:
             j.pop()
         elif len(signs) > 2:
-            signs = signs[:-1]
+            signs = top_signs(signs, len(signs) - 1)
         else:
             break
         body = build()

@@ -520,7 +520,6 @@
   "nextCalls": [
    "highway_get_vms_messages",
    "highway_get_vms_messages",
-   "highway_get_vms_messages",
    "highway_get_vms_messages"
   ],
   "fallbackNeeded": [
