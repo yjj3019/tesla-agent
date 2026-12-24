@@ -120,7 +120,7 @@ The order that scored best in the simulation (`simulate.py`): the ETA and the ja
 예상 [N]에서 [M] 걸리고 도착은 [오후 H시 M분] 무렵입니다.               ← ETA and arrival
 경로에 정체 [K]곳, 서행 [L]곳과 공사 [M]곳이 있습니다.                  ← headline (zero items omitted)
 정체 구간은 [A], [B]이고 서행 구간은 [C]이고 공사 구간은 [D]입니다.      ← segments in driving order; every item carries a location (interchange, junction, near ...)
-원인은 [구간]의 [사고], [구간]의 [공사]입니다.                           ← or "확인된 사고나 공사는 없습니다."
+원인은 [구간]의 [사고·고장차·낙하물], [구간]의 [공사]입니다.                           ← or "확인된 사고나 공사는 없습니다."
 날씨는 [상태] 섭씨 [기온]도이고 [목적지]는 [상태] 섭씨 [기온]도입니다.    ← weather at start and destination
 거리는 약 [N]킬로미터이고 통행료는 약 [금액]원입니다.                    ← optional: only if the value exists and the budget allows
 충전 권장 정류장은 [이름]이고 현재 위치에서 약 [N]킬로미터입니다.         ← optional: first recommended stop from highway_plan_route
@@ -171,7 +171,7 @@ When congestion is heavy or the route contains roadwork, the skill proposes an a
 ### Conditions (all must hold)
 | Condition | Rule |
 |-----------|------|
-| Need | 2+ jams, 1 jam caused by an accident, or 1+ roadwork segments on the route |
+| Need | 2+ jams, 1 jam caused by an accident (including a broken-down vehicle or debris), or 1+ roadwork segments on the route |
 | Source | `highway_compare_routes` from `ev planer` (within 30 min) returns the alternative's label, provider, time, distance and toll, with live traffic (not osrm, `congestedPct` not null) |
 | Benefit | saves **10+ minutes and 5%+ of the trip time** |
 | Safety | the alternative's `congestedPct` is no higher than the current route's; incidents on the alternative cannot be checked because the tool does not return them |

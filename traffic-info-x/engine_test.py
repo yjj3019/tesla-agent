@@ -43,6 +43,11 @@ def _unit():
               (engine.VMS_JAM.findall("정체시 크루즈기능 맹신말고"), []),
               (engine.VMS_ROAD.match("중부내륙선(창원) 여주분기점 정체").groups(), ("중부내륙선", "창원")),
               (engine.road_key("중부내륙지선") == engine.road_key("중부내륙선"), False)]
+    # 고장차·낙하물은 사고라고 하지 않고, 실제 사고를 먼저 쓴다
+    now = engine.parse_time("2026-12-24T17:00:00+09:00")[0]
+    evs = [{"type": t, "road": "경부선"} for t in ("고장차량", "낙하물", "행사", "사고", "공사")]
+    kinds = [e["kind"] for e in engine.event_items(evs, now, {engine.road_key("경부선"): "경부선"}, None)]
+    cases += [(kinds, ["사고", "공사", "고장차", "낙하물"])]
     for got, want in cases:
         if got != want:
             errs.append(f"unit: {got!r} != {want!r}")

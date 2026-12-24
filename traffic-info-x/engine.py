@@ -37,7 +37,7 @@ SYL_PER_SEC = 5.5             # 낭독 시간 추정(simulate.py와 같은 가�
 PAUSE_SEC = 0.4
 BUDGET_SEC = {"short": 15, "long": 35}
 LIMITS = {"short": 3, "long_jam": 5, "long_slow": 3, "long_work": 3, "cause": 3, "vms": 3}
-ACCIDENT_TYPES = {"사고", "고장차량", "낙하물"}
+ACCIDENT_KO = {"사고": "사고", "고장차량": "고장차", "낙하물": "낙하물"}      # 도구의 type → 말할 이름
 WORK_TYPE = "공사"
 PROVIDER_KO = {"kakao": "카카오", "tmap": "티맵", "osrm": "추정"}
 END_COORDS = {"부산": (35.18, 129.08), "서울": (37.57, 126.98), "인천": (37.46, 126.71), "강릉": (37.75, 128.90),
@@ -585,7 +585,7 @@ def event_items(events, now, roads, observed_at, plan=None):
     out = []
     for e in events or []:
         etype = e.get("type")
-        if etype not in ACCIDENT_TYPES and etype != WORK_TYPE:
+        if etype not in ACCIDENT_KO and etype != WORK_TYPE:
             continue
         end, _ = parse_time(e.get("expectedEnd"))
         if end is not None and now is not None and end < now:
@@ -596,9 +596,10 @@ def event_items(events, now, roads, observed_at, plan=None):
         k = road_key(e.get("road"))
         if k not in roads:
             continue
-        out.append({"key": k, "road": roads[k], "kind": "공사" if etype == WORK_TYPE else "사고",
+        out.append({"key": k, "road": roads[k], "kind": "공사" if etype == WORK_TYPE else ACCIDENT_KO[etype],
                     "loc": event_location(e, plan), "highway": _expressway(e.get("road"))})
-    return out
+    # 원인은 앞에서부터 고른다. 갓길 고장차가 실제 사고를 밀어내지 않게 고장차·낙하물을 뒤로 보낸다
+    return sorted(out, key=lambda e: e["kind"] in ("고장차", "낙하물"))
 
 
 def delay_for(jam, slow, work):
@@ -894,7 +895,7 @@ def _brief_route(bundle, now, w1, fallback):
     jams = [c for c in cong if c["grade"] == "정체"]
     slows = [c for c in cong if c["grade"] == "서행"]
     works = [e for e in events if e["kind"] == "공사" and e["loc"]]
-    accidents = [e for e in events if e["kind"] == "사고"]
+    accidents = [e for e in events if e["kind"] != "공사"]
     jam_unknown = not seg_known and not jams and not slows      # 받은 목록이 낡았거나 없거나 다 오지 않음
     signs = vms_jams(bundle, now, roads)[:LIMITS["vms"]] if jam_unknown and now is not None else []
     has_seg_info = bool(jams or slows or works or signs) or (seg_known and main is not None)

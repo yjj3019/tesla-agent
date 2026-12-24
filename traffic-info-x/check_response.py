@@ -25,6 +25,7 @@ MIN_SAVE_MIN = 10                  # 대안 제안: 최소 단축 시간(분)
 MIN_SAVE_RATIO = 0.05              # 대안 제안: 최소 단축 비율
 NEARBY_S3 = "주변 5킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
+CAUSE_ACCIDENT = re.compile(r"원인은 [^.]*(사고|고장차|낙하물)")      # NO_CAUSE의 '사고'는 세지 않는다
 ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
 ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."
 MARKUP = re.compile(r"[*#`•\U0001F300-\U0001FAFF☀-➿]|^\s*(-|\d+[.)])\s", re.M)
@@ -313,9 +314,9 @@ def _proposal_errors(p, mode, jam, cons, base_text, n_min):
         errs.append("제안 문장 형식 위반 (경로 비교 결과 [대안]로 가면 약 [소요] 빨라지는데 경로를 바꿀까요?)")
         return errs
     # 7-1 A. 필요성
-    needed = jam >= 2 or cons >= 1 or (jam == 1 and "사고" in base_text)
+    needed = jam >= 2 or cons >= 1 or (jam == 1 and CAUSE_ACCIDENT.search(base_text))
     if not needed:
-        errs.append("제안 조건 A 미충족: 정체 2곳 이상, 정체 1곳+사고, 또는 공사 구간이 필요")
+        errs.append("제안 조건 A 미충족: 정체 2곳 이상, 정체 1곳+사고(고장차·낙하물 포함), 또는 공사 구간이 필요")
     # 7-1 C. 효과 (10분 이상, 5% 이상)
     save = to_min(m.group(2))
     if save < MIN_SAVE_MIN:

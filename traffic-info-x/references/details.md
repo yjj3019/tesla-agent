@@ -33,7 +33,7 @@ N = `highway_plan_route` 소요 시간 (없으면 네비 ETA). N에는 지연을
 
 | 조건 | 기준 | 검사 |
 |------|------|------|
-| A 필요성 | 정체 2곳 이상, 정체 1곳+사고, 또는 경로 위 공사 구간 1곳 이상 | `check_response.py` |
+| A 필요성 | 정체 2곳 이상, 정체 1곳+사고(고장차·낙하물 포함), 또는 경로 위 공사 구간 1곳 이상 | `check_response.py` |
 | B 출처 | `highway_compare_routes` 결과(30분 이내)에 대안의 label·제공자·소요·거리·통행료가 모두 있고 실시간 교통 반영(제공자가 osrm이 아니고 `congestedPct`가 null이 아님) | `engine.py` |
 | C 효과 | 단축 10분 이상이고 소요의 5% 이상 | `check_response.py`, `engine.py` |
 | D 안전성 | 대안의 `congestedPct` ≤ 현재. 대안 위 사고·공사는 도구가 주지 않아 확인 불가 | `engine.py` |
