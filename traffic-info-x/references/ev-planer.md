@@ -16,6 +16,7 @@
 | | `highway_get_congestion`(`limit` 50) | 정체·서행 구간 (경로 위·진행 방향만). 기본 20건은 전국 목록이 잘린다 |
 | | `highway_get_events`(`limit` 50) | 수집 상태, 사고·공사 좌표 |
 | route 2단계 (조건부) | `highway_get_congestion`(`road`=경로 노선, `limit` 50) | 1단계 정체 목록이 잘렸을 때(`nextOffset` 있음)만. `dataWarning`이 있고 `measuredAt`이 20분을 넘었으면 부르지 않는다. 노선 최대 3개 병렬 |
+| route 2단계 (조건부) | `highway_get_vms_messages`(`road`=경로 노선, `limit` 50) | 정체 목록이 낡았거나 실패해 쓸 수 없을 때만. 노선 최대 4개 병렬. 전광판 문구의 정체 위치·길이 |
 | route 2단계 (조건부) | `highway_compare_routes`(출발→목적지) | 조건 A 성립 시에만. 7절 대안 경로 제안의 근거(대안 label·제공자·소요·거리·통행료·정체 비율) |
 | 보완 | `weather_get_highway_points`(경로) | 목적지 날씨 실패이고 N이 90분 이상일 때만, 도착지에 가까운 지점 값 |
 | nearby | `weather_get_forecast`(현재 좌표) | 1문장 |
@@ -57,6 +58,7 @@
 | `weather_get_forecast` | `sky`, `tempC`, `issuedAt` | 예보를 못 받으면 오류가 난다. `issuedAt`이 없으면 쓰지 않는다 |
 | `highway_plan_route` | `route.driveMin`(운전 시간, 충전 제외), `route.distanceKm`, `route.tollWon`, `route.provider`, `chargingStops[]`의 `name`·`route`·`km`·`lat`·`lng`, `stops[].route`·`direction`·`km`, `events[]`, `cameras.items[]`, `feasible`, `arrivalSoc` | **`detail`=`full`이어야 `cameras.items`가 온다.** 경로 노선은 `cameras.items[].road`(`경부고속도로`, `45번 고속도로` 등, `maybeOpposite` 제외)와 `chargingStops[].route`에서 얻고, 노선별 카메라 순서(`km`)로 진행 방향을 정한다. `stops`는 아파트·주차장 충전기와 옆으로 스치는 노선까지 섞인 후보 목록이다. `events[]`에는 좌표가 없다. `soc`를 넣지 않으면 기본 80%로 계산하므로 `feasible`·`arrivalSoc`는 차량 잔량을 넣었을 때만 쓴다 |
 | `highway_get_congestion` | 맨 위의 `measuredAt`(관측 시각), `total`, `nextOffset`, `items[]`의 `section`(`신탄진IC-남청주IC`), `road`, `direction`(`기점 방향`·`종점 방향`), `speedKmh`, `trafficAmount` | 느린 순으로 온다. `nextOffset`이 있으면 목록이 잘린 것이라, 경로 노선 정체가 안 보여도 원활이 아니다. 정체 구간만 들어 있다. `speedKmh` 30 이하는 정체, 넘으면 서행. 5 이하이고 교통량 0이면 통제일 수 있어 등급으로 쓰지 않는다. `dataWarning`이 있어도 옛 항목이 함께 올 수 있으므로 `measuredAt`이 20분을 넘었으면 버린다 |
+| `highway_get_vms_messages` | `items[]`의 `road`, `direction`(`기점 방향`·`종점 방향`), `text`, `signs`, 맨 위의 `checkedAt` 또는 `dataWarning` | 전광판에 떠 있는 문구다. **항목별 시각과 전광판 위치가 없다.** 두 화면은 ` / `로 이어져 있다. 예: `독립기념관부근-천안(휴) 6km정체 교통량증가`. 수집이 실패해도 11분 안에 받은 문구는 함께 온다. 노선 이름은 부분 일치라 `중부내륙`으로 부르면 `중부내륙지선`도 섞인다. 고르는 조건은 SKILL.md 2-5 |
 | `highway_get_events` / `plan.events` | `type`(`사고`, `공사`, `고장차량`, `낙하물`, `행사`, `기타`), `road`, `text`, `location`, `startedAt`, `expectedEnd`. `highway_get_events`에만 `lat`·`lng` | 고장 차량·낙하물은 사고로 말한다. `location`은 대개 없다. `text`(`<공사>::올림픽대로::동작대교::여의상류IC::…`)나 좌표로 위치를 만든다 |
 | `highway_get_local_traffic` | `items[]`의 `road`, `level`(`congested`, `slow`, `smooth`, `unknown`), `sections`, `congestedSections` | 도로마다 한 줄이고 `level`은 가장 나쁜 조각의 값이다. `congestedSections`가 `sections`의 절반이 안 되면 정체가 아니라 서행으로 말한다. `이름 없는 도로`와 `○○번길`은 말하지 않는다. 결과가 없으면 오류가 난다 |
 | `highway_compare_routes` | `alternatives[]`의 `label`, `provider`, `driveMin`, `sameBasisMin`, `distanceKm`, `tollWon`, `congestedPct` | 제공자가 다르면 `sameBasisMin`끼리 견준다. `congestedPct`가 null이면 소통 정보가 없는 것이라 제안하지 않는다(티맵은 null로 오는 일이 많다). 대안의 도로명·사고·공사는 없다 |
@@ -115,7 +117,7 @@
 | | `highway_get_travel_forecast` | 보조 | |
 | | `highway_get_congestion_history` | | ● 평소 정체 |
 | | `highway_get_road_speeds` | | ● 도로 속도 |
-| | `highway_get_vms_messages` | | ● 전광판 문구 |
+| | `highway_get_vms_messages` | 정체 목록을 못 쓸 때 | ● 전광판 문구 |
 | | `highway_get_entry_control` | | ● 영업소 진입조절 |
 | | `highway_get_ex_alerts` | | ● 돌발 문자 |
 | | `highway_find_speed_cameras` | | ● 단속 카메라 |

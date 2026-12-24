@@ -17,7 +17,7 @@ FORBIDDEN = _block("forbidden")
 MODES = ("route", "nearby", "alt")
 LONG_MIN = 90                      # 분. 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저, 5~7문장)
 FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
-FALLBACK_SEG = {"route": "네비 색상은 확인되지 않았습니다.",
+FALLBACK_SEG = {"route": "정체 정보는 확인되지 않았습니다.",
                 "nearby": "주변 구간 정보는 확인되지 않았습니다."}
 FALLBACK_ETA = "예상 소요는 확인되지 않았습니다."
 NO_SOURCE = "경로 교통정보를 받지 못해 정체 구간과 예상 소요를 확인하지 못했습니다."  # 경로 정보원이 하나도 없을 때(2문장)
@@ -37,7 +37,9 @@ WEATHER = re.compile(rf"^날씨는 \S+( \S+)* {TEMP}입니다\.$")
 WEATHER2 = re.compile(rf"^날씨는 .+ {TEMP}이고 \S+(?:은|는) .+ {TEMP}입니다\.$")
 ETA3 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸립니다\.$")
 ETA5 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸리고 도착은 (?:오전|오후) \d{{1,2}}시(?: \d{{1,2}}분)? 무렵입니다\.$")
-HEAD = re.compile(r"^경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
+HEAD = re.compile(r"^(?:정체 정보는 확인되지 않았고 )?경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
+JAM_UNKNOWN = "정체 정보는 확인되지 않았"      # 정체 목록을 쓸 수 없을 때(낡음·실패·노선 모름)
+VMS = re.compile(r"전광판에는 (.+?) 정체가 안내되어 있(?:고 |습니다\.)")   # 전광판 문구로 확인한 정체
 HEAD_NONE = "경로에 정체, 서행, 공사 구간은 없습니다."
 OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
 OVERVIEW_NONE = "경로 거리와 통행료는 확인되지 않았습니다."
@@ -73,11 +75,13 @@ def _roads(s):
 
 def _items(s):
     """구간 문장에서 (정체 항목, 서행 항목, 공사 항목) 목록."""
+    vms = VMS.search(s)
+    s = VMS.sub("", s)
     jam = re.search(r"정체 구간은 (.+?)(?:이고 (?:서행|공사) 구간은 |이며 |입니다\.)", s)
     slow = re.search(r"서행 구간은 (.+?)(?:이고 공사 구간은 |입니다\.)", s)
     cons = re.search(r"공사 구간은 (.+?)입니다\.", s)
     it = lambda m: m.group(1).split(", ") if m else []
-    return it(jam), it(slow), it(cons)
+    return it(jam) + (vms.group(1).split(" 정체, ") if vms else []), it(slow), it(cons)
 
 
 def _segments(s):
@@ -105,6 +109,8 @@ def _seg_errors(s, mode):
         errs.append("구간 문장에 정체/서행/공사/원활 없음")
     elif not _roads(s):
         errs.append("구간 문장에 도로명 없음")
+    elif VMS.search(s) and not s.startswith(JAM_UNKNOWN):
+        errs.append("전광판 문구를 쓰면 정체 정보를 확인하지 못했다고 먼저 말해야 함")
     elif "원활" in s and not any(k in s for k in ("정체", "서행", "공사 구간은")) and not GOOD_ROAD.match(s):
         errs.append("원활 문장은 '[도로명]은/는 원활합니다.' 형식")
     return errs
@@ -208,11 +214,16 @@ def check(text: str, mode: str) -> list:
         if arrive and (not 1 <= int(arrive.group(1)) <= 12 or int(arrive.group(2) or 0) % 5):
             errs.append("도착 시각은 12시간제이고 분은 5분 단위 (SKILL.md 3-D)")
         h = HEAD.match(sents[1])
-        if not h and sents[1] != HEAD_NONE:
+        unknown = sents[1].startswith(JAM_UNKNOWN)
+        if not h and sents[1] not in (HEAD_NONE, FALLBACK_SEG["route"]):
             errs.append("2문장 총평 형식 위반 (경로에 정체 N곳과 서행 M곳이 있습니다.)")
         seg = sents[2]
         plain = bool(GOOD_ROAD.match(seg))
-        if not plain and not re.search(r"(정체|서행|공사) 구간은", seg):
+        if unknown and plain:
+            errs.append("정체를 확인하지 못했는데 원활하다고 말함")
+        if VMS.search(seg) and not unknown:
+            errs.append("전광판 문구를 쓰면 총평에서 정체 정보를 확인하지 못했다고 말해야 함")
+        if not plain and not VMS.search(seg) and not re.search(r"(정체|서행|공사) 구간은", seg):
             errs.append("3문장 구간 형식 위반")
         if not _roads(seg):
             errs.append("3문장에 도로명 없음")
@@ -227,7 +238,7 @@ def check(text: str, mode: str) -> list:
             cnt = {"정체": 0, "서행": 0, "공사": 0}
             for k, v in re.findall(r"(정체|서행|공사) (\d+)곳", h.group(1)):
                 cnt[k] = int(v)
-            if cnt["정체"] < jam or cnt["서행"] < slow or cnt["공사"] < cons:
+            if (cnt["정체"] < jam and not unknown) or cnt["서행"] < slow or cnt["공사"] < cons:
                 errs.append("총평의 곳 수가 구간 문장의 항목 수보다 적음")
             # 지연과 대안 제안 조건 A는 말에서 줄인 개수가 아니라 총평의 전체 개수로 본다(SKILL.md 3-D)
             jam, slow, cons = max(jam, cnt["정체"]), max(slow, cnt["서행"]), max(cons, cnt["공사"])

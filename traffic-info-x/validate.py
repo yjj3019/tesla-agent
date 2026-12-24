@@ -68,6 +68,8 @@ def run() -> list:
                   "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE", "ALT_NONE", "ALT_UNKNOWN"):
             if getattr(engine, k) != getattr(check_response, k):
                 errs.append(f"engine.py와 check_response.py의 {k} 값이 다름")
+        if not engine.JAM_UNKNOWN.startswith(check_response.JAM_UNKNOWN):
+            errs.append("engine.py와 check_response.py의 정체 미확인 문장이 다름")
         if engine.CAUSE_UNKNOWN != check_response.CAUSE_NONE2:
             errs.append("engine.py와 check_response.py의 원인 미확인 문장이 다름")
     except (ValueError, ImportError) as e:

@@ -1,0 +1,709 @@
+{
+ "about": "실제 응답(2026-12-24 17:23, 서울역→부산역, 카메라·정류장·이벤트·전광판 일부 생략). 정체 목록은 77분 전 값이라 버리고 전광판 문구를 쓴다. 이 경로는 경부선을 신갈까지와 영천부터만 지나므로 천안·왜관 정체, 반대 방향, 칠원분기점 정체는 뺀다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-24T17:23:00+09:00",
+  "destName": "부산역",
+  "weatherOrigin": {
+   "tempC": 4,
+   "sky": "구름많음",
+   "humidityPct": 65,
+   "windMs": 0.1,
+   "evRangePct": 88,
+   "issuedAt": "2026-12-24T14:00"
+  },
+  "weatherDest": {
+   "tempC": 10,
+   "sky": "구름많음",
+   "humidityPct": 65,
+   "windMs": 0.1,
+   "evRangePct": 88,
+   "issuedAt": "2026-12-24T14:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 417,
+    "driveMin": 328,
+    "totalMin": 356,
+    "chargingMin": 22.6,
+    "tollWon": 21300,
+    "provider": "kakao",
+    "smoothPct": 97,
+    "congestedPct": 2
+   },
+   "feasible": true,
+   "arrivalSoc": 19.4,
+   "chargingStops": [
+    {
+     "id": "BE241225",
+     "name": "문경",
+     "route": "중부내륙선",
+     "direction": "창원방향",
+     "km": 178,
+     "arrivalSoc": 40.1,
+     "lat": 36.62057,
+     "lng": 128.14994
+    }
+   ],
+   "stops": [
+    {
+     "id": "s0",
+     "name": "용인",
+     "direction": "강릉방향",
+     "km": 50.9
+    },
+    {
+     "id": "s1",
+     "name": "덕평휴게소",
+     "route": "영동선",
+     "direction": "강릉방향",
+     "km": 65.1
+    },
+    {
+     "id": "s2",
+     "name": "마장휴게소",
+     "route": "중부선",
+     "direction": "통영방향",
+     "km": 66.9
+    },
+    {
+     "id": "s3",
+     "name": "여주휴게소",
+     "direction": "강릉",
+     "km": 81.8
+    },
+    {
+     "id": "s4",
+     "name": "충주",
+     "direction": "창원방향",
+     "km": 119.2
+    },
+    {
+     "id": "s5",
+     "name": "괴산휴게소",
+     "route": "중부내륙선",
+     "direction": "창원",
+     "km": 145.4
+    },
+    {
+     "id": "s6",
+     "name": "연풍",
+     "km": 155.8
+    },
+    {
+     "id": "s7",
+     "name": "건천",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 319.5
+    },
+    {
+     "id": "s8",
+     "name": "경주휴게소",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 336.5
+    },
+    {
+     "id": "s9",
+     "name": "통도사휴게소",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 364.5
+    }
+   ],
+   "stopsTotal": 10,
+   "events": [
+    {
+     "type": "낙하물",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(3차로)장애물처리 중",
+     "startedAt": "2026-12-24T17:12"
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "영동선",
+     "text": "(4차로)승용차 고장처리중",
+     "startedAt": "2026-12-24T16:25"
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)중형화물차 고장처리 중",
+     "location": "서울산부근(37.3K)",
+     "startedAt": "2026-12-24T16:08"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도3호선",
+     "startedAt": "2026-12-24T00:00"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "양재대로",
+     "text": "<공사>::양재대로::구룡지하차도::수서IC::1차로::[공사]2026년 자동차전용도로 시설물2지역 일상유지보수공사 / 부분통제::도로공사  서울청",
+     "startedAt": "2026-12-03T00:00",
+     "expectedEnd": "2026-12-31T00:00"
+    }
+   ],
+   "cameras": {
+    "total": 18,
+    "items": [
+     {
+      "km": 7.4,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "한남대로",
+      "place": "한남2고가차도 앞 2,3차로",
+      "lat": 37.53113,
+      "lng": 127.00964
+     },
+     {
+      "km": 13.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "서초IC 앞(서초동, 양재IC→반포IC)",
+      "lat": 37.48256,
+      "lng": 127.02654,
+      "maybeOpposite": true
+     },
+     {
+      "km": 22.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 409.1km",
+      "lat": 37.4138,
+      "lng": 127.08607
+     },
+     {
+      "km": 38.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 42.9km 종점 1,2차로",
+      "lat": 37.29157,
+      "lng": 127.11571
+     },
+     {
+      "km": 46.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 51.2km 시점 1,2차로",
+      "lat": 37.26223,
+      "lng": 127.19765
+     },
+     {
+      "km": 65.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "(덕평ic→이천ic)",
+      "lat": 37.2398,
+      "lng": 127.39582
+     },
+     {
+      "km": 76.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "(이천IC→여주휴게소)",
+      "lat": 37.24424,
+      "lng": 127.50988
+     },
+     {
+      "km": 86,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "중부내륙고속도로 263km 시점1,2차로(남여주IC→감곡IC)",
+      "lat": 37.21384,
+      "lng": 127.60524
+     },
+     {
+      "km": 116.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "45번 고속도로",
+      "place": "창원방향 시점 (북충주IC → 충주IC)",
+      "lat": 37.03413,
+      "lng": 127.81451
+     },
+     {
+      "km": 156.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "중부내륙고속도로 (상주 방면)",
+      "lat": 36.74585,
+      "lng": 128.01553
+     },
+     {
+      "km": 166.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "(문경시 문경읍 마원리)(상주 방면)",
+      "lat": 36.7133,
+      "lng": 128.10802
+     },
+     {
+      "km": 198,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "중부내륙고속도로 151k 시점",
+      "lat": 36.46365,
+      "lng": 128.20054
+     },
+     {
+      "km": 232,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "place": "(구미시 도개면 다곡리)(영천 방면)",
+      "lat": 36.27063,
+      "lng": 128.41654
+     },
+     {
+      "km": 279.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "place": "효정리(영천->상주)",
+      "lat": 36.0424,
+      "lng": 128.82474
+     },
+     {
+      "km": 339.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "활천IC 시점 1,2차로",
+      "lat": 35.70236,
+      "lng": 129.18639
+     },
+     {
+      "km": 354.7,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 40.7K 언양분기점 종점 1,2차로",
+      "lat": 35.57156,
+      "lng": 129.13111
+     },
+     {
+      "km": 376.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 19.3K 양산IC 1km전 종점 1,2차로",
+      "lat": 35.39126,
+      "lng": 129.0564
+     },
+     {
+      "km": 395.4,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "번영로",
+      "place": "구서IC 300M전 종점 1,2차로(회동IC→구서동)",
+      "lat": 35.24887,
+      "lng": 129.10171
+     }
+    ]
+   },
+   "trafficCoveragePct": 100,
+   "departure": "now"
+  },
+  "planAt": "2026-12-24T17:23",
+  "congestion": {
+   "dataWarning": "정체 구간 수집에 실패했습니다. 빈 결과를 '없음'으로 안내하지 마세요. 마지막 성공 2026-12-24T17:18.",
+   "total": 84,
+   "items": [
+    {
+     "section": "삼척IC-근덕IC",
+     "road": "동해선(삼척-속초)",
+     "direction": "기점 방향",
+     "speedKmh": 1,
+     "trafficAmount": 5
+    },
+    {
+     "section": "중앙탑Hi-노은JC",
+     "road": "중부내륙선",
+     "direction": "종점 방향",
+     "speedKmh": 9,
+     "trafficAmount": 15
+    },
+    {
+     "section": "성남IC-판교JC",
+     "road": "수도권제1순환선",
+     "direction": "기점 방향",
+     "speedKmh": 14,
+     "trafficAmount": 77
+    },
+    {
+     "section": "금토JC-양재IC",
+     "road": "경부선",
+     "direction": "종점 방향",
+     "speedKmh": 15,
+     "trafficAmount": 51
+    },
+    {
+     "section": "안성JC-남사진위IC",
+     "road": "경부선",
+     "direction": "종점 방향",
+     "speedKmh": 19,
+     "trafficAmount": 70
+    },
+    {
+     "section": "북충주IC-충주JC",
+     "road": "중부내륙선",
+     "direction": "종점 방향",
+     "speedKmh": 20,
+     "trafficAmount": 38
+    },
+    {
+     "section": "용인JC-양지IC",
+     "road": "영동선",
+     "direction": "종점 방향",
+     "speedKmh": 25,
+     "trafficAmount": 53
+    },
+    {
+     "section": "충주JC-북충주IC",
+     "road": "중부내륙선",
+     "direction": "기점 방향",
+     "speedKmh": 28,
+     "trafficAmount": 32
+    },
+    {
+     "section": "신갈JC-수원신갈IC",
+     "road": "경부선",
+     "direction": "기점 방향",
+     "speedKmh": 29,
+     "trafficAmount": 91
+    }
+   ],
+   "nextOffset": 50,
+   "measuredAt": "2026-12-24T16:06"
+  },
+  "events": {
+   "total": 151,
+   "items": [
+    {
+     "type": "낙하물",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(3차로)장애물처리 중",
+     "startedAt": "2026-12-24T17:12",
+     "lat": 35.62061,
+     "lng": 129.15394
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "영동선",
+     "text": "(4차로)승용차 고장처리중",
+     "startedAt": "2026-12-24T16:25",
+     "lat": 37.24093,
+     "lng": 127.28283
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)중형화물차 고장처리 중",
+     "location": "서울산부근(37.3K)",
+     "startedAt": "2026-12-24T16:08",
+     "lat": 35.54358,
+     "lng": 129.11727
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도3호선",
+     "startedAt": "2026-12-24T00:00",
+     "lat": 35.30484,
+     "lng": 127.99068
+    }
+   ],
+   "nextOffset": 50,
+   "checkedAt": "2026-12-24T17:18"
+  },
+  "vms": {
+   "경부": {
+    "dataWarning": "전광판 문구 수집에 실패했습니다. 빈 결과를 '없음'으로 안내하지 마세요. 마지막 성공 2026-12-24T17:18.",
+    "total": 16,
+    "items": [
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "독립기념관부근-천안(휴) 6km정체 교통량증가",
+      "signs": 3
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "왜관부근-칠곡물류 4km정체 추돌사고 위험",
+      "signs": 2
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "서울산부근 갓길 고장차 추돌조심",
+      "signs": 2
+     },
+     {
+      "road": "경부선",
+      "direction": "종점 방향",
+      "text": "버스전용차로 안성-한남 집중 단속중 / 달래내부근-반포 정체 교통량 증가",
+      "signs": 2
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "11km 전방 안심  하이패스IC 공사 중 갓길 장기차단(~27.3월)",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "전방  감속 3,4차로 작업중",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "종점 방향",
+      "text": "버스전용차로 안성-한남 집중 단속중 / 수원부근 정체 교통량 증가",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "종점 방향",
+      "text": "버스전용차로 안성-한남 집중 단속중 / 전방 정체 추돌 조심",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "신갈분기점부근 정체 추돌 조심 / 영동선(인천) 동수원-북수원 정체",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "신갈분기점부근 정체 / 버스전용차로 한남-안성 07시-21시",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "종점 방향",
+      "text": "버스전용차로 안성-한남 집중 단속중 / 입장(휴)-안성휴게소 15km정체 추돌조심",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "1차로 버스전용차로 / 전방 갓길 고장차",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "신갈분기점부근 정체 교통량 증가 / 버스전용차로 한남-안성 집중 단속중",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "종점 방향",
+      "text": "전방-안성휴게소 정체 교통량 증가 / 버스전용차로 안성-한남 집중 단속중",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "신갈수원 버스정류장 폐쇄 이용불가 / 전방 정체 추돌 조심",
+      "signs": 1
+     },
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "text": "전방-회덕분기점 4km정체 교통량증가 / 호남지선 회덕(분)-북대전 2km정체 교통량증가",
+      "signs": 1
+     }
+    ]
+   },
+   "영동": {
+    "dataWarning": "전광판 문구 수집에 실패했습니다. 빈 결과를 '없음'으로 안내하지 마세요. 마지막 성공 2026-12-24T17:18.",
+    "total": 13,
+    "items": [
+     {
+      "road": "영동선",
+      "direction": "종점 방향",
+      "text": "고장차량 비상주차대 / 저속차량 추돌조심",
+      "signs": 4
+     },
+     {
+      "road": "영동선",
+      "direction": "기점 방향",
+      "text": "전방 감속 4차로 작업중",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "종점 방향",
+      "text": "동수원요금소 경기대방향 진출로,갓길 작업 / 신갈분기점 진출로 정체, 추돌조심",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "종점 방향",
+      "text": "전방-용인 갓길 이동작업 / 반월터널-부곡 정체 교통량 증가",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "종점 방향",
+      "text": "둔대분기점-부곡 정체, 추돌조심",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "기점 방향",
+      "text": "안전벨트 가족사랑의 시작 정체 6 분 / 신갈(39.6k)부근 금일 자정부터 10분간 3회  전면통제  예정 정체 분",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "기점 방향",
+      "text": "여주[인천]휴게소 주차장 폐쇄 다음 휴게소 이용 / 중부내륙선(창원) 여주분기점 3km 정체",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "종점 방향",
+      "text": "고담대월 하이패스 나들목 부분 개통 인천방향 진입연결로 12.30[수] 16시 / 중부내륙선(창원) 여주분기점 정체",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "종점 방향",
+      "text": "중부내륙선(창원) 여주분기점 정체",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "기점 방향",
+      "text": "고담대월 하이패스 나들목 부분 개통 인천방향 진입연결로 12.30[수] 16시 / 양지-용인 정체 교통량 증가",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "기점 방향",
+      "text": "5km 전방 4차로 사고",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "기점 방향",
+      "text": "동수원-북수원 정체 양지-용인 정체",
+      "signs": 1
+     },
+     {
+      "road": "영동선",
+      "direction": "종점 방향",
+      "text": "신갈분기점 진출로 정체, 교통량 증가 / 동수원-신갈분기점 4,5차로 장애물 주의",
+      "signs": 1
+     }
+    ]
+   },
+   "중부내륙": {
+    "dataWarning": "전광판 문구 수집에 실패했습니다. 빈 결과를 '없음'으로 안내하지 마세요. 마지막 성공 2026-12-24T17:18.",
+    "total": 6,
+    "items": [
+     {
+      "road": "중부내륙선",
+      "direction": "기점 방향",
+      "text": "칠원분기점→창원1터널 4km정체 추돌조심",
+      "signs": 3
+     },
+     {
+      "road": "중부내륙선",
+      "direction": "종점 방향",
+      "text": "노은분기점부근 8km정체 교통량증가",
+      "signs": 2
+     },
+     {
+      "road": "중부내륙선",
+      "direction": "종점 방향",
+      "text": "전방 7km정체 추돌 조심",
+      "signs": 1
+     },
+     {
+      "road": "중부내륙선",
+      "direction": "기점 방향",
+      "text": "문경새재터널부근 4km정체 교통량증가 / 문경새재부근 4km정체 교통량증가",
+      "signs": 1
+     },
+     {
+      "road": "중부내륙선",
+      "direction": "기점 방향",
+      "text": "여주분기점부근 정체 추돌 조심",
+      "signs": 1
+     },
+     {
+      "road": "중부내륙선",
+      "direction": "종점 방향",
+      "text": "전방 1km정체 추돌 조심 / 감곡부근 8km정체 교통량증가",
+      "signs": 1
+     },
+     {
+      "road": "중부내륙지선",
+      "direction": "종점 방향",
+      "text": "남대구 진출로 정체 추돌사고 위험",
+      "signs": 1
+     }
+    ]
+   },
+   "상주영천": {
+    "dataWarning": "전광판 문구 수집에 실패했습니다. 빈 결과를 '없음'으로 안내하지 마세요. 마지막 성공 2026-12-24T17:18.",
+    "total": 0,
+    "items": []
+   }
+  }
+ },
+ "expect": {
+  "format": "long",
+  "jam": 0,
+  "vmsJam": 3,
+  "work": 0,
+  "proposal": false,
+  "nextCalls": [
+   "highway_compare_routes"
+  ],
+  "fallbackNeeded": [],
+  "contains": [
+   "정체 정보는 확인되지 않았습니다.",
+   "전광판에는 교통량 증가로 경부고속도로 신갈 분기점 부근 정체, 중부내륙고속도로 문경새재 터널 부근 4킬로미터 정체"
+  ],
+  "absent": [
+   "천안",
+   "칠곡",
+   "칠원",
+   "달래내",
+   "노은",
+   "남대구",
+   "원활",
+   "단속"
+  ]
+ },
+ "name": "real_seoul_busan_vms"
+}

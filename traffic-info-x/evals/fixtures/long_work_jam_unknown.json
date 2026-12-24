@@ -1,0 +1,425 @@
+{
+ "about": "정체 목록이 낡고 전광판에도 경로 위 정체가 없는데 공사가 1곳 있는 경우(2026-12-24 Grok 답변을 본뜬 값). '공사 1곳'만 말하면 길이 뚫린 것으로 들리므로 정체를 모른다고 먼저 말한다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-24T17:15:00+09:00",
+  "destName": "부산",
+  "weatherOrigin": {
+   "tempC": 4,
+   "sky": "구름많음",
+   "humidityPct": 65,
+   "windMs": 0.1,
+   "evRangePct": 88,
+   "issuedAt": "2026-12-24T14:00"
+  },
+  "weatherDest": {
+   "tempC": 10,
+   "sky": "구름많음",
+   "humidityPct": 65,
+   "windMs": 0.1,
+   "evRangePct": 88,
+   "issuedAt": "2026-12-24T14:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 405,
+    "driveMin": 333,
+    "totalMin": 356,
+    "chargingMin": 22.6,
+    "tollWon": 18200,
+    "provider": "kakao",
+    "smoothPct": 97,
+    "congestedPct": 2
+   },
+   "feasible": true,
+   "arrivalSoc": 19.4,
+   "chargingStops": [
+    {
+     "id": "BE241225",
+     "name": "문경",
+     "route": "중부내륙선",
+     "direction": "창원방향",
+     "km": 178,
+     "arrivalSoc": 40.1,
+     "lat": 36.62057,
+     "lng": 128.14994
+    }
+   ],
+   "stops": [
+    {
+     "id": "s0",
+     "name": "용인",
+     "direction": "강릉방향",
+     "km": 50.9
+    },
+    {
+     "id": "s1",
+     "name": "덕평휴게소",
+     "route": "영동선",
+     "direction": "강릉방향",
+     "km": 65.1
+    },
+    {
+     "id": "s2",
+     "name": "마장휴게소",
+     "route": "중부선",
+     "direction": "통영방향",
+     "km": 66.9
+    },
+    {
+     "id": "s3",
+     "name": "여주휴게소",
+     "direction": "강릉",
+     "km": 81.8
+    },
+    {
+     "id": "s4",
+     "name": "충주",
+     "direction": "창원방향",
+     "km": 119.2
+    },
+    {
+     "id": "s5",
+     "name": "괴산휴게소",
+     "route": "중부내륙선",
+     "direction": "창원",
+     "km": 145.4
+    },
+    {
+     "id": "s6",
+     "name": "연풍",
+     "km": 155.8
+    },
+    {
+     "id": "s7",
+     "name": "건천",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 319.5
+    },
+    {
+     "id": "s8",
+     "name": "경주휴게소",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 336.5
+    },
+    {
+     "id": "s9",
+     "name": "통도사휴게소",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 364.5
+    }
+   ],
+   "stopsTotal": 10,
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(갓길)시설물 설치 작업중",
+     "location": "칠서(8K)-칠원분기점부근(5.2K)",
+     "startedAt": "2026-12-24T08:01"
+    }
+   ],
+   "cameras": {
+    "total": 18,
+    "items": [
+     {
+      "km": 7.4,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "한남대로",
+      "place": "한남2고가차도 앞 2,3차로",
+      "lat": 37.53113,
+      "lng": 127.00964
+     },
+     {
+      "km": 13.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "서초IC 앞(서초동, 양재IC→반포IC)",
+      "lat": 37.48256,
+      "lng": 127.02654,
+      "maybeOpposite": true
+     },
+     {
+      "km": 22.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 409.1km",
+      "lat": 37.4138,
+      "lng": 127.08607
+     },
+     {
+      "km": 38.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 42.9km 종점 1,2차로",
+      "lat": 37.29157,
+      "lng": 127.11571
+     },
+     {
+      "km": 46.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 51.2km 시점 1,2차로",
+      "lat": 37.26223,
+      "lng": 127.19765
+     },
+     {
+      "km": 65.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "(덕평ic→이천ic)",
+      "lat": 37.2398,
+      "lng": 127.39582
+     },
+     {
+      "km": 76.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "(이천IC→여주휴게소)",
+      "lat": 37.24424,
+      "lng": 127.50988
+     },
+     {
+      "km": 86,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "중부내륙고속도로 263km 시점1,2차로(남여주IC→감곡IC)",
+      "lat": 37.21384,
+      "lng": 127.60524
+     },
+     {
+      "km": 116.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "45번 고속도로",
+      "place": "창원방향 시점 (북충주IC → 충주IC)",
+      "lat": 37.03413,
+      "lng": 127.81451
+     },
+     {
+      "km": 156.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "중부내륙고속도로 (상주 방면)",
+      "lat": 36.74585,
+      "lng": 128.01553
+     },
+     {
+      "km": 166.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "(문경시 문경읍 마원리)(상주 방면)",
+      "lat": 36.7133,
+      "lng": 128.10802
+     },
+     {
+      "km": 198,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "place": "중부내륙고속도로 151k 시점",
+      "lat": 36.46365,
+      "lng": 128.20054
+     },
+     {
+      "km": 232,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "place": "(구미시 도개면 다곡리)(영천 방면)",
+      "lat": 36.27063,
+      "lng": 128.41654
+     },
+     {
+      "km": 279.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "place": "효정리(영천->상주)",
+      "lat": 36.0424,
+      "lng": 128.82474
+     },
+     {
+      "km": 339.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "활천IC 시점 1,2차로",
+      "lat": 35.70236,
+      "lng": 129.18639
+     },
+     {
+      "km": 354.7,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 40.7K 언양분기점 종점 1,2차로",
+      "lat": 35.57156,
+      "lng": 129.13111
+     },
+     {
+      "km": 376.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 19.3K 양산IC 1km전 종점 1,2차로",
+      "lat": 35.39126,
+      "lng": 129.0564
+     },
+     {
+      "km": 395.4,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "번영로",
+      "place": "구서IC 300M전 종점 1,2차로(회동IC→구서동)",
+      "lat": 35.24887,
+      "lng": 129.10171
+     }
+    ]
+   },
+   "trafficCoveragePct": 100,
+   "departure": "now"
+  },
+  "planAt": "2026-12-24T17:15",
+  "congestion": {
+   "dataWarning": "정체 구간 수집에 실패했습니다. 빈 결과를 '없음'으로 안내하지 마세요. 마지막 성공 2026-12-24T17:18.",
+   "total": 84,
+   "items": [
+    {
+     "section": "삼척IC-근덕IC",
+     "road": "동해선(삼척-속초)",
+     "direction": "기점 방향",
+     "speedKmh": 1,
+     "trafficAmount": 5
+    },
+    {
+     "section": "중앙탑Hi-노은JC",
+     "road": "중부내륙선",
+     "direction": "종점 방향",
+     "speedKmh": 9,
+     "trafficAmount": 15
+    },
+    {
+     "section": "성남IC-판교JC",
+     "road": "수도권제1순환선",
+     "direction": "기점 방향",
+     "speedKmh": 14,
+     "trafficAmount": 77
+    },
+    {
+     "section": "금토JC-양재IC",
+     "road": "경부선",
+     "direction": "종점 방향",
+     "speedKmh": 15,
+     "trafficAmount": 51
+    },
+    {
+     "section": "안성JC-남사진위IC",
+     "road": "경부선",
+     "direction": "종점 방향",
+     "speedKmh": 19,
+     "trafficAmount": 70
+    },
+    {
+     "section": "북충주IC-충주JC",
+     "road": "중부내륙선",
+     "direction": "종점 방향",
+     "speedKmh": 20,
+     "trafficAmount": 38
+    },
+    {
+     "section": "용인JC-양지IC",
+     "road": "영동선",
+     "direction": "종점 방향",
+     "speedKmh": 25,
+     "trafficAmount": 53
+    },
+    {
+     "section": "충주JC-북충주IC",
+     "road": "중부내륙선",
+     "direction": "기점 방향",
+     "speedKmh": 28,
+     "trafficAmount": 32
+    },
+    {
+     "section": "신갈JC-수원신갈IC",
+     "road": "경부선",
+     "direction": "기점 방향",
+     "speedKmh": 29,
+     "trafficAmount": 91
+    }
+   ],
+   "nextOffset": 50,
+   "measuredAt": "2026-12-24T16:06"
+  },
+  "events": {
+   "total": 1,
+   "items": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(갓길)시설물 설치 작업중",
+     "location": "칠서(8K)-칠원분기점부근(5.2K)",
+     "startedAt": "2026-12-24T08:01",
+     "lat": 35.3224,
+     "lng": 128.50354
+    }
+   ],
+   "checkedAt": "2026-12-24T17:12"
+  },
+  "vms": {
+   "경부": {
+    "total": 0,
+    "items": [],
+    "checkedAt": "2026-12-24T17:12"
+   },
+   "영동": {
+    "total": 0,
+    "items": [],
+    "checkedAt": "2026-12-24T17:12"
+   },
+   "중부내륙": {
+    "total": 0,
+    "items": [],
+    "checkedAt": "2026-12-24T17:12"
+   },
+   "상주영천": {
+    "total": 0,
+    "items": [],
+    "checkedAt": "2026-12-24T17:12"
+   }
+  }
+ },
+ "expect": {
+  "format": "long",
+  "vmsJam": 0,
+  "work": 1,
+  "proposal": false,
+  "fallbackNeeded": [],
+  "contains": [
+   "정체 정보는 확인되지 않았고 경로에 공사 1곳이 있습니다.",
+   "공사 구간은 중부내륙고속도로 칠서에서 칠원 분기점 구간입니다."
+  ],
+  "absent": [
+   "전광판",
+   "원활"
+  ]
+ },
+ "name": "long_work_jam_unknown"
+}

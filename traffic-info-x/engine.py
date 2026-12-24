@@ -36,20 +36,42 @@ LOW_SOC_PCT = 15              # 도착 예상 잔량 경고 기준(%)
 SYL_PER_SEC = 5.5             # 낭독 시간 추정(simulate.py와 같은 가정)
 PAUSE_SEC = 0.4
 BUDGET_SEC = {"short": 15, "long": 35}
-LIMITS = {"short": 3, "long_jam": 5, "long_slow": 3, "long_work": 3, "cause": 3}
+LIMITS = {"short": 3, "long_jam": 5, "long_slow": 3, "long_work": 3, "cause": 3, "vms": 3}
 ACCIDENT_TYPES = {"사고", "고장차량", "낙하물"}
 WORK_TYPE = "공사"
 PROVIDER_KO = {"kakao": "카카오", "tmap": "티맵", "osrm": "추정"}
 END_COORDS = {"부산": (35.18, 129.08), "서울": (37.57, 126.98), "인천": (37.46, 126.71), "강릉": (37.75, 128.90),
               "목포": (34.81, 126.39), "춘천": (37.88, 127.73), "창원": (35.23, 128.68), "양평": (37.49, 127.49)}
+VMS_ROADS = 4                 # 전광판 문구를 조회할 노선 수 상한
 CONGESTION_PAGE = 50          # highway_get_congestion 한 번에 받을 최대 건수(도구 상한). 기본값 20은 전국 결과가 잘린다
 # 노선의 기점·종점 도시. 정체 항목의 '기점 방향/종점 방향'을 휴게소 진행 방향(예: 부산)과 맞추는 데 쓴다.
 # 노선명에 '(순천-부산)'처럼 구간이 적혀 있으면 그 값을 먼저 쓴다. 표에 없는 노선은 방향으로 거르지 않는다.
 ROAD_ENDS = {"경부": ("부산", "서울"), "영동": ("인천", "강릉"), "서해안": ("목포", "서울"),
              "중앙": ("부산", "춘천"), "중부내륙": ("창원", "양평")}
 
+# 두 노선이 만나는 분기점. 경로가 한 노선에서 다른 노선으로 이어지면 이 분기점을 지난다(전광판 지명 확인용)
+JUNCTIONS = {("경부", "영동"): "신갈", ("영동", "중부내륙"): "여주", ("영동", "중부"): "호법", ("영동", "중앙"): "만종",
+             ("경부", "상주영천"): "영천", ("경부", "중부"): "남이", ("경부", "호남지선"): "회덕", ("경부", "평택제천"): "안성",
+             ("경부", "중부내륙"): "김천", ("영동", "서해안"): "안산", ("경부", "수도권제1순환"): "판교"}
+# 주요 노선의 지명을 기점 쪽부터 늘어놓은 순서. 거리는 없고 '두 지명 사이에 있는가'만 본다(전광판 지명 확인용)
+ROAD_ORDER = {
+    "경부": ("구서", "노포", "양산", "통도사", "서울산", "언양", "활천", "경주", "건천", "영천", "경산", "동대구", "북대구", "금호", "칠곡물류",
+             "왜관", "남구미", "구미", "김천", "추풍령", "황간", "영동", "금강", "옥천", "비룡", "대전", "회덕", "신탄진", "죽암", "남이", "청주",
+             "옥산", "목천", "독립기념관", "천안", "북천안", "입장", "안성", "오산", "기흥", "수원", "신갈", "죽전", "판교", "달래내", "서울만남",
+             "양재", "서초", "반포"),
+    "영동": ("월곶", "군자", "서안산", "안산", "둔대", "군포", "부곡", "북수원", "동수원", "신갈", "마성", "용인", "양지", "덕평", "호법", "이천",
+             "여주", "문막", "만종", "원주", "새말", "둔내", "면온", "평창", "속사", "진부", "대관령", "강릉"),
+    "중부내륙": ("내서", "칠원", "칠서", "남지", "영산", "창녕", "현풍", "고령", "성주", "남김천", "김천", "선산", "상주", "북상주", "점촌함창", "문경",
+                 "문경새재", "연풍", "괴산", "충주", "북충주", "중앙탑", "노은", "감곡", "여주", "서여주", "양평"),
+    "서해안": ("목포", "무안", "함평", "영광", "고창", "줄포", "부안", "서김제", "군산", "서천", "춘장대", "무창포", "대천", "광천", "홍성", "해미",
+               "서산", "당진", "송악", "행담도", "서평택", "발안", "비봉", "매송", "안산", "조남", "목감", "일직", "금천"),
+    "중앙": ("금호", "다부", "가산", "군위", "의성", "남안동", "서안동", "예천", "영주", "풍기", "단양", "북단양", "남제천", "제천", "신림",
+             "남원주", "만종", "북원주", "횡성", "홍천", "춘천"),
+}
+JAM_UNKNOWN = "정체 정보는 확인되지 않았고 "       # 정체 목록을 쓸 수 없을 때 공사·전광판 문장 앞에 붙인다
+
 FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
-FALLBACK_SEG = {"route": "네비 색상은 확인되지 않았습니다.", "nearby": "주변 구간 정보는 확인되지 않았습니다."}
+FALLBACK_SEG = {"route": "정체 정보는 확인되지 않았습니다.", "nearby": "주변 구간 정보는 확인되지 않았습니다."}
 FALLBACK_ETA = "예상 소요는 확인되지 않았습니다."
 ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."      # 비교는 됐고 모든 대안이 단축 부족(C)일 때만
 ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."          # 비교 결과가 없거나 근거가 부족할 때
@@ -101,9 +123,8 @@ def road_key(name):
     if m:                               # 단속 카메라 자료의 '45번 고속도로', '45번 중부내륙고속도로'
         rest = re.sub(r"(고속도로|고속국도|고속)$", "", m.group(2))
         n = rest or ROAD_NUMBERS.get(m.group(1), "")
-    n = re.sub(r"(고속도로|고속국도|고속)$", "", n)
-    n = re.sub(r"(지선|선)$", "", n)
-    return n
+    n = re.sub(r"(고속도로|고속국도|고속)(?=지선$|$)", "", n)
+    return n if n.endswith("지선") else re.sub(r"선$", "", n)     # 중부내륙지선은 중부내륙선과 다른 길이다
 
 
 def fmt_dur(minutes):
@@ -259,9 +280,15 @@ def along_km(plan, lat, lng, max_km=5):
     return int(round(best[1])) if best else None
 
 
+def _place(text):
+    """'신갈분기점부근' → '신갈 분기점'. '부근'은 loc_phrase가 필요할 때만 붙인다."""
+    t = re.sub(r"\s*부근$", "", spoken(text))
+    return re.sub(r"(?<=[가-힣])\s*(분기점|나들목|휴게소|요금소|터널)$", r" \1", t).strip()
+
+
 def zone_location(conzone):
     """'신탄진IC-남청주IC' → ('신탄진 나들목', '남청주 나들목')."""
-    parts = [spoken(p) for p in re.split(r"\s*[-~]\s*", str(conzone or "")) if p.strip()]
+    parts = [_place(p) for p in re.split(r"\s*[-~→]\s*", str(conzone or "")) if p.strip()]
     parts = [p for p in parts if p]
     return tuple(parts[:2]) if parts else ()
 
@@ -424,6 +451,100 @@ def congestion_items(bundle, now, roads):
     out = [{**m, "loc": loc_phrase(m["points"]), "text": f"{m['road']} {loc_phrase(m['points'])}"}
            for m in sorted(kept, key=lambda x: x["speed"])]
     return out, dropped
+
+
+# ── 전광판 문구 (정체 목록을 쓸 수 없을 때만) ─────────────────────────────────────────────────
+def vms_fresh(res, now):
+    """전광판 결과를 받은 때가 최근인지. 항목마다 시각이 없으므로 checkedAt, 수집이 실패했으면 dataWarning에 적힌
+    마지막 성공 시각을 본다. 둘 다 없으면 언제 떠 있던 문구인지 몰라 쓰지 않는다."""
+    if not _ok(res):
+        return False
+    m = re.search(r"마지막 성공 (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})", str(res.get("dataWarning") or ""))
+    return age_ok(m.group(1) if m else res.get("checkedAt"), now, FRESH_WARNED_MIN)
+
+
+def _core(name):
+    """지명 비교용: 시설을 뜻하는 꼬리와 '부근'을 뗀다."""
+    n = re.sub(r"\s|부근$", "", spoken(name))
+    return re.sub(r"(하이패스)?(나들목|분기점|휴게소|졸음쉼터|영업소|요금소|만남의광장|터널)+(영업소)?$", "", n)
+
+
+def route_places(plan, roads):
+    """노선 키 → 경로가 그 노선에서 지나는 지명 묶음. 전광판 문구에는 좌표가 없어, 경로가 그 노선의 일부만 지날 때
+    (서울에서 신갈까지만 경부선) 천안 정체를 거르려면 필요하다. 카메라 위치 설명, 지나는 휴게소, 노선이 바뀌는
+    분기점에서 이름을 얻고, 한 번에 이어 달리는 구간(run)마다 ROAD_ORDER에서 양 끝 사이의 이름을 채운다."""
+    runs = []
+    for c in sorted(((plan or {}).get("cameras") or {}).get("items") or [], key=lambda x: x.get("km") or 0):
+        k = road_key(c.get("road"))
+        if k not in roads or c.get("km") is None:
+            continue
+        if not runs or runs[-1]["key"] != k:
+            runs.append({"key": k, "from": c["km"], "to": c["km"], "names": set()})
+        runs[-1]["to"] = c["km"]
+        for n in re.findall(r"([가-힣]{2,})\s*(?:IC|ic|JC|jc|나들목|분기점|휴게소|졸음쉼터|영업소)", str(c.get("place") or "")):
+            runs[-1]["names"].add(_core(n))
+    for st in ((plan or {}).get("stops") or []) + ((plan or {}).get("chargingStops") or []):
+        km, own = st.get("km"), road_key(st.get("route")) if st.get("route") else None
+        for r in runs:                  # 노선이 적힌 정류장은 넓게, 안 적힌 정류장은 그 구간 카메라에서 10킬로미터 안만
+            pad = 30 if own == r["key"] else 10
+            if km is not None and own in (None, r["key"]) and r["from"] - pad <= km <= r["to"] + pad:
+                r["names"].add(_core(st.get("name")))
+    for r, nxt in zip(runs, runs[1:]):
+        name = JUNCTIONS.get((r["key"], nxt["key"])) or JUNCTIONS.get((nxt["key"], r["key"]))
+        if name:
+            r["names"].add(name)
+            nxt["names"].add(name)
+    out = {k: set() for k in roads}
+    for r in runs:
+        names = {n for n in r["names"] if len(n) >= 2 and n not in ("서울", "부산")}
+        order = ROAD_ORDER.get(r["key"], ())
+        at = [i for i, x in enumerate(order) if any(n == x or n.startswith(x) for n in names)]
+        out[r["key"]] |= names | set(order[min(at):max(at) + 1] if at else ())
+    return out
+
+
+def _on_route(point, places):
+    c = _core(point)
+    return len(c) >= 2 and any(c == n or c.startswith(n) or n.startswith(c) for n in places)
+
+
+VMS_JAM = re.compile(r"(?:([가-힣\d()]+?)\s*[-~→]\s*)?([가-힣\d()]+)\s*(?:(\d+)\s*km)?\s*정체(?!\s*시)(?:\s*,?\s*(교통량\s*증가))?")
+VMS_ROAD = re.compile(r"^((?:제\d)?[가-힣\d]+선)\s*(?:\(\s*([가-힣]+)\s*\))?\s*:?\s*(?=\S)")
+
+
+def vms_jams(bundle, now, roads):
+    """highway_get_vms_messages 문구 → 경로 위·진행 방향의 정체. 문구는 자료일 뿐이라 정해진 꼴(지명, 길이, 교통량 증가)만 뽑는다.
+    방향을 확인하지 못했거나 지명이 경로가 지나는 곳인지 모르면 버린다."""
+    dirs, places = route_dirs(bundle), route_places(bundle.get("plan"), roads)
+    found = []
+    for res in (bundle.get("vms") or {}).values():
+        if not vms_fresh(res, now):
+            continue
+        for it in res.get("items") or []:
+            for line in re.split(r"\s+/\s+", str(it.get("text") or "")):
+                k, got = road_key(it.get("road")), _dir_of(it.get("direction"), None)
+                m = VMS_ROAD.match(line)
+                if m:                   # '중부내륙선(창원) 여주분기점 정체': 다른 노선을 안내하는 문구
+                    k, got = road_key(m.group(1)), _dir_of(m.group(2), road_ends(m.group(1)))
+                    line = line[m.end():]
+                if k not in roads or not got or got != dirs.get(k):
+                    continue
+                for a, b, km, cause in VMS_JAM.findall(line):
+                    pts = [_place(x) for x in (a, b) if x and _core(x) not in ("전방", "진출로", "진입로", "")]
+                    if not pts or not any(_on_route(x, places[k]) for x in pts):
+                        continue
+                    found.append({"key": k, "road": roads[k], "points": pts, "km": int(km) if km else None, "cause": bool(cause)})
+    out = []
+    for f in sorted(found, key=lambda x: (-(x["km"] or 0), -len(x["points"]))):   # 같은 곳을 알리는 문구는 가장 긴 것 하나로
+        cores = [_core(x) for x in f["points"]]
+        same = next((o for o in out if o["key"] == f["key"] and
+                     any(x.startswith(y) or y.startswith(x) for x in cores for y in map(_core, o["points"]))), None)
+        if same:
+            same["cause"] = same["cause"] or f["cause"]
+            continue
+        out.append({**f, "loc": loc_phrase(f["points"])})
+    order = list(roads)
+    return sorted(out, key=lambda x: (order.index(x["key"]), -(x["km"] or 0)))
 
 
 def event_location(e, plan=None):
@@ -638,7 +759,26 @@ def seg_sentence(jams, slows, works, cause=None):
     return "이고 ".join(parts) + "입니다."
 
 
-def head_sentence(j, s, w):
+def vms_clause(signs):
+    """전광판 정체 문구. 관측값이 아니라 안내 문구임을 밝힌다."""
+    every = all(x["cause"] for x in signs)
+    items = spoken_items(signs, lambda x: (f" {x['km']}킬로미터" if x["km"] else "") +
+                         (" 교통량 증가" if x["cause"] and not every else "") + " 정체")
+    return "전광판에는 " + ("교통량 증가로 " if every else "") + ", ".join(items) + "가 안내되어 있"
+
+
+def unknown_seg_sentence(signs, works, lead=JAM_UNKNOWN):
+    """정체 목록을 쓸 수 없을 때의 구간 문장. 공사만 말하면 길이 뚫린 것으로 들리므로 모른다는 사실을 앞에 둔다."""
+    parts = [vms_clause(signs)] if signs else []
+    if works:
+        parts.append("공사 구간은 " + ", ".join(spoken_items(works)))
+        return lead + "고 ".join(parts) + "입니다."
+    return lead + parts[0] + "습니다." if parts else None
+
+
+def head_sentence(j, s, w, known=True):
+    if not known:
+        return JAM_UNKNOWN + f"경로에 공사 {w}곳이 있습니다." if w else FALLBACK_SEG["route"]
     items = [f"{k} {v}곳" for k, v in (("정체", j), ("서행", s), ("공사", w)) if v]
     if not items:
         return "경로에 정체, 서행, 공사 구간은 없습니다."
@@ -755,10 +895,12 @@ def _brief_route(bundle, now, w1, fallback):
     slows = [c for c in cong if c["grade"] == "서행"]
     works = [e for e in events if e["kind"] == "공사" and e["loc"]]
     accidents = [e for e in events if e["kind"] == "사고"]
-    has_seg_info = bool(jams or slows or works) or (seg_known and main is not None)
+    jam_unknown = not seg_known and not jams and not slows      # 받은 목록이 낡았거나 없거나 다 오지 않음
+    signs = vms_jams(bundle, now, roads)[:LIMITS["vms"]] if jam_unknown and now is not None else []
+    has_seg_info = bool(jams or slows or works or signs) or (seg_known and main is not None)
 
     long_form = n_min is not None and n_min >= LONG_MIN and has_seg_info
-    delay = delay_for(len(jams), len(slows), len(works))
+    delay = delay_for(len(jams) + len(signs), len(slows), len(works))
     delay_src = "table"
     tf = (bundle.get("travelForecast") or {}).get("matched") or {}
     if n_min and tf.get("carMinutes") and tf["carMinutes"] - n_min > delay:
@@ -768,24 +910,28 @@ def _brief_route(bundle, now, w1, fallback):
 
     if long_form:
         sents, spoken_counts = _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents,
-                                     seg_known, ev_status_ok, main, roads, plan, battery, bool(events))
+                                     seg_known, ev_status_ok, main, roads, plan, battery, bool(events), jam_unknown, signs)
         fmt = "long"
     else:
         sents, spoken_counts = _short(w1, n_min, m_min, jams, slows, works, accidents,
-                                      seg_known, main, roads, battery)
+                                      seg_known, main, roads, battery, jam_unknown, signs)
         fmt = "short"
         if sents[1] == FALLBACK_SEG["route"]:
             fallback.append("segments")
 
     # A(필요성)는 말에서 줄인 개수가 아니라 작업표 전체 개수로 본다(3-D).
-    need = len(jams) >= 2 or any(w.get("highway", True) for w in works) or \
-        (len(jams) == 1 and any(e["key"] == jams[0]["key"] for e in accidents))
+    need = len(jams) + len(signs) >= 2 or any(w.get("highway", True) for w in works) or \
+        (len(jams + signs) == 1 and any(e["key"] == (jams + signs)[0]["key"] for e in accidents))
     proposal, alt_reasons = (None, ["ETA 없음"]) if n_min is None else decide_alternative(bundle, now, n_min, need)
     next_calls = []
     if any(_truncated(res) and (not res.get("dataWarning") or _measured_ok(res, now)) for _, res in congestion_sources(bundle)):
         for k in missing[:3]:           # 잘린 정체 목록: 경로 노선별로 다시 받는다(쿼터 없음)
             next_calls.append({"tool": "highway_get_congestion", "args": {"road": k, "limit": CONGESTION_PAGE},
                                "why": "정체 목록이 잘려 이 노선의 정체를 모두 받지 못함"})
+    if jam_unknown and not next_calls and roads and now is not None and bundle.get("vms") is None:
+        for k in list(roads)[:VMS_ROADS]:   # 정체 목록을 못 쓰면 전광판 문구로 채운다(쿼터 없음, 지나는 순서로)
+            next_calls.append({"tool": "highway_get_vms_messages", "args": {"road": k, "limit": CONGESTION_PAGE},
+                               "why": "정체 목록을 쓸 수 없어 전광판 문구로 확인"})
     if need and n_min is not None and bundle.get("compare") is None:
         next_calls.append({"tool": "highway_compare_routes", "args": {},
                            "why": "대안 제안 조건 A 성립, 경로 비교 결과 없음"})
@@ -800,13 +946,14 @@ def _brief_route(bundle, now, w1, fallback):
         "decisions": {"N": n_min, "M": m_min, "delay": delay, "delaySource": delay_src,
                       "routeRoads": sorted(roads), "mainRoad": main,
                       "jam": len(jams), "slow": len(slows), "work": len(works), "accident": len(accidents),
+                      "vmsJam": len(signs),
                       "dropped": dropped, "segmentsKnown": seg_known,
                       "segmentsComplete": covered, "routeDirections": route_dirs(bundle), "alternative": alt_reasons,
                       "readSecs": round(read_secs([x for x in sents if not x.endswith("?")]), 1)},
     }
 
 
-def _short(w1, n_min, m_min, jams, slows, works, accidents, seg_known, main, roads, battery):
+def _short(w1, n_min, m_min, jams, slows, works, accidents, seg_known, main, roads, battery, jam_unknown, signs):
     s1 = f"날씨는 {w1}입니다." if w1 else FALLBACK_WEATHER
     room = LIMITS["short"]
     j = jams[:room]
@@ -818,7 +965,10 @@ def _short(w1, n_min, m_min, jams, slows, works, accidents, seg_known, main, roa
     if len(j) == 1 and jams and not s and not wk:
         hit = next((e for e in accidents if e["key"] == jams[0]["key"]), None)
         cause = hit["kind"] if hit else None
-    seg = seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk), cause)
+    if signs and works:                 # 합쳐서 3개까지, 공사 한 곳은 남긴다
+        signs = signs[:room - 1]
+    seg = (unknown_seg_sentence(signs, works[:room - len(signs)]) if jam_unknown else
+           seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk), cause))
     if not seg:
         seg = f"{roads[main]}{josa(roads[main])} 원활합니다." if (seg_known and main) else FALLBACK_SEG["route"]
     s3 = f"예상 {fmt_dur(n_min)}에서 {fmt_dur(m_min)} 걸립니다." if n_min is not None else FALLBACK_ETA
@@ -826,7 +976,8 @@ def _short(w1, n_min, m_min, jams, slows, works, accidents, seg_known, main, roa
     return sents, (len(j), len(wk))
 
 
-def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_known, ev_ok, main, roads, plan, battery, has_events):
+def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_known, ev_ok, main, roads, plan, battery, has_events,
+          jam_unknown, signs):
     if now:
         arrive = (now + timedelta(minutes=n_min)).replace(second=0, microsecond=0)
         r = arrive.minute % 5
@@ -834,7 +985,7 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_know
         s1 = f"예상 {fmt_dur(n_min)}에서 {fmt_dur(m_min)} 걸리고 도착은 {fmt_clock(arrive)} 무렵입니다."
     else:
         s1 = f"예상 {fmt_dur(n_min)}에서 {fmt_dur(m_min)} 걸립니다."
-    s2 = head_sentence(len(jams), len(slows), len(works))
+    s2 = head_sentence(len(jams), len(slows), len(works), not jam_unknown)
     j = list(jams[:LIMITS["long_jam"]])
     s = list(slows[:LIMITS["long_slow"]])
     wk = list(works[:LIMITS["long_work"]])
@@ -865,7 +1016,8 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_know
     order = ["ov", "w2"] + ([] if battery else ["tail"])   # 낭독 예산을 넘으면 이 순서로 뺀다
 
     def build():
-        s3 = (seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk))
+        s3 = ((unknown_seg_sentence(signs, wk, lead="") if jam_unknown else
+               seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk)))
               or f"{roads[main]}{josa(roads[main])} 원활합니다.")
         return [s1, s2, s3, s4, keep["w2"] or w_one] + [x for x in (keep["ov"], keep["tail"]) if x]
     body = build()
@@ -875,12 +1027,14 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, seg_know
     # 그래도 넘으면 구간 항목을 줄인다(공사는 원인 문장에도 있으므로 먼저, 다음 서행, 정체는 2곳까지 남김).
     # 총평의 곳 수는 전체 개수 그대로 둔다.
     while read_secs(body) > BUDGET_SEC["long"]:
-        if len(wk) > 1 or (wk and (j or s)):
+        if len(wk) > 1 or (wk and (j or s or signs)):
             wk.pop()
         elif len(s) > 1 or (s and j):
             s.pop()
         elif len(j) > 2:
             j.pop()
+        elif len(signs) > 2:
+            signs = signs[:-1]
         else:
             break
         body = build()

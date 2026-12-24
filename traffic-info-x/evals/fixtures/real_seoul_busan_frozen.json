@@ -517,11 +517,16 @@
   "jam": 0,
   "slow": 0,
   "proposal": false,
-  "nextCalls": [],
+  "nextCalls": [
+   "highway_get_vms_messages",
+   "highway_get_vms_messages",
+   "highway_get_vms_messages",
+   "highway_get_vms_messages"
+  ],
   "fallbackNeeded": [
    "segments"
   ],
-  "text": "날씨는 구름많음 섭씨 4도입니다. 네비 색상은 확인되지 않았습니다. 예상 5시간 22분에서 5시간 24분 걸립니다."
+  "text": "날씨는 구름많음 섭씨 4도입니다. 정체 정보는 확인되지 않았습니다. 예상 5시간 22분에서 5시간 24분 걸립니다."
  },
  "name": "real_seoul_busan_frozen"
 }

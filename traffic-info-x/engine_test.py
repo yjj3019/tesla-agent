@@ -37,6 +37,12 @@ def _unit():
     plan = {"cameras": {"items": [{"road": "A선", "km": 10, "lat": 37.0, "lng": 127.0},
                                   {"road": "A선", "km": 50, "lat": 36.6, "lng": 127.0}]}}
     cases += [(engine.along_km(plan, 36.8, 127.0), 30), (engine.along_km(plan, 36.8, 127.6), None)]
+    # 전광판 문구: 정해진 꼴의 정체만 읽고, 다른 노선 안내와 단속 문구를 구별한다
+    cases += [(engine.VMS_JAM.findall("동수원-북수원 정체 양지-용인 정체"), [("동수원", "북수원", "", ""), ("양지", "용인", "", "")]),
+              (engine.VMS_JAM.findall("칠원분기점→창원1터널 4km정체 추돌조심"), [("칠원분기점", "창원1터널", "4", "")]),
+              (engine.VMS_JAM.findall("정체시 크루즈기능 맹신말고"), []),
+              (engine.VMS_ROAD.match("중부내륙선(창원) 여주분기점 정체").groups(), ("중부내륙선", "창원")),
+              (engine.road_key("중부내륙지선") == engine.road_key("중부내륙선"), False)]
     for got, want in cases:
         if got != want:
             errs.append(f"unit: {got!r} != {want!r}")
@@ -59,7 +65,7 @@ def _fixture(path):
     for s in exp.get("absent", []):
         if s in out["text"]:
             errs.append(f"{name}: '{s}'가 들어감")
-    for k in ("jam", "slow", "work"):
+    for k in ("jam", "slow", "work", "vmsJam"):
         if k in exp and dec.get(k) != exp[k]:
             errs.append(f"{name}: {k} {dec.get(k)} != {exp[k]}")
     if "fallbackNeeded" in exp and sorted(out["fallbackNeeded"]) != sorted(exp["fallbackNeeded"]):

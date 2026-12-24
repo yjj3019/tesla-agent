@@ -23,6 +23,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 | `compare`, `compareAt` | `highway_compare_routes` 결과와 받은 시각 |
 | `travelForecast` | `highway_get_travel_forecast` 결과 |
 | `congestionByRoad` | `{노선명: highway_get_congestion(road=노선명) 결과}`. 1단계 전국 목록이 잘렸을 때(`nextOffset`) 다시 받은 노선별 결과 |
+| `vms` | `{노선명: highway_get_vms_messages(road=노선명, limit=50) 결과}`. 정체 목록을 쓸 수 없을 때만 쓴다 |
 | `vehicleSoc` | `highway_plan_route`에 넣은 차량 잔량(%). 없으면 배터리 경고를 하지 않는다(도구 기본값 80%로 계산된 값이라서) |
 | `navEtaMin` | 계획 소요가 없을 때 쓸 네비 ETA(분) |
 | `routeRoads` | 네비 경로가 지나는 도로명 목록(선택). 계획의 정류장 노선에 더해진다 |
@@ -31,9 +32,9 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 - `text`, `sentences`: 그대로 말한다. 마지막 문장이 `?`로 끝나면 대안 제안이다.
 - `format`: `short`(3-A), `long`(3-B), `alt`(3-C).
 - `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다. `segments`를 공개 사이트·X(2-4a)로 채워 정체·서행·공사가 생기면 소요 문장의 M도 3-D 지연표대로 다시 맞춘다.
-- `nextCalls`: 더 불러야 할 도구와 인수(route). 정체 목록이 잘려 덮이지 않은 노선의 `highway_get_congestion(road, limit 50)`, 조건 A가 성립했는데 비교 결과가 없을 때 `highway_compare_routes`. 불러서 번들에 넣고 엔진을 한 번 더 돌린다. 빈 목록이면 그대로 말한다.
+- `nextCalls`: 더 불러야 할 도구와 인수(route). 정체 목록이 잘려 덮이지 않은 노선의 `highway_get_congestion(road, limit 50)`, 조건 A가 성립했는데 비교 결과가 없을 때 `highway_compare_routes`. 정체 목록이 낡았거나 실패했으면 경로 노선의 `highway_get_vms_messages(road, limit 50)`(최대 4개). 불러서 번들에 넣고 엔진을 한 번 더 돌린다. 빈 목록이면 그대로 말한다.
 - `proposal`, `evidence`: 대안 제안의 이름·단축 분·통행료 차이와 근거 안내 4문장(7-4).
-- `decisions`: alt는 비교 기준 소요(`baseMin`), 비교 사용 여부(`compared`), 모든 대안이 느린지(`onlySlower`)와 대안 판단 사유. route는 N, M, 지연과 그 출처, 경로 노선, 정체·서행·공사·사고 수, 버린 항목 수(`stale`, `offRoute`, `closure`), 대안 판단 사유, 낭독 시간.
+- `decisions`: alt는 비교 기준 소요(`baseMin`), 비교 사용 여부(`compared`), 모든 대안이 느린지(`onlySlower`)와 대안 판단 사유. route는 N, M, 지연과 그 출처, 경로 노선, 정체·서행·공사·사고 수, 전광판 정체 수(`vmsJam`), 버린 항목 수(`stale`, `offRoute`, `closure`), 대안 판단 사유, 낭독 시간.
 
 ## 음성 길이 줄이기
 같은 도로의 구간이 여러 개면 처음 나온 자리에 모으고 두 번째부터 도로명을 뺀다.
@@ -41,6 +42,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 
 ## 한계
 - 정체 목록에 좌표가 없어 노선 단위로만 경로 위를 판단한다. 경로가 노선의 일부만 지나면 경로 밖 구간이 섞일 수 있다.
+- 전광판 문구의 지명은 계획의 카메라 설명·휴게소·노선이 바뀌는 분기점(`JUNCTIONS`)에 나온 이름이거나, 주요 5개 노선은 그 이름들 사이에 있을 때(`ROAD_ORDER`. 지명 순서만 있고 거리는 없다)만 쓴다. 근거가 없으면 실제로 경로 위여도 말하지 않는다(놓칠 수는 있어도 경로 밖 정체를 말하지 않는 쪽). 진행 방향을 모르는 노선의 문구도 쓰지 않는다.
 - 진행 방향은 휴게소 방향 도시와 노선의 기점·종점으로 판단한다. 기점·종점은 노선명 괄호나 `ROAD_ENDS` 표(경부·영동·서해안·중앙·중부내륙, 실차 확인 전 가정)에서 얻고, 없는 노선은 양방향을 모두 쓴다.
 - `highway_get_congestion(road=…)`는 노선명이 맞지 않아도 0건·수집 ok로 답한다(`신대구부산`으로 확인). 그래서 노선별 재조회가 0건이면 '그 노선 정체 없음'과 '이름이 안 맞음'을 구별할 수 없다.
 - 계획의 이벤트에는 좌표가 없어 `highway_get_events`(최대 50건)에서 같은 항목을 찾아 쓴다. 거기에 없으면 위치를 말하지 못한다. 가까운 기준점이 5킬로미터 안에 없으면 이웃한 두 기준점 사이에서 거리 비율로 어림하므로 몇 킬로미터 어긋날 수 있다.
