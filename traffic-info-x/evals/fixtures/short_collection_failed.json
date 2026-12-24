@@ -5,52 +5,48 @@
   "now": "2026-12-12T14:20:00+09:00",
   "destName": "수원",
   "weatherOrigin": {
-   "temp": 3,
-   "pty": 0,
-   "sky": 1,
-   "humidity": 40,
-   "wind_speed": 2.1,
-   "weather_label": "맑음",
-   "base_date": "20261212",
-   "base_time": "1400"
+   "tempC": 3,
+   "sky": "맑음",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
   },
   "plan": {
+   "warnings": [],
    "route": {
-    "totalDistance": 38000,
-    "totalDuration": 2400,
-    "tollFare": 1500,
+    "distanceKm": 38,
+    "driveMin": 40,
+    "tollWon": 1500,
     "provider": "kakao",
     "smoothPct": 70,
-    "congestedPct": 12,
-    "liveTrafficCoveragePct": 88
+    "congestedPct": 12
    },
-   "generatedAt": "2026-12-12T14:19:00+09:00",
    "feasible": true,
-   "destinationArrivalSoc": 34,
-   "totalChargingStops": 1,
+   "arrivalSoc": 34,
+   "chargingStops": [],
    "stops": [
     {
      "id": "s1",
      "name": "기흥휴게소(부산방향)",
      "route": "경부선",
      "direction": "부산",
-     "distanceFromStart": 38000
+     "km": 38
     }
    ],
    "events": [],
-   "chargingStops": []
+   "cameras": {
+    "total": 0
+   },
+   "trafficCoveragePct": 88,
+   "departure": "now"
   },
+  "planAt": "2026-12-12T14:19",
   "congestion": {
-   "items": [],
+   "dataWarning": "정체 구간 수집에 실패했습니다. 빈 결과를 '없음'으로 안내하지 마세요. 마지막 성공 2026-12-12T11:00.",
    "total": 0,
-   "count": 0,
-   "nextOffset": null,
-   "dataStatus": {
-    "collection": "failed",
-    "checkedAt": "2026-12-12T14:18:00+09:00",
-    "lastOkAt": "2026-12-12T11:00:00+09:00",
-    "warning": "수집 실패"
-   }
+   "items": [],
+   "measuredAt": null
   }
  },
  "expect": {

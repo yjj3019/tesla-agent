@@ -1,0 +1,527 @@
+{
+ "about": "실제 응답(2026-12-24 16:53, 서울역→부산역, 카메라·정류장·이벤트 일부 생략). 정체 원천이 47분째 멈춰 dataWarning이 붙었으므로 그 정체 목록은 쓰지 않는다",
+ "bundle": {
+  "mode": "route",
+  "destName": "부산역",
+  "weatherOrigin": {
+   "tempC": 4,
+   "sky": "구름많음",
+   "humidityPct": 65,
+   "windMs": 0.1,
+   "evRangePct": 88,
+   "issuedAt": "2026-12-24T14:00"
+  },
+  "weatherDest": {
+   "tempC": 10,
+   "sky": "구름많음",
+   "humidityPct": 65,
+   "windMs": 0.1,
+   "evRangePct": 88,
+   "issuedAt": "2026-12-24T14:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 414.6,
+    "driveMin": 322,
+    "totalMin": 349,
+    "chargingMin": 21.7,
+    "tollWon": 21300,
+    "provider": "kakao",
+    "smoothPct": 98,
+    "congestedPct": 1
+   },
+   "feasible": true,
+   "arrivalSoc": 19.7,
+   "chargingStops": [
+    {
+     "id": "BE241225",
+     "name": "문경",
+     "route": "중부내륙선",
+     "direction": "창원방향",
+     "km": 178,
+     "arrivalSoc": 41.5,
+     "lat": 36.62057,
+     "lng": 128.14994
+    }
+   ],
+   "stops": [
+    {
+     "id": "s0",
+     "name": "덕평휴게소",
+     "route": "영동선",
+     "direction": "강릉방향",
+     "km": 65.1
+    },
+    {
+     "id": "s1",
+     "name": "마장휴게소",
+     "route": "중부선",
+     "direction": "통영방향",
+     "km": 66.9
+    },
+    {
+     "id": "s2",
+     "name": "괴산휴게소",
+     "route": "중부내륙선",
+     "direction": "창원",
+     "km": 145.3
+    },
+    {
+     "id": "s3",
+     "name": "건천",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 319.4
+    },
+    {
+     "id": "s4",
+     "name": "경주휴게소",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 336.4
+    }
+   ],
+   "stopsTotal": 5,
+   "events": [
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "영동선",
+     "text": "(4차로)승용차 고장처리중",
+     "startedAt": "2026-12-24T16:25"
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)중형화물차 고장처리 중",
+     "startedAt": "2026-12-24T16:08"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도3호선",
+     "startedAt": "2026-12-24T00:00"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도25호선",
+     "startedAt": "2026-12-24T00:00"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서빙고로",
+     "text": "<공사>::서빙고로::서빙고고가교::난지::1차로::[공사] 2026년 자동차전용도로 정비공사/ 부분통제::도로공사  서울청",
+     "startedAt": "2026-12-16T00:00",
+     "expectedEnd": "2027-01-10T00:00"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "양재대로",
+     "text": "<공사>::양재대로::구룡지하차도::수서IC::1차로::[공사]2026년 자동차전용도로 시설물2지역 일상유지보수공사 / 부분통제::도로공사  서울청",
+     "startedAt": "2026-12-03T00:00",
+     "expectedEnd": "2026-12-31T00:00"
+    }
+   ],
+   "cameras": {
+    "total": 30,
+    "items": [
+     {
+      "km": 7.4,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "한남대로",
+      "lat": 37.53113,
+      "lng": 127.00964
+     },
+     {
+      "km": 11.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 37.50062,
+      "lng": 127.01971,
+      "maybeOpposite": true
+     },
+     {
+      "km": 13.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 37.48256,
+      "lng": 127.02654,
+      "maybeOpposite": true
+     },
+     {
+      "km": 22.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 37.4138,
+      "lng": 127.08607
+     },
+     {
+      "km": 38.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.29168,
+      "lng": 127.11571,
+      "maybeOpposite": true
+     },
+     {
+      "km": 38.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.29157,
+      "lng": 127.11571
+     },
+     {
+      "km": 43,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.28404,
+      "lng": 127.16796
+     },
+     {
+      "km": 46.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.26223,
+      "lng": 127.19765
+     },
+     {
+      "km": 65.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.2398,
+      "lng": 127.39582
+     },
+     {
+      "km": 72.5,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.24362,
+      "lng": 127.47018
+     },
+     {
+      "km": 76.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.24424,
+      "lng": 127.50988
+     },
+     {
+      "km": 85.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 37.21384,
+      "lng": 127.60524
+     },
+     {
+      "km": 116.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "45번 고속도로",
+      "lat": 37.03413,
+      "lng": 127.81451
+     },
+     {
+      "km": 123.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "45번 고속도로",
+      "lat": 36.98349,
+      "lng": 127.8454
+     },
+     {
+      "km": 138.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "45번 중부내륙고속도로",
+      "lat": 36.87084,
+      "lng": 127.91236,
+      "maybeOpposite": true
+     },
+     {
+      "km": 156.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 36.74585,
+      "lng": 128.01553
+     },
+     {
+      "km": 166.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 36.7133,
+      "lng": 128.10802
+     },
+     {
+      "km": 191.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 36.51998,
+      "lng": 128.17625
+     },
+     {
+      "km": 197.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 36.46365,
+      "lng": 128.20054
+     },
+     {
+      "km": 231.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "lat": 36.27063,
+      "lng": 128.41654
+     },
+     {
+      "km": 248.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "lat": 36.17463,
+      "lng": 128.54788
+     },
+     {
+      "km": 260.4,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "lat": 36.10789,
+      "lng": 128.64428
+     },
+     {
+      "km": 279,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "상주영천고속도로",
+      "lat": 36.0424,
+      "lng": 128.82474
+     },
+     {
+      "km": 339.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.70236,
+      "lng": 129.18639
+     },
+     {
+      "km": 354.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.57156,
+      "lng": 129.13111
+     },
+     {
+      "km": 356.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.55794,
+      "lng": 129.1258
+     },
+     {
+      "km": 365.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.47864,
+      "lng": 129.08906
+     },
+     {
+      "km": 376,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.39126,
+      "lng": 129.0564
+     },
+     {
+      "km": 380.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.35406,
+      "lng": 129.0455
+     },
+     {
+      "km": 395.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "번영로",
+      "lat": 35.24887,
+      "lng": 129.10171
+     }
+    ]
+   },
+   "trafficCoveragePct": 100,
+   "departure": "now"
+  },
+  "now": "2026-12-24T16:53:00+09:00",
+  "planAt": "2026-12-24T16:53",
+  "congestion": {
+   "dataWarning": "정체 구간 원천이 멈춰 47분 전 자료입니다. 지금 상황으로 말하지 마세요.",
+   "total": 84,
+   "items": [
+    {
+     "section": "삼척IC-근덕IC",
+     "road": "동해선(삼척-속초)",
+     "direction": "기점 방향",
+     "speedKmh": 1,
+     "trafficAmount": 5
+    },
+    {
+     "section": "중앙탑Hi-노은JC",
+     "road": "중부내륙선",
+     "direction": "종점 방향",
+     "speedKmh": 9,
+     "trafficAmount": 15
+    },
+    {
+     "section": "성남IC-판교JC",
+     "road": "수도권제1순환선",
+     "direction": "기점 방향",
+     "speedKmh": 14,
+     "trafficAmount": 77
+    },
+    {
+     "section": "금토JC-양재IC",
+     "road": "경부선",
+     "direction": "종점 방향",
+     "speedKmh": 15,
+     "trafficAmount": 51
+    },
+    {
+     "section": "안성JC-남사진위IC",
+     "road": "경부선",
+     "direction": "종점 방향",
+     "speedKmh": 19,
+     "trafficAmount": 70
+    },
+    {
+     "section": "북충주IC-충주JC",
+     "road": "중부내륙선",
+     "direction": "종점 방향",
+     "speedKmh": 20,
+     "trafficAmount": 38
+    },
+    {
+     "section": "용인JC-양지IC",
+     "road": "영동선",
+     "direction": "종점 방향",
+     "speedKmh": 25,
+     "trafficAmount": 53
+    },
+    {
+     "section": "충주JC-북충주IC",
+     "road": "중부내륙선",
+     "direction": "기점 방향",
+     "speedKmh": 28,
+     "trafficAmount": 32
+    },
+    {
+     "section": "신갈JC-수원신갈IC",
+     "road": "경부선",
+     "direction": "기점 방향",
+     "speedKmh": 29,
+     "trafficAmount": 91
+    }
+   ],
+   "nextOffset": 50,
+   "measuredAt": "2026-12-24T16:06"
+  },
+  "events": {
+   "total": 144,
+   "items": [
+    {
+     "type": "사고",
+     "severity": "WARNING",
+     "road": "평택제천선",
+     "text": "(갓길) 화물차관련 사고처리중",
+     "startedAt": "2026-12-24T16:07",
+     "lat": 36.97687,
+     "lng": 127.32105
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(1차로)공동구 덮개 사고복구 작업중",
+     "startedAt": "2026-12-24T14:59",
+     "lat": 36.34628,
+     "lng": 127.48922
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "영동선",
+     "text": "(4차로)승용차 고장처리중",
+     "startedAt": "2026-12-24T16:25",
+     "lat": 37.24093,
+     "lng": 127.28283
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)중형화물차 고장처리 중",
+     "startedAt": "2026-12-24T16:08",
+     "lat": 35.54358,
+     "lng": 129.11727
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도3호선",
+     "startedAt": "2026-12-24T00:00",
+     "lat": 35.30484,
+     "lng": 127.99068
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도25호선",
+     "startedAt": "2026-12-24T00:00",
+     "lat": 36.34656,
+     "lng": 128.30158
+    }
+   ],
+   "nextOffset": 50,
+   "checkedAt": "2026-12-24T16:48"
+  }
+ },
+ "expect": {
+  "format": "short",
+  "jam": 0,
+  "slow": 0,
+  "proposal": false,
+  "nextCalls": [],
+  "fallbackNeeded": [
+   "segments"
+  ],
+  "text": "날씨는 구름많음 섭씨 4도입니다. 네비 색상은 확인되지 않았습니다. 예상 5시간 22분에서 5시간 24분 걸립니다."
+ },
+ "name": "real_seoul_busan_frozen"
+}

@@ -9,15 +9,23 @@ TOOLS = ("weather_get_forecast", "place_search", "highway_plan_route",
          "highway_get_congestion", "highway_get_events", "highway_get_local_traffic",
          "highway_compare_routes", "weather_get_highway_points", "highway_get_traffic_summary",
          "highway_get_travel_forecast", "highway_get_congestion_history", "highway_get_road_speeds",
-         "highway_search_rest_areas", "highway_get_rest_area_details", "highway_list_official_rest_areas",
+         "highway_search_rest_areas", "highway_get_rest_area_overview", "highway_list_official_rest_areas",
          "ev_find_tesla_superchargers", "ev_find_chargers_nearby", "ev_get_regional_rapid_chargers",
          "ev_get_station_status", "ev_get_availability_pattern", "ev_get_charging_prices",
-         "ev_get_data_coverage", "place_get_info", "highway_get_vms_messages", "highway_get_entry_control",
-         "highway_get_ex_alerts", "highway_find_speed_cameras", "system_get_source_status")
+         "place_get_info", "highway_get_vms_messages", "highway_get_entry_control",
+         "highway_get_ex_alerts", "highway_find_speed_cameras", "system_get_data_status")
+
+# 2026-12-24 서버 개편으로 사라진 도구·필드. 문서에 남아 있으면 Grok이 없는 도구를 부르거나 값을 못 찾는다
+GONE = ("ev_get_data_coverage", "highway_get_rest_area_details", "system_get_source_status", "dataStatus", "stdTime",
+        "conzoneName", "routeName", "totalDuration", "totalDistance", "tollFare", "destinationArrivalSoc", "speedCameras",
+        "liveTrafficCoveragePct", "weather_label", "distFromRouteKm", "oppositeSuspect")
 
 
 def run() -> list:
     errs = []
+    for doc in ("SKILL.md", "references/ev-planer.md", "references/engine.md", "references/details.md", "references/examples.md"):
+        text = (D / doc).read_text(encoding="utf-8")
+        errs += [f"{doc}에 없어진 이름: {x}" for x in GONE if x in text]
     md = (D / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     m = re.match(r"---\n(.*?)\n---\n", md, re.S)
     if not m:

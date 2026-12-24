@@ -5,143 +5,125 @@
   "now": "2026-12-12T14:20:00+09:00",
   "destName": "부산역",
   "weatherOrigin": {
-   "temp": 6,
-   "pty": 0,
-   "sky": 1,
-   "humidity": 40,
-   "wind_speed": 2.1,
-   "weather_label": "맑음",
-   "base_date": "20261212",
-   "base_time": "1400"
+   "tempC": 6,
+   "sky": "맑음",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
   },
   "weatherDest": {
-   "temp": 10,
-   "pty": 0,
-   "sky": 1,
-   "humidity": 40,
-   "wind_speed": 2.1,
-   "weather_label": "맑음",
-   "base_date": "20261212",
-   "base_time": "1400"
+   "tempC": 10,
+   "sky": "맑음",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
   },
   "plan": {
+   "warnings": [],
    "route": {
-    "totalDistance": 395000,
-    "totalDuration": 15720,
-    "tollFare": 21400,
+    "distanceKm": 395,
+    "driveMin": 262,
+    "tollWon": 21400,
     "provider": "kakao",
     "smoothPct": 70,
-    "congestedPct": 12,
-    "liveTrafficCoveragePct": 88
+    "congestedPct": 12
    },
-   "generatedAt": "2026-12-12T14:19:00+09:00",
    "feasible": true,
-   "destinationArrivalSoc": 34,
-   "totalChargingStops": 1,
+   "arrivalSoc": 34,
+   "chargingStops": [
+    {
+     "id": "c1",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "km": 82
+    }
+   ],
    "stops": [
     {
      "id": "s1",
      "name": "기흥휴게소(부산방향)",
      "route": "경부선",
      "direction": "부산",
-     "distanceFromStart": 38000
+     "km": 38
     },
     {
      "id": "s2",
      "name": "천안삼거리휴게소(부산방향)",
      "route": "경부선",
      "direction": "부산",
-     "distanceFromStart": 82000
+     "km": 82
     },
     {
      "id": "s3",
      "name": "칠곡휴게소(부산방향)",
      "route": "경부선",
      "direction": "부산",
-     "distanceFromStart": 250000
+     "km": 250
     }
    ],
    "events": [
     {
-     "eventType": "CONSTRUCTION",
-     "label": "공사",
+     "type": "공사",
      "severity": "medium",
-     "description": "차로 축소 공사",
-     "roadName": "경부고속도로",
+     "road": "경부고속도로",
+     "text": "차로 축소 공사",
      "location": "칠곡물류IC",
-     "lat": 36.0,
-     "lng": 128.4,
-     "startedAt": "2026-11-30T09:00:00+09:00",
-     "expectedEnd": "2026-12-20T18:00:00+09:00",
-     "distFromRouteKm": 0.1
+     "startedAt": "2026-11-30T09:00",
+     "expectedEnd": "2026-12-20T18:00"
     }
    ],
-   "chargingStops": [
-    {
-     "id": "c1",
-     "name": "천안삼거리휴게소(부산방향)",
-     "route": "경부선",
-     "distanceFromStart": 82000,
-     "isRecommendedStop": true
-    }
-   ]
+   "cameras": {
+    "total": 0
+   },
+   "trafficCoveragePct": 88,
+   "departure": "now"
   },
+  "planAt": "2026-12-12T14:19",
   "congestion": {
+   "total": 2,
    "items": [
     {
-     "conzoneName": "회덕JC-신탄진IC",
-     "routeName": "경부선",
+     "section": "회덕JC-신탄진IC",
+     "road": "경부선",
      "direction": "부산방향",
-     "speed": 18,
-     "trafficAmount": 900,
-     "timeAvg": 12,
-     "stdTime": "2026121214"
+     "speedKmh": 18,
+     "trafficAmount": 900
     },
     {
-     "conzoneName": "구미IC-칠곡물류IC",
-     "routeName": "경부선",
+     "section": "구미IC-칠곡물류IC",
+     "road": "경부선",
      "direction": "부산방향",
-     "speed": 26,
-     "trafficAmount": 900,
-     "timeAvg": 12,
-     "stdTime": "2026121214"
+     "speedKmh": 26,
+     "trafficAmount": 900
     }
    ],
-   "total": 2,
-   "count": 2,
-   "nextOffset": null,
-   "dataStatus": {
-    "collection": "ok",
-    "checkedAt": "2026-12-12T14:18:00+09:00",
-    "lastOkAt": "2026-12-12T14:18:00+09:00",
-    "warning": null
-   }
+   "measuredAt": "2026-12-12T14:15",
+   "checkedAt": "2026-12-12T14:18"
   },
   "compare": {
+   "departure": "now",
    "alternatives": [
     {
-     "label": "최적 우선",
      "provider": "kakao",
-     "totalDistance": 395000,
-     "totalDuration": 15720,
-     "tollFare": 21400,
-     "fuelPrice": null,
-     "taxiFare": null,
+     "label": "최적 우선",
+     "distanceKm": 395,
+     "driveMin": 262,
+     "sameBasisMin": 262,
+     "tollWon": 21400,
      "smoothPct": 70,
-     "congestedPct": 10,
-     "liveTrafficCoveragePct": 85
+     "congestedPct": 10
     },
     {
-     "label": "무료 우선",
      "provider": "tmap",
-     "totalDistance": 402000,
-     "totalDuration": 14460,
-     "tollFare": 22900,
-     "fuelPrice": null,
-     "taxiFare": null,
+     "label": "무료 우선",
+     "distanceKm": 402,
+     "driveMin": 241,
+     "sameBasisMin": 241,
+     "tollWon": 22900,
      "smoothPct": 70,
-     "congestedPct": 9,
-     "liveTrafficCoveragePct": 85
+     "congestedPct": 9
     }
    ]
   },

@@ -8,7 +8,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 ```
 
 ## 번들
-값은 도구 응답을 가공하지 않고 그대로 넣는다. 없는 항목은 빼거나 `null`로 둔다. 실패한 호출은 `{"error": "..."}`로 넣는다.
+값은 도구 응답을 가공하지 않고 그대로 넣는다. 없는 항목은 빼거나 `null`로 둔다. 실패한 호출은 `{"error": "..."}`로 넣는다(도구가 글로 준 오류를 그대로 넣어도 실패로 본다).
 
 | 키 | 값 |
 |----|----|
@@ -16,9 +16,9 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 | `now` | 현재 시각 ISO 8601 (예: `2026-12-12T14:20:00+09:00`). 없으면 신선한 값이 없다고 보고 구간·대안을 쓰지 않는다 |
 | `destName` | 목적지 이름(장거리 날씨 문장) |
 | `weatherOrigin`, `weatherDest` | `weather_get_forecast` 결과 |
-| `plan` | `highway_plan_route` 결과 |
+| `plan`, `planAt` | `highway_plan_route`(`detail`=`full`) 결과와 받은 시각(결과에는 시각이 없다). `planAt`이 없으면 `events.checkedAt`을 쓴다 |
 | `congestion` | `highway_get_congestion` 결과 |
-| `events` | `highway_get_events` 결과 (route는 `dataStatus`만, nearby는 항목도 쓴다) |
+| `events` | `highway_get_events` 결과 (route는 수집 상태와 좌표, nearby는 항목도 쓴다) |
 | `local` | `highway_get_local_traffic` 결과 (nearby) |
 | `compare`, `compareAt` | `highway_compare_routes` 결과와 받은 시각 |
 | `travelForecast` | `highway_get_travel_forecast` 결과 |
@@ -43,9 +43,11 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 - 정체 목록에 좌표가 없어 노선 단위로만 경로 위를 판단한다. 경로가 노선의 일부만 지나면 경로 밖 구간이 섞일 수 있다.
 - 진행 방향은 휴게소 방향 도시와 노선의 기점·종점으로 판단한다. 기점·종점은 노선명 괄호나 `ROAD_ENDS` 표(경부·영동·서해안·중앙·중부내륙, 실차 확인 전 가정)에서 얻고, 없는 노선은 양방향을 모두 쓴다.
 - `highway_get_congestion(road=…)`는 노선명이 맞지 않아도 0건·수집 ok로 답한다(`신대구부산`으로 확인). 그래서 노선별 재조회가 0건이면 '그 노선 정체 없음'과 '이름이 안 맞음'을 구별할 수 없다.
+- 계획의 이벤트에는 좌표가 없어 `highway_get_events`(최대 50건)에서 같은 항목을 찾아 쓴다. 거기에 없으면 위치를 말하지 못한다. 가까운 기준점이 5킬로미터 안에 없으면 이웃한 두 기준점 사이에서 거리 비율로 어림하므로 몇 킬로미터 어긋날 수 있다.
 - 이벤트 위치를 경로상 거리(`약 N킬로미터 앞`)로 말할 때는 출발 지점 기준이다. 주행 중 다시 계획을 받으면 그 시점 기준이 된다.
 - 노선명 괄호(`남해선(순천-부산)`)는 같은 노선 키로 합쳐지므로, 이름이 같은 다른 구간의 정체가 섞일 수 있다.
-- `stdTime`이 시 단위라 30분 신선도를 시간대 단위로 근사한다.
+- 원천이 멈춰 `dataWarning`이 붙고 관측이 20분을 넘으면 정체 목록을 통째로 버린다. 이때는 노선별 재조회도 요청하지 않는다.
+- 비교 결과에 교통 반영률이 더는 없어 `congestedPct`가 null인지로만 소통 정보 유무를 안다.
 - 대안 경로의 도로명과 사고·공사는 도구가 주지 않아 정체 비율로만 안전성을 본다.
 
 ## 검사

@@ -33,6 +33,10 @@ def _unit():
                               {"key": "경부", "road": "경부선", "loc": "C 부근"}]),
          ["경부선 A 부근", "C 부근", "중부선 B 부근"]),
     ]
+    # 기준점이 드물면 이웃한 두 기준점 사이에서 어림하고, 경로에서 멀면 모른다고 한다
+    plan = {"cameras": {"items": [{"road": "A선", "km": 10, "lat": 37.0, "lng": 127.0},
+                                  {"road": "A선", "km": 50, "lat": 36.6, "lng": 127.0}]}}
+    cases += [(engine.along_km(plan, 36.8, 127.0), 30), (engine.along_km(plan, 36.8, 127.6), None)]
     for got, want in cases:
         if got != want:
             errs.append(f"unit: {got!r} != {want!r}")

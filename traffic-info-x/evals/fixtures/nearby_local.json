@@ -4,65 +4,65 @@
   "mode": "nearby",
   "now": "2026-12-12T14:20:00+09:00",
   "weatherOrigin": {
-   "temp": 4,
-   "pty": 0,
-   "sky": 1,
-   "humidity": 40,
-   "wind_speed": 2.1,
-   "weather_label": "흐림",
-   "base_date": "20261212",
-   "base_time": "1400"
+   "tempC": 4,
+   "sky": "흐림",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
   },
   "local": {
+   "radiusKm": 5,
+   "total": 3,
    "items": [
     {
-     "roadName": "강변북로",
-     "congestion": 4,
-     "level": "정체"
+     "road": "강변북로",
+     "level": "congested",
+     "slowestKmh": 12,
+     "sections": 2,
+     "congestedSections": 2,
+     "distKm": 1.2
     },
     {
-     "roadName": "올림픽대로",
-     "congestion": 3,
-     "level": "서행"
+     "road": "올림픽대로",
+     "level": "slow",
+     "slowestKmh": 12,
+     "sections": 3,
+     "congestedSections": 0,
+     "distKm": 1.2
     },
     {
-     "roadName": "동부간선도로",
-     "congestion": 1,
-     "level": "원활"
-    },
-    {
-     "roadName": "강변북로",
-     "congestion": 4
-    }
-   ]
-  },
-  "events": {
-   "items": [
-    {
-     "eventType": "ACCIDENT",
-     "label": "사고",
-     "severity": "high",
-     "description": "2차로 사고 처리 중",
-     "roadName": "강변북로",
-     "location": "한남대교 북단",
-     "lat": 36.4,
-     "lng": 127.4,
-     "startedAt": "2026-12-12T13:50:00+09:00",
-     "expectedEnd": "2026-12-12T15:30:00+09:00",
-     "distFromRouteKm": 0.05
+     "road": "동부간선도로",
+     "level": "smooth",
+     "slowestKmh": 12,
+     "sections": 2,
+     "congestedSections": 0,
+     "distKm": 1.2
     }
    ],
-   "dataStatus": {
-    "collection": "ok",
-    "checkedAt": "2026-12-12T14:18:00+09:00",
-    "lastOkAt": "2026-12-12T14:18:00+09:00",
-    "warning": null
-   }
+   "observedAt": "2026-12-12T14:18"
+  },
+  "events": {
+   "total": 1,
+   "items": [
+    {
+     "type": "사고",
+     "severity": "high",
+     "road": "강변북로",
+     "text": "2차로 사고 처리 중",
+     "location": "한남대교 북단",
+     "startedAt": "2026-12-12T13:50",
+     "expectedEnd": "2026-12-12T15:30",
+     "lat": 36.4,
+     "lng": 127.4
+    }
+   ],
+   "checkedAt": "2026-12-12T14:18"
   }
  },
  "expect": {
   "format": "short",
-  "text": "날씨는 흐림 섭씨 4도입니다. 정체 구간은 강변북로이고 서행 구간은 올림픽대로입니다. 주변 15킬로미터 안의 정보입니다."
+  "text": "날씨는 흐림 섭씨 4도입니다. 정체 구간은 강변북로이고 서행 구간은 올림픽대로입니다. 주변 5킬로미터 안의 정보입니다."
  },
  "name": "nearby_local"
 }

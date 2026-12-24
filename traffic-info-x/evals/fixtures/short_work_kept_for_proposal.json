@@ -1,124 +1,118 @@
 {
-  "name": "short_work_kept_for_proposal",
-  "note": "단거리 구간 문장은 3곳까지다. 공사는 대안 제안 조건 A라 서행 하나를 빼고 말하고, A는 전체 개수로 판단한다.",
-  "bundle": {
-    "mode": "route",
-    "now": "2026-12-12T14:20:00+09:00",
-    "destName": "수원",
-    "weatherOrigin": {
-      "temp": -2.6,
-      "pty": 0,
-      "sky": 1,
-      "humidity": 40,
-      "wind_speed": 2.1,
-      "weather_label": "구름많음",
-      "base_date": "20261212",
-      "base_time": "1400"
-    },
-    "plan": {
-      "route": {
-        "totalDistance": 38000,
-        "totalDuration": 2400,
-        "tollFare": 1500,
-        "provider": "kakao",
-        "smoothPct": 70,
-        "congestedPct": 12,
-        "liveTrafficCoveragePct": 88
-      },
-      "generatedAt": "2026-12-12T14:19:00+09:00",
-      "feasible": true,
-      "destinationArrivalSoc": 34,
-      "totalChargingStops": 1,
-      "stops": [
-        {
-          "id": "s1",
-          "name": "기흥휴게소(부산방향)",
-          "route": "경부선",
-          "direction": "부산",
-          "distanceFromStart": 38000
-        }
-      ],
-      "events": [
-        {
-          "eventType": "CONSTRUCTION",
-          "roadName": "경부선",
-          "location": "천안IC",
-          "startedAt": "2026-12-01T00:00:00+09:00",
-          "expectedEnd": null,
-          "distFromRouteKm": 0.1
-        }
-      ],
-      "chargingStops": []
-    },
-    "congestion": {
-      "total": 3,
-      "count": 3,
-      "nextOffset": null,
-      "items": [
-        {
-          "conzoneName": "기흥IC-오산IC",
-          "routeName": "경부선",
-          "direction": "기점 방향",
-          "speed": 20,
-          "trafficAmount": 500,
-          "timeAvg": 100,
-          "stdTime": "202612121415"
-        },
-        {
-          "conzoneName": "수원IC-신갈JC",
-          "routeName": "경부선",
-          "direction": "기점 방향",
-          "speed": 45,
-          "trafficAmount": 500,
-          "timeAvg": 100,
-          "stdTime": "202612121415"
-        },
-        {
-          "conzoneName": "안성IC-천안IC",
-          "routeName": "경부선",
-          "direction": "기점 방향",
-          "speed": 50,
-          "trafficAmount": 500,
-          "timeAvg": 100,
-          "stdTime": "202612121415"
-        }
-      ],
-      "dataStatus": {
-        "collection": "ok",
-        "checkedAt": "2026-12-12T14:18:00+09:00"
-      }
-    },
-    "compare": {
-      "alternatives": [
-        {
-          "label": "추천",
-          "provider": "kakao",
-          "totalDuration": 2400,
-          "totalDistance": 38000,
-          "tollFare": 1500,
-          "congestedPct": 30,
-          "liveTrafficCoveragePct": 90
-        },
-        {
-          "label": "최적",
-          "provider": "tmap",
-          "totalDuration": 1500,
-          "totalDistance": 40000,
-          "tollFare": 1500,
-          "congestedPct": 5,
-          "liveTrafficCoveragePct": 90
-        }
-      ]
-    },
-    "compareAt": "2026-12-12T14:20:00+09:00"
+ "name": "short_work_kept_for_proposal",
+ "note": "단거리 구간 문장은 3곳까지다. 공사는 대안 제안 조건 A라 서행 하나를 빼고 말하고, A는 전체 개수로 판단한다.",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "수원",
+  "weatherOrigin": {
+   "tempC": -2.6,
+   "sky": "구름많음",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
   },
-  "expect": {
-    "format": "short",
-    "work": 1,
-    "proposal": true,
-    "contains": [
-      "공사 구간은 경부선 천안 나들목 부근"
-    ],
-    "nextCalls": []
-  }
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 38,
+    "driveMin": 40,
+    "tollWon": 1500,
+    "provider": "kakao",
+    "smoothPct": 70,
+    "congestedPct": 12
+   },
+   "feasible": true,
+   "arrivalSoc": 34,
+   "chargingStops": [],
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 38
+    }
+   ],
+   "events": [
+    {
+     "type": "공사",
+     "severity": null,
+     "road": "경부선",
+     "location": "천안IC",
+     "startedAt": "2026-12-01T00:00"
+    }
+   ],
+   "cameras": {
+    "total": 0
+   },
+   "trafficCoveragePct": 88,
+   "departure": "now"
+  },
+  "planAt": "2026-12-12T14:19",
+  "congestion": {
+   "total": 3,
+   "items": [
+    {
+     "section": "기흥IC-오산IC",
+     "road": "경부선",
+     "direction": "기점 방향",
+     "speedKmh": 20,
+     "trafficAmount": 500
+    },
+    {
+     "section": "수원IC-신갈JC",
+     "road": "경부선",
+     "direction": "기점 방향",
+     "speedKmh": 45,
+     "trafficAmount": 500
+    },
+    {
+     "section": "안성IC-천안IC",
+     "road": "경부선",
+     "direction": "기점 방향",
+     "speedKmh": 50,
+     "trafficAmount": 500
+    }
+   ],
+   "measuredAt": "2026-12-12T14:15",
+   "checkedAt": "2026-12-12T14:18"
+  },
+  "compare": {
+   "departure": "now",
+   "alternatives": [
+    {
+     "provider": "kakao",
+     "label": "추천",
+     "distanceKm": 38,
+     "driveMin": 40,
+     "sameBasisMin": 40,
+     "tollWon": 1500,
+     "smoothPct": null,
+     "congestedPct": 30
+    },
+    {
+     "provider": "tmap",
+     "label": "최적",
+     "distanceKm": 40,
+     "driveMin": 25,
+     "sameBasisMin": 25,
+     "tollWon": 1500,
+     "smoothPct": null,
+     "congestedPct": 5
+    }
+   ]
+  },
+  "compareAt": "2026-12-12T14:20:00+09:00"
+ },
+ "expect": {
+  "format": "short",
+  "work": 1,
+  "proposal": true,
+  "contains": [
+   "공사 구간은 경부선 천안 나들목 부근"
+  ],
+  "nextCalls": []
+ }
 }

@@ -5,35 +5,30 @@
   "now": "2026-12-12T14:20:00+09:00",
   "destName": "일산",
   "weatherOrigin": {
-   "temp": 15,
-   "weather_label": "맑음",
-   "base_date": null
+   "tempC": 15,
+   "sky": "맑음",
+   "humidityPct": null,
+   "windMs": null,
+   "evRangePct": null,
+   "issuedAt": null
   },
   "plan": {
    "error": "route provider timeout"
   },
   "navEtaMin": 35,
   "congestion": {
+   "total": 1,
    "items": [
     {
-     "conzoneName": "오산IC-안성IC",
-     "routeName": "경부선",
+     "section": "오산IC-안성IC",
+     "road": "경부선",
      "direction": "부산방향",
-     "speed": 42,
-     "trafficAmount": 900,
-     "timeAvg": 12,
-     "stdTime": "2026121214"
+     "speedKmh": 42,
+     "trafficAmount": 900
     }
    ],
-   "total": 1,
-   "count": 1,
-   "nextOffset": null,
-   "dataStatus": {
-    "collection": "ok",
-    "checkedAt": "2026-12-12T14:18:00+09:00",
-    "lastOkAt": "2026-12-12T14:18:00+09:00",
-    "warning": null
-   }
+   "measuredAt": "2026-12-12T14:15",
+   "checkedAt": "2026-12-12T14:18"
   }
  },
  "expect": {

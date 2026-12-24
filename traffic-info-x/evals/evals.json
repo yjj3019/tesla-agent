@@ -28,7 +28,7 @@
       "context": "경로 없음",
       "assertions": [
         "nearby 모드로 동작한다",
-        "3문장이 주변 15킬로미터 안의 정보입니다로 끝난다"
+        "3문장이 주변 5킬로미터 안의 정보입니다로 끝난다"
       ]
     },
     {
@@ -90,8 +90,8 @@
       "input": "주변 교통정보",
       "context": "ev planer 연결됨",
       "assertions": [
-        "highway_get_local_traffic을 반경 15km로 호출한다",
-        "주변 15킬로미터 안의 정보입니다로 끝난다"
+        "highway_get_local_traffic을 반경 5km로 호출한다",
+        "주변 5킬로미터 안의 정보입니다로 끝난다"
       ]
     },
     {
@@ -355,7 +355,7 @@
     {
       "name": "empty_not_clear",
       "input": "경로 교통정보 요약",
-      "context": "highway_get_congestion가 0건이고 dataStatus가 수집 실패",
+      "context": "highway_get_congestion가 0건이고 dataWarning이 붙어 있음",
       "assertions": [
         "[도로]는 원활합니다라고 말하지 않는다",
         "구간 문장은 네비 색상은 확인되지 않았습니다 또는 네비 색상 기반이다"

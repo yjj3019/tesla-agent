@@ -1,460 +1,397 @@
 {
-  "name": "real_gimpo_haeundae_night",
-  "note": "2026-12-19 23시 실제 ev planer 응답(김포시청→해운대역)을 줄인 것. 실제 stops에는 route가 없어 노선은 단속 카메라 roadName에서, 진행 방향은 카메라 순서에서, 이벤트 위치는 설명의 '::A::B::'와 경로상 거리에서 얻는다. 차량 잔량을 넣지 않은 계획이라 충전·배터리 문장을 말하지 않는다. 비교의 티맵 대안은 교통 반영 0이라 제안하지 않는다.",
-  "bundle": {
-    "mode": "route",
-    "now": "2026-12-19T23:04:00+09:00",
-    "destName": "해운대",
-    "weatherOrigin": {
-      "temp": -3,
-      "pty": 0,
-      "sky": 4,
-      "weather_label": "흐림",
-      "base_date": "20261219",
-      "base_time": "2000"
-    },
-    "weatherDest": {
-      "temp": 5,
-      "pty": 0,
-      "sky": 4,
-      "weather_label": "흐림",
-      "base_date": "20261219",
-      "base_time": "2000"
-    },
-    "plan": {
-      "route": {
-        "totalDistance": 429779,
-        "totalDuration": 17035,
-        "tollFare": 20400,
-        "provider": "kakao",
-        "smoothPct": 99,
-        "congestedPct": 0,
-        "liveTrafficCoveragePct": 100
-      },
-      "generatedAt": "2026-12-19T23:02:11.795253+09:00",
-      "feasible": true,
-      "destinationArrivalSoc": 72.1,
-      "warnings": [
-        "OSM 충전소, 부산-강서 테슬라 슈퍼차저: 실시간 충전기 상태를 알 수 없습니다. availableCount가 비어 있는 것은 '자리 없음'이 아니라 '모름'입니다."
-      ],
-      "meta": {
-        "confidence": "low"
-      },
-      "chargingStops": [
-        {
-          "id": "BE250814",
-          "name": "충주",
-          "direction": "창원방향",
-          "location": {
-            "lat": 37.023004,
-            "lng": 127.836538
-          },
-          "distanceFromStart": 144343,
-          "isRecommendedStop": false,
-          "isCriticalStop": true,
-          "statusKnown": true
-        },
-        {
-          "id": "osm_12688942837",
-          "name": "OSM 충전소",
-          "location": {
-            "lat": 36.0887443,
-            "lng": 128.3849469
-          },
-          "distanceFromStart": 277189,
-          "isRecommendedStop": true,
-          "statusKnown": false
-        },
-        {
-          "id": "osm_9119117926",
-          "name": "부산-강서 테슬라 슈퍼차저",
-          "location": {
-            "lat": 35.2194115,
-            "lng": 128.9884244
-          },
-          "distanceFromStart": 411247,
-          "isRecommendedStop": true,
-          "statusKnown": false
-        }
-      ],
-      "stops": [
-        {
-          "id": "EC450027",
-          "name": "강천산휴게소",
-          "direction": "광주방향",
-          "location": {
-            "lat": 37.3657,
-            "lng": 127.1053
-          },
-          "isHighwayRestArea": true,
-          "distanceFromStart": 53644
-        },
-        {
-          "id": "CV001469",
-          "name": "수안보 만남의광장",
-          "location": {
-            "lat": 36.865117999984435,
-            "lng": 127.97214200031893
-          },
-          "isHighwayRestArea": true,
-          "distanceFromStart": 168148
-        },
-        {
-          "id": "CV003244",
-          "name": "청도새마을휴게소",
-          "direction": "부산방향",
-          "location": {
-            "lat": 35.59597599902066,
-            "lng": 128.7675379895481
-          },
-          "isHighwayRestArea": true,
-          "distanceFromStart": 355799
-        }
-      ],
-      "events": [
-        {
-          "eventType": "CONSTRUCTION",
-          "severity": "WARNING",
-          "description": "<공사>::올림픽대로::가양IC::팔팔JC::1,2,3,4차로::[공사] 무인교통단속장비 정기검사/ 부분통제::도로공사  서울청",
-          "roadName": "올림픽대로",
-          "location": "",
-          "lat": 37.57279,
-          "lng": 126.846694,
-          "startedAt": "20261117000000",
-          "expectedEnd": "20270116000000",
-          "distFromRouteKm": 0.38
-        },
-        {
-          "eventType": "CONSTRUCTION",
-          "severity": "WARNING",
-          "description": "<공사>::올림픽대로::동작대교::여의상류IC::1차로::[공사] 노량대교 보수, 보강공사 / 부분통제::유지보수  서울청",
-          "roadName": "올림픽대로",
-          "location": "",
-          "lat": 37.512903,
-          "lng": 126.959937,
-          "startedAt": "20261102000000",
-          "expectedEnd": "20261230000000",
-          "distFromRouteKm": 0.08
-        },
-        {
-          "eventType": "BROKEN_VEHICLE",
-          "severity": "WARNING",
-          "description": "(갓길)승용차고장처리중",
-          "roadName": "중부내륙선",
-          "location": "",
-          "lat": 36.8628,
-          "lng": 127.936,
-          "startedAt": "20261219223104",
-          "expectedEnd": "",
-          "distFromRouteKm": 0.07
-        },
-        {
-          "eventType": "CONSTRUCTION",
-          "severity": "WARNING",
-          "description": "(차로교대)예비살포작업중",
-          "roadName": "중부내륙선",
-          "location": "",
-          "lat": 36.755,
-          "lng": 127.9992,
-          "startedAt": "20261219210311",
-          "expectedEnd": "",
-          "distFromRouteKm": 0.08
-        },
-        {
-          "eventType": "CONSTRUCTION",
-          "severity": "WARNING",
-          "description": "(차로교대)예비살포작업중",
-          "roadName": "중부내륙선",
-          "location": "",
-          "lat": 36.2376,
-          "lng": 128.2619,
-          "startedAt": "20261219201619",
-          "expectedEnd": "",
-          "distFromRouteKm": 0.54
-        }
-      ],
-      "speedCameras": [
-        {
-          "distAlongM": 11997,
-          "limitKmh": 110,
-          "roadName": "올림픽대로",
-          "location": "",
-          "lat": 37.5851267,
-          "lng": 126.8179322,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 36388,
-          "limitKmh": 110,
-          "roadName": "경부고속도로",
-          "location": "",
-          "lat": 37.5006178,
-          "lng": 127.0197131,
-          "cameraType": "speed",
-          "oppositeSuspect": true
-        },
-        {
-          "distAlongM": 47842,
-          "limitKmh": 110,
-          "roadName": "경부고속도로",
-          "location": "",
-          "lat": 37.4137955,
-          "lng": 127.0860747,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 63485,
-          "limitKmh": 110,
-          "roadName": "영동고속도로",
-          "location": "",
-          "lat": 37.2915661,
-          "lng": 127.1157101,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 101323,
-          "limitKmh": 110,
-          "roadName": "영동고속도로",
-          "location": "",
-          "lat": 37.2442445,
-          "lng": 127.5098842,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 111181,
-          "limitKmh": 110,
-          "roadName": "중부내륙고속도로",
-          "location": "",
-          "lat": 37.2138403,
-          "lng": 127.6052387,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 141988,
-          "limitKmh": 110,
-          "roadName": "45번 고속도로",
-          "location": "",
-          "lat": 37.0341295,
-          "lng": 127.8145089,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 164137,
-          "limitKmh": 110,
-          "roadName": "45번 중부내륙고속도로",
-          "location": "",
-          "lat": 36.8708421,
-          "lng": 127.9123631,
-          "cameraType": "speed",
-          "oppositeSuspect": true
-        },
-        {
-          "distAlongM": 182072,
-          "limitKmh": 110,
-          "roadName": "중부내륙고속도로",
-          "location": "",
-          "lat": 36.7458471,
-          "lng": 128.0155251,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 223072,
-          "limitKmh": 110,
-          "roadName": "중부내륙고속도로",
-          "location": "",
-          "lat": 36.4636541,
-          "lng": 128.2005391,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 271039,
-          "limitKmh": 110,
-          "roadName": "경부고속도로",
-          "location": "",
-          "lat": 36.1070849,
-          "lng": 128.3615239,
-          "cameraType": "speed",
-          "oppositeSuspect": true
-        },
-        {
-          "distAlongM": 293862,
-          "limitKmh": 110,
-          "roadName": "경부고속도로",
-          "location": "",
-          "lat": 35.9487521,
-          "lng": 128.4564621,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 302681,
-          "limitKmh": 110,
-          "roadName": "경부고속도로",
-          "location": "",
-          "lat": 35.8943011,
-          "lng": 128.5148631,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 321305,
-          "limitKmh": 110,
-          "roadName": "신대구부산고속도로",
-          "location": "",
-          "lat": 35.8813331,
-          "lng": 128.6883761,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 351379,
-          "limitKmh": 110,
-          "roadName": "신대구부산고속도로",
-          "location": "",
-          "lat": 35.6334676,
-          "lng": 128.7571281,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 381183,
-          "limitKmh": 110,
-          "roadName": "중앙고속도로",
-          "location": "",
-          "lat": 35.3974081,
-          "lng": 128.8269811,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        },
-        {
-          "distAlongM": 402858,
-          "limitKmh": 110,
-          "roadName": "중앙고속도로",
-          "location": "",
-          "lat": 35.278823,
-          "lng": 128.984921,
-          "cameraType": "speed",
-          "oppositeSuspect": false
-        }
-      ]
-    },
-    "events": {
-      "total": 134,
-      "count": 1,
-      "items": [],
-      "nextOffset": 1,
-      "dataStatus": {
-        "collection": "ok",
-        "checkedAt": "2026-12-19T22:49:56+09:00"
-      }
-    },
-    "congestionByRoad": {
-      "경부": {
-        "total": 0,
-        "count": 0,
-        "items": [],
-        "nextOffset": null,
-        "dataStatus": {
-          "collection": "ok",
-          "checkedAt": "2026-12-19T23:00:51+09:00"
-        }
-      },
-      "영동": {
-        "total": 0,
-        "count": 0,
-        "items": [],
-        "nextOffset": null,
-        "dataStatus": {
-          "collection": "ok",
-          "checkedAt": "2026-12-19T23:00:51+09:00"
-        }
-      },
-      "중부내륙": {
-        "total": 0,
-        "count": 0,
-        "items": [],
-        "nextOffset": null,
-        "dataStatus": {
-          "collection": "ok",
-          "checkedAt": "2026-12-19T23:00:51+09:00"
-        }
-      },
-      "신대구부산": {
-        "total": 0,
-        "count": 0,
-        "items": [],
-        "nextOffset": null,
-        "dataStatus": {
-          "collection": "ok",
-          "checkedAt": "2026-12-19T23:03:50+09:00"
-        }
-      },
-      "중앙": {
-        "total": 0,
-        "count": 0,
-        "items": [],
-        "nextOffset": null,
-        "dataStatus": {
-          "collection": "ok",
-          "checkedAt": "2026-12-19T23:03:50+09:00"
-        }
-      }
-    },
-    "compare": {
-      "alternatives": [
-        {
-          "label": "최적 우선",
-          "provider": "kakao",
-          "totalDistance": 429779,
-          "totalDuration": 17035,
-          "tollFare": 20400,
-          "fuelPrice": 0,
-          "smoothPct": 99,
-          "congestedPct": 0,
-          "liveTrafficCoveragePct": 100
-        },
-        {
-          "label": "최적 우선",
-          "provider": "tmap",
-          "totalDistance": 435443,
-          "totalDuration": 17527,
-          "tollFare": 21300,
-          "fuelPrice": 0,
-          "smoothPct": 0,
-          "congestedPct": 0,
-          "liveTrafficCoveragePct": 0
-        }
-      ],
-      "recommendedIdx": 0
-    },
-    "compareAt": "2026-12-19T23:02:30+09:00"
+ "name": "real_gimpo_haeundae_night",
+ "note": "2026-12-19 23시 실제 ev planer 응답(김포시청→해운대역)을 줄인 것. 실제 stops에는 route가 없어 노선은 단속 카메라 roadName에서, 진행 방향은 카메라 순서에서, 이벤트 위치는 설명의 '::A::B::'와 경로상 거리에서 얻는다. 차량 잔량을 넣지 않은 계획이라 충전·배터리 문장을 말하지 않는다. 비교의 티맵 대안은 교통 반영 0이라 제안하지 않는다.",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-19T23:04:00+09:00",
+  "destName": "해운대",
+  "weatherOrigin": {
+   "tempC": -3,
+   "sky": "흐림",
+   "humidityPct": null,
+   "windMs": null,
+   "evRangePct": null,
+   "issuedAt": "2026-12-19T20:00"
   },
-  "expect": {
-    "format": "long",
-    "jam": 0,
-    "work": 2,
-    "proposal": false,
-    "nextCalls": [],
-    "contains": [
-      "경로에 공사 2곳이 있습니다.",
-      "올림픽대로 동작대교에서 여의상류 나들목 구간",
-      "중부내륙고속도로 약 182킬로미터 앞 부근",
-      "약 164킬로미터 앞 부근의 사고"
-    ],
-    "absent": [
-      "충전",
-      "잔량",
-      "OSM",
-      "가양",
-      "원활"
+  "weatherDest": {
+   "tempC": 5,
+   "sky": "흐림",
+   "humidityPct": null,
+   "windMs": null,
+   "evRangePct": null,
+   "issuedAt": "2026-12-19T20:00"
+  },
+  "plan": {
+   "warnings": [
+    "OSM 충전소, 부산-강서 테슬라 슈퍼차저: 실시간 충전기 상태를 알 수 없습니다. availableCount가 비어 있는 것은 '자리 없음'이 아니라 '모름'입니다."
+   ],
+   "route": {
+    "distanceKm": 429.8,
+    "driveMin": 284,
+    "tollWon": 20400,
+    "provider": "kakao",
+    "smoothPct": 99,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 72.1,
+   "chargingStops": [
+    {
+     "id": "BE250814",
+     "name": "충주",
+     "direction": "창원방향",
+     "km": 144.3
+    },
+    {
+     "id": "osm_12688942837",
+     "name": "OSM 충전소",
+     "km": 277.2,
+     "lat": 36.08874,
+     "lng": 128.38495
+    },
+    {
+     "id": "osm_9119117926",
+     "name": "부산-강서 테슬라 슈퍼차저",
+     "km": 411.2,
+     "lat": 35.21941,
+     "lng": 128.98842
+    }
+   ],
+   "stops": [
+    {
+     "id": "EC450027",
+     "name": "강천산휴게소",
+     "direction": "광주방향",
+     "km": 53.6
+    },
+    {
+     "id": "CV001469",
+     "name": "수안보 만남의광장",
+     "km": 168.1
+    },
+    {
+     "id": "CV003244",
+     "name": "청도새마을휴게소",
+     "direction": "부산방향",
+     "km": 355.8
+    }
+   ],
+   "events": [
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(갓길)승용차고장처리중",
+     "startedAt": "2026-12-19T22:31"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(차로교대)예비살포작업중",
+     "startedAt": "2026-12-19T21:03"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(차로교대)예비살포작업중",
+     "startedAt": "2026-12-19T20:16"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "올림픽대로",
+     "text": "<공사>::올림픽대로::가양IC::팔팔JC::1,2,3,4차로::[공사] 무인교통단속장비 정기검사/ 부분통제::도로공사  서울청",
+     "startedAt": "2026-11-17T00:00",
+     "expectedEnd": "2027-01-16T00:00"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "올림픽대로",
+     "text": "<공사>::올림픽대로::동작대교::여의상류IC::1차로::[공사] 노량대교 보수, 보강공사 / 부분통제::유지보수  서울청",
+     "startedAt": "2026-11-02T00:00",
+     "expectedEnd": "2026-12-30T00:00"
+    }
+   ],
+   "cameras": {
+    "total": 17,
+    "items": [
+     {
+      "km": 12,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "올림픽대로",
+      "lat": 37.58513,
+      "lng": 126.81793
+     },
+     {
+      "km": 36.4,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 37.50062,
+      "lng": 127.01971,
+      "maybeOpposite": true
+     },
+     {
+      "km": 47.8,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 37.4138,
+      "lng": 127.08607
+     },
+     {
+      "km": 63.5,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.29157,
+      "lng": 127.11571
+     },
+     {
+      "km": 101.3,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "영동고속도로",
+      "lat": 37.24424,
+      "lng": 127.50988
+     },
+     {
+      "km": 111.2,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 37.21384,
+      "lng": 127.60524
+     },
+     {
+      "km": 142,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "45번 고속도로",
+      "lat": 37.03413,
+      "lng": 127.81451
+     },
+     {
+      "km": 164.1,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "45번 중부내륙고속도로",
+      "lat": 36.87084,
+      "lng": 127.91236,
+      "maybeOpposite": true
+     },
+     {
+      "km": 182.1,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 36.74585,
+      "lng": 128.01553
+     },
+     {
+      "km": 223.1,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "중부내륙고속도로",
+      "lat": 36.46365,
+      "lng": 128.20054
+     },
+     {
+      "km": 271,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 36.10708,
+      "lng": 128.36152,
+      "maybeOpposite": true
+     },
+     {
+      "km": 293.9,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.94875,
+      "lng": 128.45646
+     },
+     {
+      "km": 302.7,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "경부고속도로",
+      "lat": 35.8943,
+      "lng": 128.51486
+     },
+     {
+      "km": 321.3,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "신대구부산고속도로",
+      "lat": 35.88133,
+      "lng": 128.68838
+     },
+     {
+      "km": 351.4,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "신대구부산고속도로",
+      "lat": 35.63347,
+      "lng": 128.75713
+     },
+     {
+      "km": 381.2,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "중앙고속도로",
+      "lat": 35.39741,
+      "lng": 128.82698
+     },
+     {
+      "km": 402.9,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "중앙고속도로",
+      "lat": 35.27882,
+      "lng": 128.98492
+     }
     ]
-  }
+   },
+   "trafficCoveragePct": 100,
+   "departure": "now"
+  },
+  "planAt": "2026-12-19T23:02",
+  "events": {
+   "total": 5,
+   "items": [
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(갓길)승용차고장처리중",
+     "startedAt": "2026-12-19T22:31",
+     "lat": 36.8628,
+     "lng": 127.936
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(차로교대)예비살포작업중",
+     "startedAt": "2026-12-19T21:03",
+     "lat": 36.755,
+     "lng": 127.9992
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(차로교대)예비살포작업중",
+     "startedAt": "2026-12-19T20:16",
+     "lat": 36.2376,
+     "lng": 128.2619
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "올림픽대로",
+     "text": "<공사>::올림픽대로::가양IC::팔팔JC::1,2,3,4차로::[공사] 무인교통단속장비 정기검사/ 부분통제::도로공사  서울청",
+     "startedAt": "2026-11-17T00:00",
+     "expectedEnd": "2027-01-16T00:00",
+     "lat": 37.57279,
+     "lng": 126.84669
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "올림픽대로",
+     "text": "<공사>::올림픽대로::동작대교::여의상류IC::1차로::[공사] 노량대교 보수, 보강공사 / 부분통제::유지보수  서울청",
+     "startedAt": "2026-11-02T00:00",
+     "expectedEnd": "2026-12-30T00:00",
+     "lat": 37.5129,
+     "lng": 126.95994
+    }
+   ],
+   "checkedAt": "2026-12-19T22:49"
+  },
+  "congestionByRoad": {
+   "경부": {
+    "total": 0,
+    "items": [],
+    "measuredAt": null,
+    "checkedAt": "2026-12-19T23:00"
+   },
+   "영동": {
+    "total": 0,
+    "items": [],
+    "measuredAt": null,
+    "checkedAt": "2026-12-19T23:00"
+   },
+   "중부내륙": {
+    "total": 0,
+    "items": [],
+    "measuredAt": null,
+    "checkedAt": "2026-12-19T23:00"
+   },
+   "신대구부산": {
+    "total": 0,
+    "items": [],
+    "measuredAt": null,
+    "checkedAt": "2026-12-19T23:03"
+   },
+   "중앙": {
+    "total": 0,
+    "items": [],
+    "measuredAt": null,
+    "checkedAt": "2026-12-19T23:03"
+   }
+  },
+  "compare": {
+   "departure": "now",
+   "alternatives": [
+    {
+     "provider": "kakao",
+     "label": "최적 우선",
+     "distanceKm": 429.8,
+     "driveMin": 284,
+     "sameBasisMin": 284,
+     "tollWon": 20400,
+     "smoothPct": 99,
+     "congestedPct": 0
+    },
+    {
+     "provider": "tmap",
+     "label": "최적 우선",
+     "distanceKm": 435.4,
+     "driveMin": 292,
+     "sameBasisMin": 292,
+     "tollWon": 21300,
+     "smoothPct": null,
+     "congestedPct": null
+    }
+   ]
+  },
+  "compareAt": "2026-12-19T23:02:30+09:00"
+ },
+ "expect": {
+  "format": "long",
+  "jam": 0,
+  "work": 4,
+  "proposal": false,
+  "nextCalls": [],
+  "contains": [
+   "경로에 공사 4곳이 있습니다.",
+   "중부내륙고속도로 약 182킬로미터 앞 부근",
+   "올림픽대로 가양 나들목에서 팔팔 분기점 구간",
+   "약 166킬로미터 앞 부근의 사고"
+  ],
+  "absent": [
+   "충전",
+   "잔량",
+   "OSM",
+   "원활"
+  ]
+ }
 }
