@@ -1,0 +1,322 @@
+{
+ "name": "reused_result_time",
+ "about": "real_gwangju_suwon_unsure_snow의 결과를 15분 뒤 다시 쓴 경우. 조회 시각은 그대로 두고 도착만 지금 출발로 다시 센다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T08:26:00+09:00",
+  "originName": "광주송정역",
+  "destName": "수원역",
+  "weatherOrigin": {
+   "tempC": -13,
+   "sky": "맑음",
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "weatherDest": {
+   "tempC": -11,
+   "sky": "맑음",
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 267.2,
+    "driveMin": 194,
+    "totalMin": 205,
+    "chargingMin": 6.1,
+    "tollWon": 14100,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 75,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 20.3,
+   "chargingStops": [
+    {
+     "id": "TE000175",
+     "name": "이인",
+     "km": 151.9,
+     "arrivalSoc": 38.6,
+     "departureSoc": 50,
+     "chargeMin": 6.1,
+     "lat": 36.3519,
+     "lng": 127.0687
+    }
+   ],
+   "stops": [
+    {
+     "id": "KP005444",
+     "name": "백양사",
+     "route": "호남선",
+     "direction": "천안",
+     "km": 32.6
+    }
+   ],
+   "stopsTotal": 18,
+   "signJams": {
+    "collectedAt": "2026-12-27T08:11",
+    "items": []
+   },
+   "events": [
+    {
+     "type": "공사",
+     "road": "광주외곽순환선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T20:08",
+     "direction": "기점 방향",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "road": "무안광주선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T15:12",
+     "direction": "광주방향",
+     "point": "무안공항(0K)-운수(41K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "road": "호남선",
+     "text": "(차로교대) 제설 예비 살포 작업중",
+     "startedAt": "2026-12-25T14:39",
+     "direction": "천안방향",
+     "point": "내장산(121K)-전주(171K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "호남선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T17:14",
+     "direction": "천안방향",
+     "point": "내장산(121K)-전주(170K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "무안광주선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T14:35",
+     "direction": "무안방향",
+     "point": "운수(41K)-무안공항(0K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "광주외곽순환선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T14:18",
+     "direction": "남광산방향",
+     "point": "남장성분기점(9.7K)-남광산(0K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    }
+   ],
+   "cameras": {
+    "total": 10,
+    "items": [
+     {
+      "km": 4.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "동곡로",
+      "place": "평동산단방면",
+      "lat": 35.15998,
+      "lng": 126.78068
+     },
+     {
+      "km": 37.7,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 하행 111.8K 종점(정읍→순천)",
+      "lat": 35.43691,
+      "lng": 126.80715,
+      "maybeOpposite": true
+     },
+     {
+      "km": 53.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 순천기점 127.0K 상 종점【전북정읍】(광주→대전)",
+      "lat": 35.56659,
+      "lng": 126.82627
+     },
+     {
+      "km": 76,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 순천기점 149.8K 상【전북김제】(광주→대전)",
+      "lat": 35.72032,
+      "lng": 126.97541
+     },
+     {
+      "km": 118.5,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 순천기점 192.4K 상 3,4차로 종점【전북익산】(전주→논산)",
+      "lat": 36.06604,
+      "lng": 127.10584
+     },
+     {
+      "km": 138,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "천안논산고속도로",
+      "place": "천안방향 1,2차로 시점",
+      "lat": 36.23027,
+      "lng": 127.05525
+     },
+     {
+      "km": 194.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "천안논산고속도로",
+      "place": "천안논산고속도로 268.8km",
+      "lat": 36.71985,
+      "lng": 127.13249
+     },
+     {
+      "km": 209.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 341.2km 서울방향 1,2차로 시점",
+      "lat": 36.83402,
+      "lng": 127.17446
+     },
+     {
+      "km": 234.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "(부산→서울)",
+      "lat": 37.04637,
+      "lng": 127.137
+     },
+     {
+      "km": 260.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경기대로",
+      "place": "대양스텐.렉산 앞(수원버스터미널->오산시청)",
+      "lat": 37.22471,
+      "lng": 127.02576
+     }
+    ]
+   },
+   "trafficCoveragePct": 75.9,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-27T08:11:00+09:00",
+  "congestion": {
+   "total": 0,
+   "items": [],
+   "measuredAt": null,
+   "checkedAt": "2026-12-27T08:11"
+  },
+  "events": {
+   "total": 157,
+   "nextOffset": 50,
+   "items": [
+    {
+     "type": "공사",
+     "road": "광주외곽순환선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T20:08",
+     "direction": "남장성방향",
+     "point": "남광산(0K)-남장성분기점(9.7K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 35.18479,
+     "lng": 126.74784
+    },
+    {
+     "type": "공사",
+     "road": "무안광주선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T15:12",
+     "direction": "무안방향",
+     "point": "운수(41K)-무안공항(0K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 35.15893,
+     "lng": 126.77699
+    },
+    {
+     "type": "공사",
+     "road": "호남선",
+     "text": "(차로교대) 제설 예비 살포 작업중",
+     "startedAt": "2026-12-25T14:39",
+     "direction": "천안방향",
+     "point": "내장산(121K)-전주(171K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 35.51595,
+     "lng": 126.80451
+    }
+   ],
+   "checkedAt": "2026-12-27T08:11"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "contains": [
+   "도착은 오전 11시 40분"
+  ],
+  "screenContains": [
+   "오전 8시 11분 조회 · 도착은 오전 8시 26분 출발 기준"
+  ],
+  "screenAbsent": [
+   "오전 8시 26분 조회"
+  ]
+ }
+}

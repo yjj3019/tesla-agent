@@ -12,7 +12,7 @@
 |------|-----------|-----------|
 | route | `weather_get_forecast`(출발 좌표) | 1문장 날씨·기온 |
 | | `weather_get_forecast`(목적지 좌표) | 장거리 1문장의 도착지 날씨 |
-| | `highway_plan_route`(출발→목적지, `detail`=`full`, 차량 잔량을 알면 `soc`) | 소요 시간 N, 경로 노선·진행 방향, 배터리 판단 |
+| | `highway_plan_route`(출발→목적지, `detail`=`full`, 사용자가 말했거나 차량이 준 잔량이 있을 때만 `soc`) | 소요 시간 N, 경로 노선·진행 방향, 배터리 판단 |
 | | `highway_get_congestion`(`limit` 50) | 정체·서행 구간 (경로 위·진행 방향만). 기본 20건은 전국 목록이 잘린다 |
 | | `highway_get_events`(`limit` 50) | 수집 상태, 사고·공사 좌표 |
 | route 2단계 (조건부) | `highway_get_congestion`(`road`=경로 노선, `limit` 50) | 1단계 정체 목록이 잘렸을 때(`nextOffset` 있음)만. `dataWarning`이 있고 `measuredAt`이 20분을 넘었으면 부르지 않는다. 노선 최대 3개 병렬 |
@@ -43,6 +43,7 @@
 | 구간 (route) | `highway_get_congestion` 구간 중 `road`가 경로 노선인 것만 | 느린 구간부터, 정체 먼저. 3문장은 최대 3개, 장거리는 정체 5·서행 3 |
 | 구간 (nearby) | `highway_get_local_traffic` 구간 | 같은 규칙 |
 | 안전 | `highway_plan_route`의 `events` 중 제설 작업·눈길·살얼음·안개·강풍·빗길·침수 | 공사와 섞지 않는다. 이어진 구간은 합친다(SKILL.md 2-5b) |
+| 확인 필요 | 위 안전 정보 중 경로 노선에 없는 고속도로의 것. 좌표는 `highway_get_events`에서 찾는다 | 출발지·도착지 부근, 고속도로가 바뀌는 사이만, 노선 둘까지(SKILL.md 2-5b) |
 | 사고 | `highway_plan_route`의 `events`(경로와 진행 방향에 맞춘 것). 수집 상태는 `highway_get_events`의 `checkedAt`·`dataWarning` | 진행 중인 것만, 장거리는 최대 3개 |
 | 배터리 경고 | `highway_plan_route`의 `feasible`, `arrivalSoc`, `chargingStops[0].name` | SKILL.md 3절 배터리 경고 |
 | 경로 개요 (장거리, 선택) | `highway_plan_route`의 경로 도로·거리·통행료 | 있는 값만. 없으면 그 부분을 뺀다 |
@@ -141,7 +142,7 @@
 
 ## 효율 요약
 - 1단계 병렬 5회, 정체·공사가 심할 때만 2단계 1회 추가. 평소 경로 브리핑은 5회로 끝난다.
-- 신선도 안의 결과는 재사용한다. 근거 안내·후속 질문에서 `highway_plan_route`·`highway_compare_routes`를 다시 부르지 않는다.
+- 신선도 안의 결과는 재사용한다. 조회 시각은 처음 조회한 때 그대로 두고, 도착 시각만 지금 출발로 다시 계산한다. 근거 안내·후속 질문에서 `highway_plan_route`·`highway_compare_routes`를 다시 부르지 않는다.
 - 경로 위로 좁혀 요청하고, 문장에 쓰는 값만 추린다.
 
 ## 사용 시 유의점

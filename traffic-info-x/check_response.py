@@ -28,6 +28,7 @@ NO_CAUSE = "확인된 사고나 공사는 없습니다."
 ACCIDENT = re.compile(r"^경로에 (.+)(?:이|가) 있(?:습니다|으나 위치는 확인되지 않았습니다)\.$")      # 사고 문장. 총평(HEAD)과 구별한다
 ACCIDENT_KIND = r"(사고|고장차|낙하물|통제)"
 HAZARD_KIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간은|제설 작업 구간은"
+UNSURE = re.compile(r"^(?:출발지|도착지|\S+에서 \S+로 갈아타는 곳) 부근 \S+(?: \S+)?의 (?:눈길|살얼음|안개|강풍|빗길|침수|제설 작업)도 확인이 필요합니다\.$")
 HAZARD = re.compile(rf"^(?:{HAZARD_KIND}) .+입니다\.$")      # 안전 문장. 공사와 섞지 않는다
 ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
 ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."
@@ -162,10 +163,11 @@ def _is_seg(x):
 _HAZ = ("안전", False, lambda x: bool(HAZARD.match(x)))
 _ACC = ("사고", False, _is_accident)
 _BAT = ("배터리", False, lambda x: bool(BATTERY.match(x)))
-SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, ("구간", True, _is_seg), _ACC,
+_CHK = ("확인 필요", False, lambda x: bool(UNSURE.match(x)))
+SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, _CHK, ("구간", True, _is_seg), _ACC,
                ("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA3.match(x))), _BAT]
 NEARBY_ORDER = [("날씨", True, _is_weather), ("구간", True, _is_seg), ("범위", True, lambda x: x == NEARBY_S3)]
-LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, ("총평", False, lambda x: bool(HEAD.match(x))),
+LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, _CHK, ("총평", False, lambda x: bool(HEAD.match(x))),
               ("구간", True, _is_seg), _ACC, ("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))),
               ("개요", False, lambda x: x == OVERVIEW_NONE or bool(OVERVIEW.match(x) and re.search(r"킬로미터|원", x))),
               ("충전", False, lambda x: bool(CHARGE.match(x) or BATTERY.match(x)))]
@@ -243,7 +245,7 @@ def check(text: str, mode: str) -> list:
             errs.append("총평이 구간 문장을 되풀이함 (빠진 항목이 있을 때만 말함)")
         # 지연과 대안 제안 조건 A는 말에서 줄인 개수가 아니라 총평의 전체 개수로 본다(SKILL.md 3-D)
         jam, slow, cons = max(jam, cnt["정체"]), max(slow, cnt["서행"]), max(cons, cnt["공사"])
-    if got.get("사고") == NO_CAUSE and (cons or "안전" in got):
+    if got.get("사고") == NO_CAUSE and (cons or "안전" in got or "확인 필요" in got):
         errs.append("공사나 안전 정보를 말한 뒤에 '확인된 사고나 공사는 없습니다'라고 함")
 
     n_min = None
@@ -263,7 +265,7 @@ def check(text: str, mode: str) -> list:
             errs.append("ETA 지연 30분 초과")
         if long_form and n_min < LONG_MIN:
             errs.append(f"장거리 형식은 예상 {LONG_MIN}분 이상일 때만 사용")
-        if not long_form and n_min >= LONG_MIN and (known or "안전" in got or "사고" in got):
+        if not long_form and n_min >= LONG_MIN and (known or "안전" in got or "확인 필요" in got or "사고" in got):
             errs.append(f"예상 {LONG_MIN}분 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저) 필요")
     base_text = " ".join(sents)
 
@@ -354,8 +356,8 @@ def check_screen(md: str) -> list:
             errs.append("줄 사이에 빈 줄이 없으면 붙어 보임")
     if re.search(r"^#|<[a-z]", md, re.M):
         errs.append("제목(#)이나 HTML 사용")
-    if not re.search(r"(오전|오후) \d{1,2}시(?: \d{1,2}분)? 기준", blocks[-1]) and "무렵 도착" in blocks[0]:
-        errs.append("마지막 줄에 기준 시각 없음")
+    if not re.match(r"(?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 조회|조회 시각 미확인)", blocks[-1]):
+        errs.append("마지막 줄에 자료를 조회한 시각 없음")
     return errs + [f"금지 표현: {f}" for f in FORBIDDEN if f in md]
 
 

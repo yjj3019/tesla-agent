@@ -1,0 +1,348 @@
+{
+ "name": "charge_known_soc",
+ "about": "real_mokpo_gwangmyeong_snow와 같은 결과에서 사용자가 '배터리 64퍼센트'라고 말한 경우(충전 정류장 값은 예시용). 잔량과 함께 충전 정류장을 말한다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T07:57:00+09:00",
+  "originName": "목포역",
+  "destName": "광명역",
+  "weatherOrigin": {
+   "tempC": -5,
+   "sky": "눈",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "weatherDest": {
+   "tempC": -10,
+   "sky": "맑음",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 326.8,
+    "driveMin": 207,
+    "totalMin": 230,
+    "chargingMin": 17.9,
+    "tollWon": 17800,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 83,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 18.5,
+   "chargingStops": [
+    {
+     "id": "SGMAC045",
+     "name": "군산휴게소",
+     "route": "서해안선",
+     "direction": "서울",
+     "km": 155.5,
+     "arrivalSoc": 36,
+     "departureSoc": 65,
+     "chargeMin": 17.9,
+     "lat": 36.01924,
+     "lng": 126.79734
+    }
+   ],
+   "stops": [
+    {
+     "id": "ME178024",
+     "name": "함평천지",
+     "route": "서해안선",
+     "direction": "서울",
+     "km": 45.8
+    },
+    {
+     "id": "ST601527",
+     "name": "화성휴게소",
+     "route": "서해안선",
+     "direction": "서울",
+     "km": 293.1
+    }
+   ],
+   "stopsTotal": 21,
+   "signJams": {
+    "collectedAt": "2026-12-27T07:56",
+    "items": []
+   },
+   "events": [
+    {
+     "type": "사고",
+     "severity": "CRITICAL",
+     "road": "서해안선",
+     "text": "(2차로) 승용 관련 사고처리중",
+     "startedAt": "2026-12-27T07:46",
+     "direction": "서울방향",
+     "point": "줄포(95.1K)",
+     "blockedLanes": [
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(차로교대) 제설 작업중",
+     "startedAt": "2026-12-25T20:56",
+     "direction": "서울방향",
+     "point": "영광(59.7K)-군산(146K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T15:11",
+     "direction": "서울방향",
+     "point": "일로부근(4K)-영광(58K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(차로교대) 제설 작업중",
+     "startedAt": "2026-12-25T14:07",
+     "direction": "서울방향",
+     "point": "군산(146K)-홍성(224K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "고창담양선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T13:11",
+     "direction": "담양방향",
+     "point": "고창분기점(0K)-대덕분기점(42K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "severity": "NORMAL",
+     "road": "서해안선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T14:33",
+     "direction": "서울방향",
+     "point": "일로부근(4K)-영광(58.4K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "severity": "NORMAL",
+     "road": "서해안선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T14:20",
+     "direction": "서울방향",
+     "point": "영광(60K)-군산(146K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "severity": "NORMAL",
+     "road": "서해안선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T11:49",
+     "direction": "서울방향",
+     "point": "군산(146K)-홍성(224K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    }
+   ],
+   "cameras": {
+    "total": 22,
+    "items": [
+     {
+      "km": 16.4,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 상행 7.8k(목포→서울)",
+      "lat": 34.86896,
+      "lng": 126.49157
+     },
+     {
+      "km": 31.9,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 상행 23.1k(목포→서울)",
+      "lat": 35.00538,
+      "lng": 126.49263
+     },
+     {
+      "km": 94.7,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 목포기점 86.0K 상 시점 【전북고창】(목포→서울)",
+      "lat": 35.51901,
+      "lng": 126.68553
+     },
+     {
+      "km": 109.7,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 목포기점 101.0K 상 종점 【전북부안】(목포→서울)",
+      "lat": 35.64732,
+      "lng": 126.7182
+     },
+     {
+      "km": 180.1,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서천공주고속도로",
+      "place": "서천공주고속도로21.85km",
+      "lat": 36.23181,
+      "lng": 126.7835,
+      "maybeOpposite": true
+     },
+     {
+      "km": 220.9,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서부내륙고속도로",
+      "place": "서부내륙고속도로 부여방향 1,2차로 종점",
+      "lat": 36.5675,
+      "lng": 126.77549
+     },
+     {
+      "km": 279.8,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "(목포→서울)",
+      "lat": 37.02642,
+      "lng": 126.87523
+     },
+     {
+      "km": 303.5,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 312.0km 1,2차로 종점",
+      "lat": 37.23419,
+      "lng": 126.87947
+     },
+     {
+      "km": 318,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 326.5km 종점 1,2차로",
+      "lat": 37.3478,
+      "lng": 126.85979
+     }
+    ]
+   },
+   "trafficCoveragePct": 83.2,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-27T07:56:00+09:00",
+  "congestion": {
+   "total": 0,
+   "items": [],
+   "measuredAt": null,
+   "checkedAt": "2026-12-27T07:56"
+  },
+  "events": {
+   "total": 9,
+   "items": [
+    {
+     "type": "사고",
+     "severity": "CRITICAL",
+     "road": "서해안선",
+     "text": "(2차로) 승용 관련 사고처리중",
+     "startedAt": "2026-12-27T07:46",
+     "direction": "서울방향",
+     "point": "줄포(95.1K)",
+     "blockedLanes": [
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 35.60012,
+     "lng": 126.69621
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "고창담양선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T13:11",
+     "direction": "담양방향",
+     "point": "고창분기점(0K)-대덕분기점(42K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 35.41722,
+     "lng": 126.65322
+    }
+   ],
+   "checkedAt": "2026-12-27T07:54"
+  },
+  "vehicleSoc": 64
+ },
+ "expect": {
+  "format": "long",
+  "contains": [
+   "출발 잔량 64퍼센트 기준 충전 권장 정류장은 군산휴게소"
+  ],
+  "absent": [
+   "80퍼센트"
+  ],
+  "screenContains": [
+   "🔋 충전 권장: 군산휴게소",
+   "출발 잔량 64% 기준"
+  ]
+ }
+}
