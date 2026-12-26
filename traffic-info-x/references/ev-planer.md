@@ -43,7 +43,7 @@
 | 구간 (route) | `highway_get_congestion` 구간 중 `road`가 경로 노선인 것만 | 느린 구간부터, 정체 먼저. 3문장은 최대 3개, 장거리는 정체 5·서행 3 |
 | 구간 (nearby) | `highway_get_local_traffic` 구간 | 같은 규칙 |
 | 안전 | `highway_plan_route`의 `events` 중 제설 작업·눈길·살얼음·안개·강풍·빗길·침수 | 공사와 섞지 않는다. 이어진 구간은 합친다(SKILL.md 2-5b) |
-| 확인 필요 | 위 안전 정보 중 경로 노선에 없는 고속도로의 것. 좌표는 `highway_get_events`에서 찾는다 | 출발지·도착지 부근, 고속도로가 바뀌는 사이만, 노선 둘까지(SKILL.md 2-5b) |
+| 확인 필요 | 위 안전 정보 중 경로 노선에 없는 고속도로의 것. 좌표는 `highway_get_events`에서 찾는다 | 앞뒤가 같은 고속도로로 확인된 것만 버리고 나머지는 알린다. 이름은 둘까지, 화면에는 `외 N개 노선`(SKILL.md 2-5b) |
 | 사고 | `highway_plan_route`의 `events`(경로와 진행 방향에 맞춘 것). 수집 상태는 `highway_get_events`의 `checkedAt`·`dataWarning` | 진행 중인 것만, 장거리는 최대 3개 |
 | 배터리 경고 | `highway_plan_route`의 `feasible`, `arrivalSoc`, `chargingStops[0].name` | SKILL.md 3절 배터리 경고 |
 | 경로 개요 (장거리, 선택) | `highway_plan_route`의 경로 도로·거리·통행료 | 있는 값만. 없으면 그 부분을 뺀다 |

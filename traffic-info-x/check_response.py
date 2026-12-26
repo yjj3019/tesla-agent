@@ -334,8 +334,12 @@ def _proposal_errors(p, mode, jam, cons, base_text, n_min):
 TIME_BAR = "🟥🟨🟩⬜"
 
 
-def check_screen(md: str) -> list:
-    """앱 화면 형식(SKILL.md 3-F) 검사: 결론이 첫 줄, 표는 세 칸·여덟 줄까지, 막대는 네모 10개."""
+SCREEN_CHECK = re.compile(r"^🔎 확인 필요: (?:없음|.+의 \S+ \S+.*\. 지나는 길인지는 확인되지 않았습니다\.)$")
+
+
+def check_screen(md: str, decisions: dict = None) -> list:
+    """앱 화면 형식(SKILL.md 3-F) 검사: 결론이 첫 줄, 표는 세 칸·여덟 줄까지, 막대는 네모 10개.
+    decisions(엔진 판단)를 주면 안전 정보의 도로가 표나 🔎 줄에 빠짐없이 있는지도 본다."""
     errs = []
     blocks = md.strip().split("\n\n")
     if not re.match(rf"^\*\*🚗 {DUR} ~ {DUR}(?: · (?:오전|오후) \d{{1,2}}시(?: \d{{1,2}}분)? 무렵 도착)?\*\*$", blocks[0]):
@@ -354,6 +358,29 @@ def check_screen(md: str) -> list:
             errs.append(f"막대는 네모 10개 (현재 {n})")
         if not b.startswith("|") and "\n" in b:
             errs.append("줄 사이에 빈 줄이 없으면 붙어 보임")
+    checks = [b for b in blocks if b.startswith("🔎")]
+    if len(checks) != 1 or not SCREEN_CHECK.match(checks[0]):
+        errs.append("🔎 확인 필요 줄이 없거나 형식이 다름 (해당이 없으면 '없음')")
+    pending = bool(checks) and not checks[0].endswith(": 없음")
+    if "✅" in md and (rows or pending):
+        errs.append("표나 확인 필요 항목이 있는데 '없습니다' 줄(✅)을 씀")
+    if "🚦" in md and re.search(r"^\| 🔴|^\| 🟠|✅|❔ 정체", md, re.M):
+        errs.append("정체 목록 줄(🚦)이 표·✅·❔와 어긋남")
+    if decisions:
+        line, table = checks[0] if checks else "", "\n".join(rows)
+        stem = lambda r: re.sub(r"(?:고속도로|선)$", "", r)          # 호남선, 호남고속도로 어느 쪽으로 적어도 같은 도로다
+        want = decisions.get("unsureRoads", [])               # 둘까지 쓰고, 더 있으면 몇 개인지 밝힌다
+        missing = [r for r in want if stem(r) not in line]
+        if len(want) - len(missing) < min(2, len(want)) or (missing and f"외 {len(missing)}개 노선" not in line):
+            errs.append(f"🔎 줄에 빠진 노선: {', '.join(missing)}")
+        errs += [f"표에 {r} 안전 정보 없음" for r in decisions.get("hazardRoads", [])
+                 if not any(stem(r) in x and re.search(r"눈길|살얼음|안개|강풍|빗길|침수|제설", x) for x in table.splitlines())]
+        if pending and not decisions.get("unsureRoads"):
+            errs.append("확인 필요 항목이 없는데 씀")
+        if "🚦" in md and not decisions.get("segmentsKnown"):
+            errs.append("정체 목록을 확인하지 못했는데 없다고 함")
+        if decisions.get("segmentsKnown") and not re.search(r"^\| (?:🔴|🟠)|^🚦|^✅", md, re.M):
+            errs.append("정체 목록을 확인했는데 결과를 쓰지 않음")
     if re.search(r"^#|<[a-z]", md, re.M):
         errs.append("제목(#)이나 HTML 사용")
     if not re.match(r"(?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 조회|조회 시각 미확인)", blocks[-1]):

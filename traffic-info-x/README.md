@@ -93,7 +93,7 @@ python3 engine.py evals/fixtures/long_jam_accident_proposal.json --json
 - Segment-grade priority: **ev planer > navigation colors > public sites > X**. On conflict the worse grade wins.
 - Segment grades are used only within **30 minutes** (20 minutes when the result carries a `dataWarning`); incidents and roadwork are used when the feed was collected within **60 minutes** and their expected end has not passed. Unknown timestamps are dropped.
 - When the congestion list is unusable, the briefing says so first (`정체 정보는 확인되지 않았고 …`), so roadwork alone does not sound like a clear road. The message-sign jams the server already matched to the route and direction (`signJams` in the plan) are then spoken as `전광판에는 …`.
-- Snow clearing arrives from the tool as roadwork but is never called roadwork. It is spoken first as a safety sentence together with snow, black ice, fog and strong wind. Snow or ice on an expressway the route may or may not use is reported separately as `확인 필요`, only near the start, the destination or a change of expressway.
+- Snow clearing arrives from the tool as roadwork but is never called roadwork. It is spoken first as a safety sentence together with snow, black ice, fog and strong wind. Snow or ice on an expressway the route may or may not use is reported separately as `확인 필요`. The screen format always has that line and says `없음` (none) when nothing applies.
 - Charging stops and battery warnings appear only when you state the charge or the car provides it.
 - The time on the screen format is when the data was fetched, not when the answer was written; reused results keep it.
 - The congestion list has no coordinates, so a zone counts as on-route only when its `road` matches a road of the planned route (speed-camera and charging-stop roads). Adjacent zones are merged and the opposite direction of the same stretch is spoken once.
@@ -149,6 +149,8 @@ The same values at a glance. The bar shows how much of the route is flowing, and
 | --- | --- | --- |
 | ⚠️ 눈길 | 서해안고속도로 일로 → 홍성 | 제설 작업 중 |
 | 💥 사고 | 서해안고속도로 줄포 부근 | 2차로 |
+
+🔎 확인 필요: 없음
 
 🌡️ 출발 눈 -5°C · 도착 맑음 -10°C
 

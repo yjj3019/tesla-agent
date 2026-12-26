@@ -65,7 +65,8 @@ def _unit():
     gp = {"cameras": {"items": [{"road": r, "km": k, "lat": 37 - k / 100, "lng": 127.0} for r, k in (("A선", 30), ("A선", 60), ("B선", 100), ("시내로", 3), ("시내로", 130))]}}
     zone = lambda k, lng=127.0: (engine.gap_zone(gp, {"A": "A선", "B": "B선"}, 37 - k / 100, lng) or [None])[0]
     cases += [(zone(5), "출발지 부근"), (zone(128), "도착지 부근"), (zone(100, 127.02), "도착지 부근"), (zone(62), "A선에서 B선으로 갈아타는 곳 부근"),
-              (zone(5, 127.3), None), (engine.gap_zone({"cameras": {"items": [{"road": "A선", "km": k, "lat": 37 - k / 100, "lng": 127.0} for k in (10, 40, 70)]}}, {"A": "A선"}, 36.6, 127.0), None)]
+              (zone(5, 127.3), "경로 부근"), (engine.gap_zone(gp, {"A": "A선", "B": "B선"}, None, None), ("경로 부근", None)), (engine.gap_zone({"cameras": {"items": [{"road": "A선", "km": k, "lat": 37 - k / 100, "lng": 127.0} for k in (10, 40, 70)]}}, {"A": "A선"}, 36.6, 127.0), None),
+              (engine.gap_zone({"cameras": {"items": [{"road": "A선", "km": k, "lat": 37 - k / 100, "lng": 127.0} for k in (10, 40, 70)]}}, {"A": "A선"}, 36.6, 127.3), None)]
     # 막대는 늘 열 칸이고, 정체가 1% 이상이면 보인다
     bar = lambda good, bad, cover: engine.traffic_bar({"route": {"smoothPct": good, "congestedPct": bad}, "trafficCoveragePct": cover})
     cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None)]
@@ -97,7 +98,7 @@ def _fixture(path):
             errs.append(f"{name}: '{s}'가 들어감")
     screen = out.get("screen") or ""
     if out["mode"] == "route" and dec.get("N") is not None:
-        errs += [f"{name}: 화면 {e}" for e in check_response.check_screen(screen)]
+        errs += [f"{name}: 화면 {e}" for e in check_response.check_screen(screen, dec)]
     errs += [f"{name}: 화면에 '{s}' 없음" for s in exp.get("screenContains", []) if s not in screen]
     errs += [f"{name}: 화면에 '{s}'가 들어감" for s in exp.get("screenAbsent", []) if s in screen]
     for k in ("jam", "slow", "work", "vmsJam", "hazard", "unsure"):

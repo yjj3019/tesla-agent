@@ -1,0 +1,368 @@
+{
+ "name": "real_three_unsure_roads",
+ "about": "실제 응답(2026-12-27 08:47, 강진군청→평택역, 일부 생략. 정체 목록은 08:41에 받은 08:24 자료). 확인 필요 노선이 셋이다. 이름은 둘만 쓰고 나머지는 수를 밝힌다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T08:47:00+09:00",
+  "originName": "강진군청",
+  "destName": "평택역",
+  "weatherOrigin": {
+   "tempC": -8.1,
+   "sky": "맑음",
+   "issuedAt": "2026-12-27T08:00",
+   "kind": "관측",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "weatherDest": {
+   "tempC": -9.8,
+   "sky": "맑음",
+   "issuedAt": "2026-12-27T08:00",
+   "kind": "관측",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 303.4,
+    "driveMin": 217,
+    "totalMin": 230,
+    "chargingMin": 7.2,
+    "tollWon": 15500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 54,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 21.1,
+   "chargingStops": [
+    {
+     "id": "TE000172",
+     "name": "정안휴게소",
+     "direction": "천안방향",
+     "km": 244.6,
+     "arrivalSoc": 17.5,
+     "departureSoc": 35,
+     "chargeMin": 7.2,
+     "lat": 36.5686,
+     "lng": 127.1143
+    }
+   ],
+   "stops": [
+    {
+     "id": "KP005444",
+     "name": "백양사",
+     "route": "호남선",
+     "direction": "천안",
+     "km": 100
+    }
+   ],
+   "stopsTotal": 11,
+   "signJams": {
+    "collectedAt": "2026-12-27T08:47",
+    "items": []
+   },
+   "events": [
+    {
+     "type": "공사",
+     "road": "광주외곽순환선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T20:08",
+     "direction": "남광산방향",
+     "point": "남장성분기점(9.7K)-남광산(0K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "road": "강진광주선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T19:45",
+     "direction": "광주방향",
+     "point": "강진분기점(0K)-남광주부근(51.3K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "road": "호남선",
+     "text": "(차로교대) 제설 예비 살포 작업중",
+     "startedAt": "2026-12-25T14:39",
+     "direction": "천안방향",
+     "point": "내장산(121K)-전주(171K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "road": "남해선(영암-순천)",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T13:36",
+     "direction": "순천방향",
+     "point": "강진(19.5K)-순천종점(107K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도43호선",
+     "startedAt": "2026-11-11T00:00",
+     "expectedEnd": "2027-07-29T00:00",
+     "direction": "종점 방향",
+     "sources": [
+      "국토부"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "호남선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T17:14",
+     "direction": "천안방향",
+     "point": "내장산(121K)-전주(170K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "강진광주선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T15:36",
+     "direction": "광주방향",
+     "point": "강진분기점(0K)-남광주부근(51.3K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "광주외곽순환선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-25T14:18",
+     "direction": "남광산방향",
+     "point": "남장성분기점(9.7K)-남광산(0K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    }
+   ],
+   "cameras": {
+    "total": 9,
+    "items": [
+     {
+      "km": 4.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "녹색로",
+      "place": "화전교차로부근(강진→성전)",
+      "lat": 34.65171,
+      "lng": 126.73082
+     },
+     {
+      "km": 73.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "제2순환로",
+      "place": "유덕IC → 산월IC",
+      "lat": 35.18138,
+      "lng": 126.83276
+     },
+     {
+      "km": 105.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 하행 111.8K 종점(정읍→순천)",
+      "lat": 35.43691,
+      "lng": 126.80715,
+      "maybeOpposite": true
+     },
+     {
+      "km": 120.5,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 순천기점 127.0K 상 종점【전북정읍】(광주→대전)",
+      "lat": 35.56659,
+      "lng": 126.82627
+     },
+     {
+      "km": 143.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 순천기점 149.8K 상【전북김제】(광주→대전)",
+      "lat": 35.72032,
+      "lng": 126.97541
+     },
+     {
+      "km": 170.5,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "호남고속도로",
+      "place": "호남고속도로 순천기점 177.1K 상 1,2차로 시점【전북익산】(전주→논산)",
+      "lat": 35.93833,
+      "lng": 127.08319
+     },
+     {
+      "km": 205.4,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "천안논산고속도로",
+      "place": "천안방향 1,2차로 시점",
+      "lat": 36.23027,
+      "lng": 127.05525
+     },
+     {
+      "km": 262.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "천안논산고속도로",
+      "place": "천안논산고속도로 268.8km",
+      "lat": 36.71985,
+      "lng": 127.13249
+     },
+     {
+      "km": 276.8,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "세종평택로",
+      "place": "현충교차로전방",
+      "lat": 36.79934,
+      "lng": 127.04235
+     }
+    ]
+   },
+   "trafficCoveragePct": 54.5,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-27T08:47:00+09:00",
+  "congestion": {
+   "total": 2,
+   "items": [
+    {
+     "section": "삼척IC-근덕IC",
+     "road": "동해선(삼척-속초)",
+     "direction": "기점 방향",
+     "speedKmh": 1,
+     "trafficAmount": 2
+    },
+    {
+     "section": "안영IC-산내JC",
+     "road": "대전남부선",
+     "direction": "종점 방향",
+     "speedKmh": 27,
+     "trafficAmount": 2
+    }
+   ],
+   "measuredAt": "2026-12-27T08:24",
+   "checkedAt": "2026-12-27T08:40"
+  },
+  "events": {
+   "total": 149,
+   "nextOffset": 50,
+   "items": [
+    {
+     "type": "공사",
+     "road": "광주외곽순환선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T20:08",
+     "direction": "남광산방향",
+     "point": "남장성분기점(9.7K)-남광산(0K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 35.18479,
+     "lng": 126.74784
+    },
+    {
+     "type": "공사",
+     "road": "강진광주선",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T19:45",
+     "direction": "광주방향",
+     "point": "강진분기점(0K)-남광주부근(51.3K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 34.70369,
+     "lng": 126.74981
+    },
+    {
+     "type": "공사",
+     "road": "남해선(영암-순천)",
+     "text": "(1,2차로) 제설 작업중",
+     "startedAt": "2026-12-25T13:36",
+     "direction": "순천방향",
+     "point": "강진(19.5K)-순천종점(107K)",
+     "blockedLanes": [
+      1,
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 34.69751,
+     "lng": 126.71474
+    }
+   ],
+   "checkedAt": "2026-12-27T08:40"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "hazard": 1,
+  "unsure": 3,
+  "screenContains": [
+   "🔎 확인 필요: 출발지 부근의 강진광주선 눈길·제설, 광주외곽순환선 눈길·제설 외 1개 노선. 지나는"
+  ],
+  "screenAbsent": [
+   "✅",
+   "🔋"
+  ],
+  "absent": [
+   "개 노선",
+   "남해선"
+  ],
+  "contains": [
+   "출발지 부근 강진광주선과 광주외곽순환선의 눈길도"
+  ]
+ }
+}

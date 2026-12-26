@@ -38,7 +38,7 @@ SYL_PER_SEC = 5.5             # 낭독 시간 추정(simulate.py와 같은 가�
 PAUSE_SEC = 0.4
 BUDGET_SEC = {"short": 15, "long": 35}
 LIMITS = {"short": 3, "long_jam": 5, "long_slow": 3, "long_work": 3, "cause": 3, "vms": 3, "hazard": 2, "unsure": 2}
-UNSURE_KM = 10                # 지나는지 모르는 노선의 눈길: 경로 기준점에서 이 거리 안만 본다
+UNSURE_KM = 10                # 지나는지 모르는 노선의 눈길: 경로 기준점에서 이보다 멀면 자리를 말하지 않는다
 ACCIDENT_KO = {"사고": "사고", "고장차량": "고장차", "낙하물": "낙하물", "통제": "통제"}      # 도구의 type → 말할 이름
 # 노면·기상 위험. 공사·사고가 아니라 안전 정보로 따로 말한다(문구에서 찾고, 위에서부터 먼저 맞는 것)
 HAZARDS = (("살얼음", r"살얼음|결빙|빙판|블랙\s*아이스"), ("눈길", r"눈길|적설|강설|대설|폭설"), ("안개", r"안개"),
@@ -729,34 +729,36 @@ def hazard_sentence(hazards):
     return text or None
 
 
+NEAR_ROUTE = "경로 부근"       # 서버가 경로 옆이라고 했으나 어디쯤인지는 모르는 자리
+
+
 def gap_zone(plan, roads, lat, lng):
-    """경로가 어느 고속도로를 타는지 모르는 자리인지. (말할 자리, 출발점부터 킬로미터) 또는 None.
+    """경로가 어느 고속도로를 타는지 모르는 자리인지. (말할 자리, 출발점부터 킬로미터) 또는 None(관계없음이 확인됨).
+    좌표가 없거나 기준점에서 멀어 자리를 모르면 관계없다고 볼 수 없으므로 '경로 부근'이다.
     모르는 자리는 출발지~첫 고속도로, 마지막 고속도로~도착지, 서로 다른 고속도로로 바뀌는 사이다.
     앞뒤가 같은 고속도로면 그 길을 계속 달리는 것이라, 그 옆에서 만나는 노선은 관계없다."""
     if lat is None or lng is None:
-        return None
+        return NEAR_ROUTE, None
     cams = ((plan or {}).get("cameras") or {}).get("items") or []        # 반대 방향 의심 카메라도 어느 도로인지는 알려 준다
     rest = (plan or {}).get("chargingStops") or []
     known = sorted((x["km"], road_key(x.get("road") or x.get("route"))) for x in cams + rest
                    if x.get("km") is not None and road_key(x.get("road") or x.get("route")) in roads)
     near = min(((_km((lat, lng), (x["lat"], x["lng"])), x["km"]) for x in cams + rest
                 if None not in (x.get("km"), x.get("lat"), x.get("lng"))), default=None)
-    if not known or not near or near[0] > UNSURE_KM:
-        return None
+    if not known or not near:
+        return NEAR_ROUTE, None
     at = near[1]
-    if at <= known[0][0]:
-        return "출발지 부근", at
-    if at >= known[-1][0]:
-        return "도착지 부근", at
-    for (a, ka), (b, kb) in zip(known, known[1:]):
-        if ka != kb and a <= at <= b:
-            return f"{roads[ka]}에서 {roads[kb]}{josa_ro(roads[kb])} 갈아타는 곳 부근", at
-    return None
+    change = [f"{roads[ka]}에서 {roads[kb]}{josa_ro(roads[kb])} 갈아타는 곳 부근"
+              for (a, ka), (b, kb) in zip(known, known[1:]) if ka != kb and a <= at <= b]
+    zone = "출발지 부근" if at <= known[0][0] else "도착지 부근" if at >= known[-1][0] else change[0] if change else None
+    if zone and near[0] > UNSURE_KM:          # 관계없다고는 못 하지만 어디쯤인지 말하기에는 멀다
+        return NEAR_ROUTE, None
+    return zone and (zone, at)
 
 
 def unsure_hazards(plan, events, now, roads, observed_at):
     """서버가 경로 옆이라고 준 눈길·살얼음·제설 중, 지나는 노선인지 확인되지 않은 고속도로의 것 → [{road, kind, work, zone}].
-    적힌 방향은 믿지 않는다(양방향 일을 한 방향으로만 적는 일이 있다). 좌표가 없거나 관계없는 자리면 버린다."""
+    적힌 방향은 믿지 않는다(양방향 일을 한 방향으로만 적는 일이 있다). 앞뒤가 같은 고속도로라 관계없음이 확인된 것만 버린다."""
     names = {road_key(e.get("road")): spoken(e.get("road")) for e in events
              if _expressway(e.get("road")) and road_key(e.get("road")) not in roads}
     out = {}
@@ -765,17 +767,20 @@ def unsure_hazards(plan, events, now, roads, observed_at):
             out.setdefault(h["key"], set()).add(h["kind"])
     rows = []
     for k, kinds in out.items():
-        spots = [z for z in (gap_zone(plan, roads, e.get("lat"), e.get("lng")) for e in events if road_key(e.get("road")) == k) if z]
+        spots = [gap_zone(plan, roads, e.get("lat"), e.get("lng")) for e in events if road_key(e.get("road")) == k]
+        spots = [z for z in spots if z is None or z[1] is not None] or [(NEAR_ROUTE, None)]     # 자리를 아는 항목이 하나라도 있으면 그것으로 본다
+        spots = [z for z in spots if z]
         if spots:
-            zone, at = min(spots, key=lambda z: z[1])
+            zone, at = min(spots, key=lambda z: (z[1] is None, z[1]))
             rows.append({"road": names[k], "kind": next((n for n, _ in HAZARDS if n in kinds), "제설"), "work": "제설" in kinds,
                          "zone": zone, "at": at})
-    return sorted(rows, key=lambda x: x["at"])[:LIMITS["unsure"]]
+    return sorted(rows, key=lambda x: (x["kind"] == "제설", x["at"] is None, x["at"] or 0))     # 눈길이 있는 노선 먼저, 그다음 지나는 순서
 
 
 def unsure_sentence(rows):
-    """'출발지 부근 광주외곽순환선과 무안광주선의 눈길도 확인이 필요합니다.' 한 문장, 한 자리만."""
-    rows = [x for x in rows if x["zone"] == rows[0]["zone"]]
+    """'출발지 부근 광주외곽순환선과 무안광주선의 눈길도 확인이 필요합니다.' 한 문장, 한 자리만. 자리를 모르는 것은 화면에만 쓴다."""
+    rows = [x for x in rows if x["at"] is not None]
+    rows = [x for x in rows if (x["zone"], x["kind"]) == (rows[0]["zone"], rows[0]["kind"])]     # 제설만 있는 노선을 눈길이라고 하지 않는다
     if not rows:
         return None
     a = rows[0]["road"]
@@ -1174,6 +1179,7 @@ def _brief_route(bundle, now, w1, fallback):
                       "routeRoads": sorted(roads), "mainRoad": main,
                       "jam": len(jams), "slow": len(slows), "work": len(works), "accident": len(accidents),
                       "vmsJam": len(signs), "hazard": len(hazards), "unsure": len(unsure),
+                      "hazardRoads": list(dict.fromkeys(h["road"] for h in hazards)), "unsureRoads": [x["road"] for x in unsure],
                       "dropped": dropped, "segmentsKnown": seg_known,
                       "segmentsComplete": covered, "routeDirections": route_dirs(bundle), "alternative": alt_reasons,
                       "readSecs": round(read_secs([x for x in sents if not x.endswith("?")]), 1)},
@@ -1235,7 +1241,7 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, hazards,
     route = (plan or {}).get("route") or {}
     ov_parts = []
     if route.get("distanceKm"):
-        ov_parts.append(f"거리는 약 {int(round(route['distanceKm']))}킬로미터")
+        ov_parts.append(f"거리는 약 {int(route['distanceKm'] + 0.5)}킬로미터")
     if route.get("tollWon"):
         ov_parts.append(f"통행료는 약 {int(route['tollWon']):,}원")
     overview = ("이고 ".join(ov_parts) + "입니다.") if ov_parts else None
@@ -1319,7 +1325,7 @@ def screen_view(bundle, now, n_min, m_min, jams, signs, slows, works, accidents,
     head = f"**🚗 {fmt_dur(n_min)} ~ {fmt_dur(m_min)}" + (f" · {fmt_clock(arrival(now, n_min))} 무렵 도착" if now else "") + "**"
     info = [f"{origin} → {dest}" if origin else f"{dest}까지"] if dest else []
     if route.get("distanceKm"):
-        info.append(f"{int(round(route['distanceKm']))}km")
+        info.append(f"{int(route['distanceKm'] + 0.5)}km")
     if route.get("tollWon"):
         info.append(f"통행료 {int(route['tollWon']):,}원")
 
@@ -1332,15 +1338,18 @@ def screen_view(bundle, now, n_min, m_min, jams, signs, slows, works, accidents,
     more, rows = len(rows) - SCREEN_ROWS, rows[:SCREEN_ROWS]
     wide = 3 if any(x[2] for x in rows) else 2          # 내용 칸이 모두 비면 두 칸으로 줄인다
     table = "\n".join("| " + " | ".join(x[:wide]) + " |" for x in [("구분", "위치", "내용"), ("---",) * 3] + rows)
+    # '없습니다' 줄은 눈길이나 확인 필요가 하나라도 있으면 쓰지 않는다. 안전하다는 말로 들린다(2026-12-27 실제 답변)
+    clear = seg_known and not rows and not unsure
     if not rows:
-        table = f"✅ 고속도로에 확인된 {'정체, 사고, 공사가' if ev_ok else '정체가'} 없습니다." if seg_known else None
+        table = f"✅ 고속도로에 확인된 {'정체, 사고, 공사가' if ev_ok else '정체가'} 없습니다." if clear else None
 
-    check = None
+    check = "🔎 확인 필요: 없음"          # 늘 쓰는 줄이다. 빼먹은 것과 없는 것을 구별한다
     if unsure:
-        zones = list(dict.fromkeys(x["zone"] for x in unsure))
-        named = [f"{z}의 " + ", ".join(f"{x['road']} {x['kind']}{'·제설' if x['work'] and x['kind'] != '제설' else ''}" for x in unsure if x["zone"] == z)
+        shown, rest = unsure[:LIMITS["unsure"]], len(unsure) - LIMITS["unsure"]
+        zones = list(dict.fromkeys(x["zone"] for x in shown))
+        named = [f"{z}의 " + ", ".join(f"{x['road']} {x['kind']}{'·제설' if x['work'] and x['kind'] != '제설' else ''}" for x in shown if x["zone"] == z)
                  for z in zones]
-        check = f"🔎 확인 필요: {', '.join(named)}. 지나는 길인지는 확인되지 않았습니다."
+        check = f"🔎 확인 필요: {', '.join(named)}{f' 외 {rest}개 노선' if rest > 0 else ''}. 지나는 길인지는 확인되지 않았습니다."
 
     weather = [f"{k} {_screen_text(v)}" for k, v in (("출발", weather_phrase(bundle.get("weatherOrigin"))),
                                                     ("도착", weather_phrase(bundle.get("weatherDest")))) if v]
@@ -1348,6 +1357,10 @@ def screen_view(bundle, now, n_min, m_min, jams, signs, slows, works, accidents,
     unknown = [] if seg_known else ["정체 구간 목록은 확인되지 않아 전광판 안내를 썼습니다." if signs else "정체 구간 목록은 확인되지 않았습니다."]
     if not ev_ok and not accidents:
         unknown.append(CAUSE_UNKNOWN)
+    jam_line = None                       # 표에 정체가 없는데 목록은 정상이면, 언제 자료로 없다고 하는지 밝힌다
+    if seg_known and not clear and not jams and not slows:
+        at = min((t for t in (parse_time(r.get("measuredAt"))[0] for _, r in congestion_sources(bundle) if _ok(r)) if t), default=None)
+        jam_line = "🚦 고속도로 정체·서행: 확인된 구간 없음" + (f" ({fmt_clock(at)} 자료)" if at else "")
     offer = None
     if proposal:
         toll = f" · 통행료 +{proposal['tollDiff']:,}원" if proposal["tollDiff"] > 0 else ""
@@ -1363,7 +1376,7 @@ def screen_view(bundle, now, n_min, m_min, jams, signs, slows, works, accidents,
               "🌡️ " + (" · ".join(weather) or FALLBACK_WEATHER),
               "🪫 " + _screen_text(battery) if battery else
               f"🔋 충전 권장: {spoken(stop['name'])} · {int(round(stop['km']))}km 앞 (출발 잔량 {int(round(bundle['vehicleSoc']))}% 기준)" if stop else None,
-              "❔ " + " ".join(unknown) if unknown else None, offer, " · ".join(foot)]
+              jam_line, "❔ " + " ".join(unknown) if unknown else None, offer, " · ".join(foot)]
     return "\n\n".join(x for x in blocks if x)         # 빈 줄이 없으면 한 줄로 붙어 보인다
 
 
