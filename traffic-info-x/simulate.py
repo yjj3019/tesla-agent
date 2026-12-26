@@ -53,8 +53,12 @@ def _seg(s):
 def _head(s):
     it = [f"{k} {len(v)}곳" for k, v in (("정체", s["jams"]), ("서행", s["slows"]), ("공사", s["works"])) if v]
     if not it:
-        return "경로에 정체, 서행, 공사 구간은 없습니다."
+        return "고속도로에는 정체나 서행 구간이 없습니다."
     return "경로에 " + (it[0] if len(it) == 1 else ", ".join(it[:-1]) + "과 " + it[-1]) + "이 있습니다." if len(it) > 1 else f"경로에 {it[0]}이 있습니다."
+
+
+def _seg_any(s):
+    return bool(s["jams"] or s["slows"] or s["works"])
 
 
 def _prop(s):
@@ -89,15 +93,16 @@ def fmt_rich(s):  # 현행 6~7문장
 
 
 def fmt_priority(s):
-    """채택안: 90분 미만은 3문장 그대로, 장거리는 소요를 먼저, 위험도순으로 말하고
+    """채택안: 90분 미만은 3문장 그대로, 장거리는 소요를 먼저, 위험도순으로, 같은 구간은 한 번만 말하고
     낭독 예산(BUDGET)을 넘으면 경로 개요 → 도착지 날씨 → 충전 권장 순으로 뺀다."""
     if s["mode"] == "nearby" or s.get("fail") or s["N"] < 90 or "dw" not in s:
         return fmt_compact3(s) + _prop(s)
-    head = f"예상 {s['dur']}에서 {s['dur_m']} 걸리고 도착은 {s['arrive']} 무렵입니다. {_head(s)} {_seg(s)} "
-    head += ("원인은 " + ", ".join(s["causes"]) + "입니다." if s["causes"] else "확인된 사고나 공사는 없습니다.")
+    head = f"예상 {s['dur']}에서 {s['dur_m']} 걸리고 도착은 {s['arrive']} 무렵입니다. " + (_seg(s) if _seg_any(s) else _head(s))
+    accidents = [re.sub(r"의 (사고|고장차|낙하물)$", r" \1", c) for c in s["causes"] if not c.endswith("공사")]
+    head += f" 경로에 {', '.join(accidents)}가 있습니다." if accidents else "" if s["works"] else " 확인된 사고나 공사는 없습니다."
     parts = {"w2": f"날씨는 {s['w']}이고 {josa(s['dest'])} {s['dw']}입니다.", "w1": f"날씨는 {s['w']}입니다.",
              "ov": f"거리는 약 {s['dist']}킬로미터이고 통행료는 약 {s['toll']:,}원입니다.",
-             "ch": f"충전 권장 정류장은 {s['charge'][0]}이고 현재 위치에서 약 {s['charge'][1]}킬로미터입니다." if s.get("charge") else ""}
+             "ch": f"출발 잔량 60퍼센트 기준 충전 권장 정류장은 {s['charge'][0]}이고 현재 위치에서 약 {s['charge'][1]}킬로미터입니다." if s.get("charge") else ""}
     keep = ["ov", "w2", "ch"]
     while True:
         w = "w2" if "w2" in keep else "w1"
@@ -123,7 +128,7 @@ def facts(s):
     for w in s["works"]:
         f.setdefault("work", []).append(w)
     if s["causes"]:
-        f["cause"] = s["causes"]
+        f["cause"] = [re.sub("의 (사고|공사)$", "", c) for c in s["causes"]]
     if s.get("dw"):
         f["dest_weather"] = (s["dest"],)
     if s.get("dist"):

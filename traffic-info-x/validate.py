@@ -23,7 +23,8 @@ GONE = ("ev_get_data_coverage", "highway_get_rest_area_details", "system_get_sou
 
 def run() -> list:
     errs = []
-    for doc in ("SKILL.md", "references/ev-planer.md", "references/engine.md", "references/details.md", "references/examples.md"):
+    for doc in ("SKILL.md", "references/ev-planer.md", "references/engine.md", "references/details.md", "references/examples.md",
+                "references/vms-fallback.md"):
         text = (D / doc).read_text(encoding="utf-8")
         errs += [f"{doc}에 없어진 이름: {x}" for x in GONE if x in text]
     md = (D / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -40,7 +41,7 @@ def run() -> list:
     if len(fm.get("description", "")) > 1024:
         errs.append("description 1024자 초과")
     for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md", "references/engine.md",
-                "references/grok-integration.md", "references/examples.md"):
+                "references/grok-integration.md", "references/examples.md", "references/vms-fallback.md"):
         if not (D / ref).exists():
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
@@ -49,6 +50,8 @@ def run() -> list:
         errs.append("공개 사이트·X 폴백 절차(SKILL.md 2-4a, sources.md 조회 방법) 없음")
     if "2-4b" not in md or "/brief" not in md:
         errs.append("공개 요약 주소 폴백(SKILL.md 2-4b, /brief) 없음")
+    if "```example-screen" not in md or "signJams" not in md:
+        errs.append("화면 형식(SKILL.md 3-F)이나 signJams 규칙(2-5a) 없음")
     if "```worksheet" not in md:
         errs.append("SKILL.md에 작업표(worksheet) 블록 없음")
     for tool in TOOLS:
@@ -65,7 +68,7 @@ def run() -> list:
             errs.append("forbidden 블록 비어 있음")
         import engine
         for k in ("LONG_MIN", "MIN_SAVE_MIN", "MIN_SAVE_RATIO", "FALLBACK_WEATHER", "FALLBACK_ETA",
-                  "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE", "ALT_NONE", "ALT_UNKNOWN"):
+                  "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE", "HEAD_NONE", "ALT_NONE", "ALT_UNKNOWN"):
             if getattr(engine, k) != getattr(check_response, k):
                 errs.append(f"engine.py와 check_response.py의 {k} 값이 다름")
         if not engine.JAM_UNKNOWN.startswith(check_response.JAM_UNKNOWN):

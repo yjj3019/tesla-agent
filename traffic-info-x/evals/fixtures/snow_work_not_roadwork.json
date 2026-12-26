@@ -1,0 +1,265 @@
+{
+ "name": "snow_work_not_roadwork",
+ "about": "실제 제설 항목(2026-12-27)에 반대 차로 공사와 진행 방향 공사를 더한 값. 제설만 있으면 제설 작업 구간으로 말하고, 목포방향 공사는 버린다. 잔량을 모르므로 충전 정류장을 말하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T07:58:00+09:00",
+  "originName": "목포역",
+  "destName": "광명역",
+  "weatherOrigin": {
+   "tempC": -5,
+   "sky": "눈",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "weatherDest": {
+   "tempC": -10,
+   "sky": "맑음",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 326.8,
+    "driveMin": 207,
+    "totalMin": 230,
+    "chargingMin": 17.9,
+    "tollWon": 17800,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 83,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 18.5,
+   "chargingStops": [
+    {
+     "id": "SGMAC045",
+     "name": "군산휴게소",
+     "route": "서해안선",
+     "direction": "서울",
+     "km": 155.5,
+     "arrivalSoc": 36,
+     "departureSoc": 65,
+     "chargeMin": 17.9,
+     "lat": 36.01924,
+     "lng": 126.79734
+    }
+   ],
+   "stops": [
+    {
+     "id": "ME178024",
+     "name": "함평천지",
+     "route": "서해안선",
+     "direction": "서울",
+     "km": 45.8
+    },
+    {
+     "id": "ST601527",
+     "name": "화성휴게소",
+     "route": "서해안선",
+     "direction": "서울",
+     "km": 293.1
+    }
+   ],
+   "stopsTotal": 21,
+   "signJams": {
+    "collectedAt": "2026-12-27T07:56",
+    "items": []
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(차로교대) 제설 작업중",
+     "startedAt": "2026-12-25T14:07",
+     "direction": "서울방향",
+     "point": "군산(146K)-홍성(224K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(1차로) 도로보수 공사중",
+     "startedAt": "2026-12-27T06:00",
+     "direction": "목포방향",
+     "point": "매송(311K)-비봉(305K)",
+     "blockedLanes": [
+      1
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(1차로) 도로보수 공사중",
+     "startedAt": "2026-12-27T06:00",
+     "direction": "서울방향",
+     "point": "비봉(305K)-매송(311K)",
+     "blockedLanes": [
+      1
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ]
+    }
+   ],
+   "cameras": {
+    "total": 22,
+    "items": [
+     {
+      "km": 16.4,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 상행 7.8k(목포→서울)",
+      "lat": 34.86896,
+      "lng": 126.49157
+     },
+     {
+      "km": 31.9,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 상행 23.1k(목포→서울)",
+      "lat": 35.00538,
+      "lng": 126.49263
+     },
+     {
+      "km": 94.7,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 목포기점 86.0K 상 시점 【전북고창】(목포→서울)",
+      "lat": 35.51901,
+      "lng": 126.68553
+     },
+     {
+      "km": 109.7,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 목포기점 101.0K 상 종점 【전북부안】(목포→서울)",
+      "lat": 35.64732,
+      "lng": 126.7182
+     },
+     {
+      "km": 180.1,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서천공주고속도로",
+      "place": "서천공주고속도로21.85km",
+      "lat": 36.23181,
+      "lng": 126.7835,
+      "maybeOpposite": true
+     },
+     {
+      "km": 220.9,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서부내륙고속도로",
+      "place": "서부내륙고속도로 부여방향 1,2차로 종점",
+      "lat": 36.5675,
+      "lng": 126.77549
+     },
+     {
+      "km": 279.8,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "(목포→서울)",
+      "lat": 37.02642,
+      "lng": 126.87523
+     },
+     {
+      "km": 303.5,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 312.0km 1,2차로 종점",
+      "lat": 37.23419,
+      "lng": 126.87947
+     },
+     {
+      "km": 318,
+      "limitKmh": 110,
+      "type": "과속",
+      "road": "서해안고속도로",
+      "place": "서해안고속도로 326.5km 종점 1,2차로",
+      "lat": 37.3478,
+      "lng": 126.85979
+     }
+    ]
+   },
+   "trafficCoveragePct": 83.2,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-27T07:56:00+09:00",
+  "congestion": {
+   "total": 12,
+   "items": [],
+   "measuredAt": "2026-12-27T06:17",
+   "dataWarning": "정체 구간 원천이 멈춰 99분 전 자료입니다."
+  },
+  "events": {
+   "total": 9,
+   "items": [
+    {
+     "type": "사고",
+     "severity": "CRITICAL",
+     "road": "서해안선",
+     "text": "(2차로) 승용 관련 사고처리중",
+     "startedAt": "2026-12-27T07:46",
+     "direction": "서울방향",
+     "point": "줄포(95.1K)",
+     "blockedLanes": [
+      2
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "lat": 35.60012,
+     "lng": 126.69621
+    }
+   ],
+   "checkedAt": "2026-12-27T07:54"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "work": 1,
+  "hazard": 1,
+  "contains": [
+   "제설 작업 구간은 서해안고속도로 군산에서 홍성 구간입니다",
+   "정체 정보는 확인되지 않았고 공사 구간은 서해안고속도로 비봉에서 매송 구간"
+  ],
+  "absent": [
+   "매송에서 비봉",
+   "충전 권장",
+   "원인은"
+  ],
+  "nextCalls": [
+   "highway_compare_routes"
+  ],
+  "screenAbsent": [
+   "🔋"
+  ]
+ }
+}

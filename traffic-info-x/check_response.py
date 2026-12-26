@@ -15,7 +15,7 @@ def _block(name):
 
 FORBIDDEN = _block("forbidden")
 MODES = ("route", "nearby", "alt")
-LONG_MIN = 90                      # 분. 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저, 5~7문장)
+LONG_MIN = 90                      # 분. 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저)
 FALLBACK_WEATHER = "날씨는 확인되지 않았습니다."
 FALLBACK_SEG = {"route": "정체 정보는 확인되지 않았습니다.",
                 "nearby": "주변 구간 정보는 확인되지 않았습니다."}
@@ -25,7 +25,10 @@ MIN_SAVE_MIN = 10                  # 대안 제안: 최소 단축 시간(분)
 MIN_SAVE_RATIO = 0.05              # 대안 제안: 최소 단축 비율
 NEARBY_S3 = "주변 5킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
-CAUSE_ACCIDENT = re.compile(r"원인은 [^.]*(사고|고장차|낙하물)")      # NO_CAUSE의 '사고'는 세지 않는다
+ACCIDENT = re.compile(r"^경로에 (.+)(?:이|가) 있(?:습니다|으나 위치는 확인되지 않았습니다)\.$")      # 사고 문장. 총평(HEAD)과 구별한다
+ACCIDENT_KIND = r"(사고|고장차|낙하물|통제)"
+HAZARD_KIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간은|제설 작업 구간은"
+HAZARD = re.compile(rf"^(?:{HAZARD_KIND}) .+입니다\.$")      # 안전 문장. 공사와 섞지 않는다
 ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
 ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."
 MARKUP = re.compile(r"[*#`•\U0001F300-\U0001FAFF☀-➿]|^\s*(-|\d+[.)])\s", re.M)
@@ -38,16 +41,16 @@ WEATHER = re.compile(rf"^날씨는 \S+( \S+)* {TEMP}입니다\.$")
 WEATHER2 = re.compile(rf"^날씨는 .+ {TEMP}이고 \S+(?:은|는) .+ {TEMP}입니다\.$")
 ETA3 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸립니다\.$")
 ETA5 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸리고 도착은 (?:오전|오후) \d{{1,2}}시(?: \d{{1,2}}분)? 무렵입니다\.$")
-HEAD = re.compile(r"^(?:정체 정보는 확인되지 않았고 )?경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
+HEAD = re.compile(r"^경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
 JAM_UNKNOWN = "정체 정보는 확인되지 않았"      # 정체 목록을 쓸 수 없을 때(낡음·실패·노선 모름)
 VMS = re.compile(r"전광판에는 (.+?) 정체가 안내되어 있(?:고 |습니다\.)")   # 전광판 문구로 확인한 정체
-HEAD_NONE = "경로에 정체, 서행, 공사 구간은 없습니다."
+HEAD_NONE = "고속도로에는 정체나 서행 구간이 없습니다."
 OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
 OVERVIEW_NONE = "경로 거리와 통행료는 확인되지 않았습니다."
-CAUSE_NONE2 = "원인은 확인되지 않았습니다."
+CAUSE_NONE2 = "사고 정보는 확인되지 않았습니다."
 BATTERY = re.compile(r"^(?:현재 잔량으로는 목적지까지 갈 수 (?:없어 .+에서 충전이 필요합니다|없습니다)|"
                      r"도착 예상 잔량이 \d+퍼센트로 낮아 .+에서 충전을 권장합니다)\.$")
-CHARGE = re.compile(r"^충전 권장 정류장은 .+이고 현재 위치에서 약 \d+킬로미터입니다\.$")
+CHARGE = re.compile(r"^출발 잔량 \d+퍼센트 기준 충전 권장 정류장은 .+이고 현재 위치에서 약 \d+킬로미터입니다\.$")
 LOC = re.compile(r"나들목|분기점|부근|터널|대교|구간|방향")
 PROPOSAL = re.compile(rf"^경로 비교 결과 (.+)로 가면 약 ({DUR}) 빨라(?:지고 통행료는 약 ([\d,]+)원 더 드는데|지는데) 경로를 바꿀까요\?$")
 EV1 = re.compile(r"^근거는 ev planer 경로 비교 결과이고 (?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 기준입니다\.$")
@@ -102,7 +105,7 @@ def _need_gap(jam, slow, cons, plain):
 
 def _seg_errors(s, mode):
     errs = []
-    if s == FALLBACK_SEG[mode]:
+    if s == FALLBACK_SEG[mode] or (mode == "route" and s == HEAD_NONE):
         return errs
     if s in FALLBACK_SEG.values():
         return ["다른 모드의 폴백 문장"]
@@ -142,6 +145,45 @@ def _split(s):
     return [x.strip() for x in re.findall(SENT, s)]
 
 
+def _is_weather(x):
+    return x == FALLBACK_WEATHER or bool(WEATHER.match(x))
+
+
+def _is_accident(x):
+    return x in (NO_CAUSE, CAUSE_NONE2) or bool(ACCIDENT.match(x) and re.search(ACCIDENT_KIND, x) and not HEAD.match(x))
+
+
+def _is_seg(x):
+    return x in (HEAD_NONE, *FALLBACK_SEG.values()) or bool(GOOD_ROAD.match(x) or VMS.search(x)) or (
+        not HAZARD.match(x) and bool(re.search(r"(정체|서행|공사) 구간은|정체|서행|원활", x)) and not HEAD.match(x))
+
+
+# (이름, 필수 여부, 판별). 이 순서로만 말한다(SKILL.md 3-A, 3-B)
+_HAZ = ("안전", False, lambda x: bool(HAZARD.match(x)))
+_ACC = ("사고", False, _is_accident)
+_BAT = ("배터리", False, lambda x: bool(BATTERY.match(x)))
+SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, ("구간", True, _is_seg), _ACC,
+               ("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA3.match(x))), _BAT]
+NEARBY_ORDER = [("날씨", True, _is_weather), ("구간", True, _is_seg), ("범위", True, lambda x: x == NEARBY_S3)]
+LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, ("총평", False, lambda x: bool(HEAD.match(x))),
+              ("구간", True, _is_seg), _ACC, ("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))),
+              ("개요", False, lambda x: x == OVERVIEW_NONE or bool(OVERVIEW.match(x) and re.search(r"킬로미터|원", x))),
+              ("충전", False, lambda x: bool(CHARGE.match(x) or BATTERY.match(x)))]
+
+
+def _slots(sents, order):
+    """문장을 순서대로 자리에 넣는다. (자리 → 문장, 넣지 못한 첫 문장)."""
+    got, i = {}, 0
+    for x in sents:
+        while i < len(order) and not order[i][2](x):
+            i += 1
+        if i == len(order):
+            return got, x
+        got[order[i][0]] = x
+        i += 1
+    return got, None
+
+
 def check(text: str, mode: str) -> list:
     """브리핑 검사. 위반 목록(빈 리스트면 통과). mode: route | nearby | alt."""
     if mode not in MODES:
@@ -159,115 +201,71 @@ def check(text: str, mode: str) -> list:
         sents = sents[:-1]
         if any(x.endswith("?") for x in sents):
             errs.append("물음표 문장은 마지막 제안 문장 1개뿐이어야 함")
-    # 배터리 경고(ev planer 계획이 도착 불가·낮은 잔량일 때): 짧은 형식의 4문장째로만 허용
-    if len(sents) == 4 and BATTERY.match(sents[3]):
-        if mode != "route":
-            errs.append("배터리 경고는 route 모드에서만 가능")
-        sents = sents[:3]
     if NO_SOURCE in sents:
         if mode != "route" or proposal or len(sents) != 2 or sents[1] != NO_SOURCE:
             errs.append(f"정보원 없음 형식은 route 2문장(날씨 문장 + '{NO_SOURCE}')만 가능")
         elif not (sents[0] == FALLBACK_WEATHER or WEATHER.match(sents[0])):
             errs.append("1문장 형식 위반 (날씨는 [상태] 섭씨 [영하 ]N도입니다.)")
         return errs
-    if len(sents) not in (3, 5, 6, 7):
-        errs.append(f"문장 수 {len(sents)} (3, 장거리 5~7, 대안 제안 시 +1)")
+    long_form = bool(sents) and sents[0].startswith("예상")
+    if long_form and mode != "route":
+        errs.append("nearby는 장거리 형식을 쓰지 않음")
+        return errs
+    order = LONG_ORDER if long_form else NEARBY_ORDER if mode == "nearby" else SHORT_ORDER
+    got, extra = _slots(sents, order)
+    if extra:
+        errs.append(f"문장 순서나 형식 위반: {extra[:30]} (순서: {', '.join(x[0] for x in order)})")
+    missing = [name for name, need, _ in order if need and name not in got]
+    if missing:
+        errs.append(f"빠진 문장: {', '.join(missing)}")
+    if extra or missing:
         return errs
 
-    s1 = sents[0]
-    if len(sents) == 3 and not (s1 == FALLBACK_WEATHER or WEATHER.match(s1)):
-        errs.append("1문장 형식 위반 (날씨는 [상태] 섭씨 [영하 ]N도입니다.)")
-
-    n_min = None
-    jam = slow = cons = 0
-    if len(sents) == 3:
-        seg = sents[1]
-        errs += _seg_errors(seg, mode)
-        jam, slow, cons = _segments(seg)
-        if mode == "nearby":
-            if sents[2] != NEARBY_S3:
-                errs.append(f"nearby 3문장은 '{NEARBY_S3}'")
-        else:
-            m = ETA3.match(sents[2])
-            if sents[2] != FALLBACK_ETA and not m:
-                errs.append("3문장이 ETA 형식 아님")
-            if m:
-                n_min, mm = to_min(m.group(1)), to_min(m.group(2))
-                if mm < n_min:
-                    errs.append("ETA 범위 N > M")
-                elif seg != FALLBACK_SEG["route"]:
-                    need = _need_gap(jam, slow, cons, "원활" in seg)
-                    if mm - n_min < need:
-                        errs.append(f"ETA 지연 부족: 구간 문장 기준 M-N ≥ {need}분 필요 (현재 {mm - n_min})")
-                    if mm - n_min > 30:
-                        errs.append("ETA 지연 30분 초과")
-                    if n_min >= LONG_MIN:
-                        errs.append(f"예상 {LONG_MIN}분 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저, 5문장 이상) 필요")
-        base_text = " ".join(sents)
-    else:  # 장거리(결론 먼저): 소요, 총평, 구간, 원인, 날씨, [경로 개요], [충전 권장]. route 전용
-        if mode != "route":
-            errs.append("nearby는 장거리 형식을 쓰지 않음")
-            return errs
-        m = ETA5.match(sents[0]) or ETA3.match(sents[0])
-        if not m:
-            errs.append("1문장은 소요·도착 (예상 N에서 M 걸리고 도착은 … 무렵입니다.)")
-        arrive = re.search(r"도착은 (?:오전|오후) (\d{1,2})시(?: (\d{1,2})분)? 무렵", sents[0])
-        if arrive and (not 1 <= int(arrive.group(1)) <= 12 or int(arrive.group(2) or 0) % 5):
-            errs.append("도착 시각은 12시간제이고 분은 5분 단위 (SKILL.md 3-D)")
-        h = HEAD.match(sents[1])
-        unknown = sents[1].startswith(JAM_UNKNOWN)
-        if not h and sents[1] not in (HEAD_NONE, FALLBACK_SEG["route"]):
-            errs.append("2문장 총평 형식 위반 (경로에 정체 N곳과 서행 M곳이 있습니다.)")
-        seg = sents[2]
-        plain = bool(GOOD_ROAD.match(seg))
-        if unknown and plain:
-            errs.append("정체를 확인하지 못했는데 원활하다고 말함")
-        if VMS.search(seg) and not unknown:
-            errs.append("전광판 문구를 쓰면 총평에서 정체 정보를 확인하지 못했다고 말해야 함")
-        if not plain and not VMS.search(seg) and not re.search(r"(정체|서행|공사) 구간은", seg):
-            errs.append("3문장 구간 형식 위반")
-        if not _roads(seg):
-            errs.append("3문장에 도로명 없음")
-        ji, si, ci = _items(seg)
-        jam, slow, cons = len(ji), len(si), len(ci)
-        if jam > 5 or slow > 3:
-            errs.append("구간 개수 한도 초과 (정체 5, 서행 3)")
+    seg, head = got["구간"], HEAD.match(got.get("총평", ""))
+    errs += _seg_errors(seg, mode)
+    ji, si, ci = _items(seg)
+    jam, slow, cons = len(ji), len(si), len(ci)
+    if long_form:
+        if jam > 5 or slow > 3 or cons > 3:
+            errs.append("구간 개수 한도 초과 (정체 5, 서행 3, 공사 3)")
         for it in ji + si + ci:
             if not LOC.search(it):
                 errs.append(f"구간 항목에 위치(나들목·분기점·부근 등) 없음: {it}")
-        if h:
-            cnt = {"정체": 0, "서행": 0, "공사": 0}
-            for k, v in re.findall(r"(정체|서행|공사) (\d+)곳", h.group(1)):
-                cnt[k] = int(v)
-            if (cnt["정체"] < jam and not unknown) or cnt["서행"] < slow or cnt["공사"] < cons:
-                errs.append("총평의 곳 수가 구간 문장의 항목 수보다 적음")
-            # 지연과 대안 제안 조건 A는 말에서 줄인 개수가 아니라 총평의 전체 개수로 본다(SKILL.md 3-D)
-            jam, slow, cons = max(jam, cnt["정체"]), max(slow, cnt["서행"]), max(cons, cnt["공사"])
-        if sents[3] not in (NO_CAUSE, CAUSE_NONE2) and not (sents[3].startswith("원인은 ") and sents[3].endswith("입니다.")):
-            errs.append("4문장은 '원인은 …입니다.' 또는 확인된 사고나 공사는 없습니다.")
-        if not (sents[4] == FALLBACK_WEATHER or WEATHER.match(sents[4]) or WEATHER2.match(sents[4])):
-            errs.append("5문장 날씨 형식 위반 (날씨는 … 섭씨 N도이고 [목적지]는 … 섭씨 N도입니다.)")
-        rest = sents[5:]
-        if rest and OVERVIEW.match(rest[0]) and (re.search(r"킬로미터|원", rest[0]) or rest[0] == OVERVIEW_NONE):
-            rest = rest[1:]
-        elif rest and rest[0] == OVERVIEW_NONE:
-            rest = rest[1:]
-        if rest and (CHARGE.match(rest[0]) or BATTERY.match(rest[0])):
-            rest = rest[1:]
-        if rest:
-            errs.append(f"장거리 형식의 6~7문장은 [경로 개요(거리·통행료)], [충전 권장 또는 배터리 경고] 순서만 가능: {rest[0][:20]}")
-        if m:
-            n_min, mm = to_min(m.group(1)), to_min(m.group(2))
-            if mm < n_min:
-                errs.append("ETA 범위 N > M")
-            need = _need_gap(jam, slow, cons, plain)
-            if mm - n_min < need:
-                errs.append(f"ETA 지연 부족: 구간 문장 기준 M-N ≥ {need}분 필요 (현재 {mm - n_min})")
-            if mm - n_min > 30:
-                errs.append("ETA 지연 30분 초과")
-            if n_min < LONG_MIN:
-                errs.append(f"장거리 형식은 예상 {LONG_MIN}분 이상일 때만 사용")
-        base_text = " ".join(sents)
+    if re.search(r"제설|눈길|살얼음|결빙", ", ".join(ci)):
+        errs.append("제설·눈길은 공사가 아니라 안전 문장에서 말함")
+    if head:
+        cnt = {"정체": 0, "서행": 0, "공사": 0}
+        for k, v in re.findall(r"(정체|서행|공사) (\d+)곳", head.group(1)):
+            cnt[k] = int(v)
+        if (cnt["정체"] < jam and not VMS.search(seg)) or cnt["서행"] < slow or cnt["공사"] < cons:
+            errs.append("총평의 곳 수가 구간 문장의 항목 수보다 적음")
+        elif not VMS.search(seg) and (cnt["정체"], cnt["서행"], cnt["공사"]) == (jam, slow, cons):
+            errs.append("총평이 구간 문장을 되풀이함 (빠진 항목이 있을 때만 말함)")
+        # 지연과 대안 제안 조건 A는 말에서 줄인 개수가 아니라 총평의 전체 개수로 본다(SKILL.md 3-D)
+        jam, slow, cons = max(jam, cnt["정체"]), max(slow, cnt["서행"]), max(cons, cnt["공사"])
+    if got.get("사고") == NO_CAUSE and (cons or "안전" in got):
+        errs.append("공사나 안전 정보를 말한 뒤에 '확인된 사고나 공사는 없습니다'라고 함")
+
+    n_min = None
+    arrive = re.search(r"도착은 (?:오전|오후) (\d{1,2})시(?: (\d{1,2})분)? 무렵", got.get("소요", ""))
+    if arrive and (not 1 <= int(arrive.group(1)) <= 12 or int(arrive.group(2) or 0) % 5):
+        errs.append("도착 시각은 12시간제이고 분은 5분 단위 (SKILL.md 3-D)")
+    m = ETA5.match(got.get("소요", "")) or ETA3.match(got.get("소요", ""))
+    if m:
+        n_min, mm = to_min(m.group(1)), to_min(m.group(2))
+        known = seg != FALLBACK_SEG["route"]
+        need = _need_gap(jam, slow, cons + ("안전" in got), "원활" in seg or seg == HEAD_NONE)
+        if mm < n_min:
+            errs.append("ETA 범위 N > M")
+        elif known and mm - n_min < need:
+            errs.append(f"ETA 지연 부족: 구간 문장 기준 M-N ≥ {need}분 필요 (현재 {mm - n_min})")
+        if mm - n_min > 30:
+            errs.append("ETA 지연 30분 초과")
+        if long_form and n_min < LONG_MIN:
+            errs.append(f"장거리 형식은 예상 {LONG_MIN}분 이상일 때만 사용")
+        if not long_form and n_min >= LONG_MIN and (known or "안전" in got or "사고" in got):
+            errs.append(f"예상 {LONG_MIN}분 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저) 필요")
+    base_text = " ".join(sents)
 
     if proposal is not None:
         errs += _proposal_errors(proposal, mode, jam, cons, base_text, n_min)
@@ -314,7 +312,7 @@ def _proposal_errors(p, mode, jam, cons, base_text, n_min):
         errs.append("제안 문장 형식 위반 (경로 비교 결과 [대안]로 가면 약 [소요] 빨라지는데 경로를 바꿀까요?)")
         return errs
     # 7-1 A. 필요성
-    needed = jam >= 2 or cons >= 1 or (jam == 1 and CAUSE_ACCIDENT.search(base_text))
+    needed = jam >= 2 or cons >= 1 or (jam == 1 and re.search(rf"(원인은|경로에) [^.]*{ACCIDENT_KIND}", base_text.replace(NO_CAUSE, "")))
     if not needed:
         errs.append("제안 조건 A 미충족: 정체 2곳 이상, 정체 1곳+사고(고장차·낙하물 포함), 또는 공사 구간이 필요")
     # 7-1 C. 효과 (10분 이상, 5% 이상)
@@ -329,6 +327,36 @@ def _proposal_errors(p, mode, jam, cons, base_text, n_min):
         if save >= n_min:
             errs.append("단축 시간이 현재 소요 이상 (불가능한 수치)")
     return errs
+
+
+TIME_BAR = "🟥🟨🟩⬜"
+
+
+def check_screen(md: str) -> list:
+    """앱 화면 형식(SKILL.md 3-F) 검사: 결론이 첫 줄, 표는 세 칸·여덟 줄까지, 막대는 네모 10개."""
+    errs = []
+    blocks = md.strip().split("\n\n")
+    if not re.match(rf"^\*\*🚗 {DUR} ~ {DUR}(?: · (?:오전|오후) \d{{1,2}}시(?: \d{{1,2}}분)? 무렵 도착)?\*\*$", blocks[0]):
+        errs.append("첫 줄은 굵은 글씨의 소요와 도착")
+    rows = [x for x in md.splitlines() if x.startswith("|")]
+    if rows and len({x.count("|") for x in rows}) != 1:
+        errs.append("표의 칸 수가 줄마다 다름")
+    if rows and (rows[0].count("|") > 4 or len(rows) > 10):
+        errs.append("표는 세 칸, 여덟 줄까지")
+    for x in rows[2:]:
+        if re.search(r"공사", x.split("|")[1]) and re.search(r"제설|눈길|살얼음", x):
+            errs.append("제설·눈길을 공사로 적음")
+    for b in blocks:
+        n = sum(b.count(c) for c in TIME_BAR)
+        if n and n != 10:
+            errs.append(f"막대는 네모 10개 (현재 {n})")
+        if not b.startswith("|") and "\n" in b:
+            errs.append("줄 사이에 빈 줄이 없으면 붙어 보임")
+    if re.search(r"^#|<[a-z]", md, re.M):
+        errs.append("제목(#)이나 HTML 사용")
+    if not re.search(r"(오전|오후) \d{1,2}시(?: \d{1,2}분)? 기준", blocks[-1]) and "무렵 도착" in blocks[0]:
+        errs.append("마지막 줄에 기준 시각 없음")
+    return errs + [f"금지 표현: {f}" for f in FORBIDDEN if f in md]
 
 
 def check_evidence(text: str, proposal: str = None) -> list:

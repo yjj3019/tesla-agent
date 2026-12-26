@@ -6,7 +6,7 @@
 
 | 경로 | 내용 |
 |------|------|
-| [`traffic-info-x/`](traffic-info-x/README.ko.md) | 교통 음성 브리핑 스킬. `ev planer` 커넥터로 날씨·경로·정체·사고·충전 계획을 수집해 단거리는 3문장, 장거리는 소요를 먼저 말하는 5~7문장으로 말합니다. 판단 규칙은 `engine.py`로도 구현되어 있습니다. |
+| [`traffic-info-x/`](traffic-info-x/README.ko.md) | 교통 브리핑 스킬. `ev planer` 커넥터로 날씨·경로·정체·사고·충전 계획을 수집해 차에서는 짧은 음성 문장(장거리는 소요 먼저), Grok 앱에서는 표가 있는 화면 형식으로 답합니다. 판단 규칙은 `engine.py`로도 구현되어 있습니다. |
 | [`tesla-agent/`](tesla-agent/) | 교통 요청을 스킬로 연결하는 시스템 프롬프트(`AGENT.md`). |
 
 ## 설치

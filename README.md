@@ -6,7 +6,7 @@ Prompts and skills for **Tesla in-car Grok**. Grok only; other agents (Claude, C
 
 | Path | What |
 |------|------|
-| [`traffic-info-x/`](traffic-info-x/) | Voice traffic-briefing skill (Korean). Collects weather, route, congestion, incidents and the charging plan from the `ev planer` connector and speaks three sentences for short trips or five to seven ETA-first sentences for long ones. The decision rules are also implemented in `engine.py`. |
+| [`traffic-info-x/`](traffic-info-x/) | Traffic-briefing skill (Korean). Collects weather, route, congestion, incidents and the charging plan from the `ev planer` connector and answers with short spoken sentences in the car (ETA first on long trips) and with an at-a-glance table format in the Grok app. The decision rules are also implemented in `engine.py`. |
 | [`tesla-agent/`](tesla-agent/) | System prompt (`AGENT.md`) that routes traffic requests to the skill. |
 
 ## Install

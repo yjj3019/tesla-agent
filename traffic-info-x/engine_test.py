@@ -8,6 +8,7 @@ from pathlib import Path
 
 import check_response
 import engine
+import triggers
 
 D = Path(__file__).parent / "evals" / "fixtures"
 
@@ -51,6 +52,22 @@ def _unit():
     # 전광판 지명은 구간의 통과 지명과 맞을 때만: 서울요금소는 서울산이 아니다
     south = ("영천", "서울산", "양산", "구서")
     cases += [(engine._spot("서울 요금소", south), None), (engine._spot("양산쉼터", south), 2), (engine._spot("천안 휴게소", south), None)]
+    # 제설은 type이 공사로 와도 공사가 아니고, 기타로 온 눈길을 빠뜨리지 않는다
+    kind = lambda t, text: engine.event_kind({"type": t, "text": text})
+    cases += [(kind("공사", "(차로교대) 제설 작업중"), "제설"), (kind("공사", "(차로교대)예비살포 작업중"), "제설"), (kind("공사", "(1차로) 포장 공사"), "공사"),
+              (kind("기타", '"눈길"주의'), "눈길"), (kind("기타", '"도로살얼음" 주의'), "살얼음"), (kind("행사", "마라톤"), None)]
+    # 이어진 구간만 합치고, 떨어진 구간은 따로 둔다
+    snow = lambda *pts: [h["loc"] for h in engine.hazard_items(engine.event_items(
+        [{"type": "기타", "road": "서해안선", "text": "눈길 주의", "point": p} for p in pts], now, {engine.road_key("서해안선"): "서해안선"}, None))]
+    cases += [(snow("일로부근(4K)-영광(58K)", "영광(60K)-군산(146K)"), ["일로에서 군산 구간"]), (snow("송악(273K)-홍성(224K)", "홍성(224K)-군산(146K)"), ["송악에서 군산 구간"]),
+              (len(snow("일로(4K)-영광(58K)", "홍성(224K)-송악(273K)")), 2)]
+    # 막대는 늘 열 칸이고, 정체가 1% 이상이면 보인다
+    bar = lambda good, bad, cover: engine.traffic_bar({"route": {"smoothPct": good, "congestedPct": bad}, "trafficCoveragePct": cover})
+    cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None)]
+    # 화면은 글로 묻거나 화면을 달라고 할 때만. 차 안이거나 모르면 음성
+    out = triggers.choose_output
+    cases += [(out("경로 교통정보 요약해줘"), "voice"), (out("경로 교통정보 요약해줘", "typed"), "screen"), (out("화면으로 경로 교통정보 요약해줘"), "screen"),
+              (out("표로 경로 교통정보 요약해줘", "voice"), "voice"), (out("경로 교통정보 음성으로 요약해줘", "typed"), "voice")]
     for got, want in cases:
         if got != want:
             errs.append(f"unit: {got!r} != {want!r}")
@@ -73,7 +90,12 @@ def _fixture(path):
     for s in exp.get("absent", []):
         if s in out["text"]:
             errs.append(f"{name}: '{s}'가 들어감")
-    for k in ("jam", "slow", "work", "vmsJam"):
+    screen = out.get("screen") or ""
+    if out["mode"] == "route" and dec.get("N") is not None:
+        errs += [f"{name}: 화면 {e}" for e in check_response.check_screen(screen)]
+    errs += [f"{name}: 화면에 '{s}' 없음" for s in exp.get("screenContains", []) if s not in screen]
+    errs += [f"{name}: 화면에 '{s}'가 들어감" for s in exp.get("screenAbsent", []) if s in screen]
+    for k in ("jam", "slow", "work", "vmsJam", "hazard"):
         if k in exp and dec.get(k) != exp[k]:
             errs.append(f"{name}: {k} {dec.get(k)} != {exp[k]}")
     if "fallbackNeeded" in exp and sorted(out["fallbackNeeded"]) != sorted(exp["fallbackNeeded"]):
@@ -93,17 +115,18 @@ def _fixture(path):
         has = any(check_response.BATTERY.match(s) for s in out["sentences"])
         if has != exp["battery"]:
             errs.append(f"{name}: 배터리 경고 {has} != {exp['battery']}")
-    if out["format"] == "long" and dec["readSecs"] > engine.BUDGET_SEC["long"]:
+    if out["format"] == "long" and dec["readSecs"] > exp.get("maxSecs", engine.BUDGET_SEC["long"]):
         errs.append(f"{name}: 낭독 {dec['readSecs']}초 > 예산 {engine.BUDGET_SEC['long']}초")
     if engine.brief(f["bundle"]) != out:
         errs.append(f"{name}: 같은 입력에 다른 결과")
     return errs
 
 
+SCREEN_EXAMPLE = re.compile(r"```example-screen (\S+)\n(.*?)\n```", re.S)
 EXAMPLE = re.compile(r"```example (\S+)\n(.*?)\n```", re.S)
 FORMAT_KO = {"3-A": "short", "3-B": "long", "3-C": "alt"}
 SHEET_KEY = {"N": "N", "지연": "delay", "M": "M", "정체": "jam", "서행": "slow", "공사": "work",
-             "사고": "accident", "기준": "baseMin"}
+             "사고": "accident", "안전": "hazard", "기준": "baseMin"}
 
 
 def _examples():
@@ -136,19 +159,22 @@ def _examples():
                     continue
                 if got != want:
                     errs.append(f"{tag}: 작업표 {k}={v}, 엔진 {got}")
+        for name, body in SCREEN_EXAMPLE.findall(text):
+            if engine.brief(json.loads((D / f"{name}.json").read_text(encoding="utf-8"))["bundle"])["screen"] != body:
+                errs.append(f"{doc} 화면 예시 {name}: 엔진 결과와 다름")
     if seen < 5:
         errs.append(f"예시 블록이 {seen}개뿐(5개 이상 필요)")
     return errs
 
 
 def _tables():
-    """SKILL.md 2-5a의 지명표·분기점표·구간표 예가 엔진과 같은지 본다(Grok은 문서를, 엔진은 코드를 읽는다)."""
-    md = (D.parent.parent / "SKILL.md").read_text(encoding="utf-8")
+    """references/vms-fallback.md의 지명표·분기점표·구간표 예가 엔진과 같은지 본다(Grok은 문서를, 엔진은 코드를 읽는다)."""
+    md = (D.parent.parent / "references" / "vms-fallback.md").read_text(encoding="utf-8")
     block = lambda tag: re.search(rf"```{tag}[^\n]*\n(.*?)\n```", md, re.S).group(1)
     places = {k: tuple(v.split()) for k, v in re.findall(r"^(\S+?)\([^)]*\): (.+)$", block("places"), re.M)}
     junctions = {(a, b): n for a, b, n in re.findall(r"([가-힣\d]+)-([가-힣\d]+) ([가-힣]+)", block("junctions"))}
-    errs = [] if places == engine.ROAD_ORDER else ["SKILL.md places 표가 engine.ROAD_ORDER와 다름"]
-    errs += [] if junctions == engine.JUNCTIONS else ["SKILL.md junctions 표가 engine.JUNCTIONS와 다름"]
+    errs = [] if places == engine.ROAD_ORDER else ["vms-fallback.md places 표가 engine.ROAD_ORDER와 다름"]
+    errs += [] if junctions == engine.JUNCTIONS else ["vms-fallback.md junctions 표가 engine.JUNCTIONS와 다름"]
     errs += [f"분기점 {n}이 {k} 지명표에 없음" for (a, b), n in engine.JUNCTIONS.items() for k in (a, b)
              if k in engine.ROAD_ORDER and n not in engine.ROAD_ORDER[k]]
     name = re.search(r"```segments (\S+)", md).group(1)
@@ -157,7 +183,7 @@ def _tables():
     want = [f"{s['key']} {s['places'][0]}→{s['places'][-1]} {s['dir']}: {' '.join(s['places'])}"
             for s in engine.route_segments(b["plan"], roads, engine.route_dirs(b))]
     if [x for x in block("segments").splitlines() if not x.endswith("안 씀")] != want:
-        errs.append("SKILL.md segments 예가 엔진 구간과 다름")
+        errs.append("vms-fallback.md segments 예가 엔진 구간과 다름")
     return errs
 
 

@@ -1,0 +1,309 @@
+{
+ "name": "ice_wind_signs",
+ "about": "가상 값(실제 필드 형식). 살얼음과 강풍이 이어지고 일부만 제설한다. 낡은 정체 목록, substitute, 반대 차로 공사, 잔량을 모르는 충전 정류장은 쓰지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T08:10:00+09:00",
+  "originName": "강릉역",
+  "destName": "수원역",
+  "weatherOrigin": {
+   "tempC": -5,
+   "sky": "눈",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "weatherDest": {
+   "tempC": -10,
+   "sky": "맑음",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 203.4,
+    "driveMin": 152,
+    "totalMin": 230,
+    "chargingMin": 17.9,
+    "tollWon": 11300,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 78,
+    "congestedPct": 6
+   },
+   "feasible": true,
+   "arrivalSoc": 18.5,
+   "chargingStops": [
+    {
+     "id": "x",
+     "name": "횡성휴게소",
+     "route": "영동선",
+     "direction": "인천",
+     "km": 82.1,
+     "arrivalSoc": 40,
+     "departureSoc": 70
+    }
+   ],
+   "stops": [],
+   "stopsTotal": 21,
+   "signJams": {
+    "collectedAt": "2026-12-27T08:06",
+    "items": [
+     {
+      "road": "영동고속도로",
+      "direction": "인천방향",
+      "section": "둔내터널까지",
+      "fromKm": 70,
+      "toKm": 73,
+      "lengthKm": 3,
+      "lengthBasis": "문구",
+      "cause": "",
+      "signs": 2,
+      "text": "둔내터널까지 3km 정체"
+     },
+     {
+      "road": "영동고속도로",
+      "direction": "인천방향",
+      "section": "덕평(휴) → 양지",
+      "fromKm": 150,
+      "toKm": 158,
+      "lengthKm": 8,
+      "lengthBasis": "구간 거리",
+      "cause": "교통량 증가",
+      "signs": 3,
+      "text": "덕평(휴)-양지 정체 교통량 증가"
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "road": "영동선",
+     "text": "(차로교대) 제설 작업중",
+     "startedAt": "2026-12-27T05:10",
+     "direction": "인천방향",
+     "point": "대관령(198K)-진부(178K)",
+     "sources": [
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "영동선",
+     "text": "\"도로살얼음\" 주의",
+     "startedAt": "2026-12-27T05:10",
+     "direction": "인천방향",
+     "point": "대관령(198K)-진부(178K)",
+     "sources": [
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "영동선",
+     "text": "\"도로살얼음\" 주의",
+     "startedAt": "2026-12-27T05:10",
+     "direction": "인천방향",
+     "point": "진부(177K)-면온(162K)",
+     "sources": [
+      "도로공사"
+     ]
+    },
+    {
+     "type": "기타",
+     "road": "영동선",
+     "text": "\"강풍\"주의",
+     "startedAt": "2026-12-27T05:10",
+     "direction": "인천방향",
+     "point": "강릉(230K)-대관령(200K)",
+     "sources": [
+      "도로공사"
+     ]
+    },
+    {
+     "type": "공사",
+     "road": "영동선",
+     "text": "(1차로) 포장 보수 공사중",
+     "startedAt": "2026-12-27T05:10",
+     "direction": "강릉방향",
+     "point": "이천(75K)-호법(68K)",
+     "sources": [
+      "도로공사"
+     ],
+     "blockedLanes": [
+      1
+     ]
+    },
+    {
+     "type": "공사",
+     "road": "영동선",
+     "text": "(2차로) 포장 보수 공사중",
+     "startedAt": "2026-12-27T05:10",
+     "direction": "인천방향",
+     "point": "여주(88K)-이천(75K)",
+     "sources": [
+      "도로공사"
+     ],
+     "blockedLanes": [
+      2
+     ]
+    },
+    {
+     "type": "고장차량",
+     "road": "영동선",
+     "text": "(갓길) 화물차 고장",
+     "startedAt": "2026-12-27T05:10",
+     "direction": "인천방향",
+     "point": "문막(105K)",
+     "sources": [
+      "도로공사"
+     ]
+    }
+   ],
+   "cameras": {
+    "total": 5,
+    "items": [
+     {
+      "km": 14.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 인천방향 227k",
+      "lat": 37.72,
+      "lng": 128.78
+     },
+     {
+      "km": 60.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 174k",
+      "lat": 37.62,
+      "lng": 128.37
+     },
+     {
+      "km": 96,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 140k",
+      "lat": 37.43,
+      "lng": 128.0
+     },
+     {
+      "km": 141.5,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 95k",
+      "lat": 37.26,
+      "lng": 127.6
+     },
+     {
+      "km": 180.7,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "영동고속도로",
+      "place": "영동고속도로 55k",
+      "lat": 37.28,
+      "lng": 127.18
+     }
+    ]
+   },
+   "trafficCoveragePct": 91,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-27T08:09:00+09:00",
+  "congestion": {
+   "total": 84,
+   "items": [
+    {
+     "road": "영동선",
+     "direction": "기점 방향",
+     "section": "마성IC-용인IC",
+     "speedKmh": 22,
+     "trafficAmount": 120
+    }
+   ],
+   "measuredAt": "2026-12-27T06:17",
+   "checkedAt": null,
+   "dataWarning": "정체 구간 원천이 멈춰 113분 전 자료입니다.",
+   "substitute": {
+    "tmapObservedAt": "2026-12-27T08:05",
+    "total": {
+     "티맵": 10,
+     "전광판": 5
+    },
+    "items": [
+     {
+      "source": "전광판",
+      "section": "기흥 → 수원",
+      "road": "경부고속도로",
+      "direction": "서울방향",
+      "lengthKm": 4
+     }
+    ]
+   }
+  },
+  "events": {
+   "total": 3,
+   "items": [],
+   "checkedAt": "2026-12-27T08:08"
+  },
+  "compare": {
+   "alternatives": [
+    {
+     "label": "최적 우선",
+     "provider": "tmap",
+     "driveMin": 152,
+     "sameBasisMin": 152,
+     "distanceKm": 203.4,
+     "tollWon": 11300,
+     "congestedPct": 6
+    },
+    {
+     "label": "무료 우선",
+     "provider": "tmap",
+     "driveMin": 199,
+     "sameBasisMin": 199,
+     "distanceKm": 211,
+     "tollWon": 0,
+     "congestedPct": 9
+    }
+   ]
+  },
+  "compareAt": "2026-12-27T08:09:30+09:00"
+ },
+ "expect": {
+  "format": "long",
+  "vmsJam": 2,
+  "work": 1,
+  "hazard": 2,
+  "nextCalls": [],
+  "contains": [
+   "살얼음 주의 구간은 영동고속도로 대관령에서 면온 구간이고 제설 작업 중이며 강풍 주의 구간은 영동고속도로 강릉에서 대관령 구간입니다",
+   "여주에서 이천",
+   "덕평 휴게소에서 양지 구간 교통량 증가 정체",
+   "갓길 고장차"
+  ],
+  "absent": [
+   "호법",
+   "마성",
+   "기흥",
+   "8킬로미터",
+   "충전 권장"
+  ],
+  "screenContains": [
+   "❔"
+  ],
+  "screenAbsent": [
+   "🔋"
+  ],
+  "maxSecs": 42
+ }
+}

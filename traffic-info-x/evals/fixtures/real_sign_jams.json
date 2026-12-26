@@ -1,0 +1,241 @@
+{
+ "name": "real_sign_jams",
+ "about": "서버가 경로·방향까지 맞춰 준 전광판 정체(signJams, 2026-12-27 07:53, 서울역→대전역). 전광판 도구를 따로 부르지 않는다. 구간 거리는 정체 길이가 아니므로 말하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T07:55:00+09:00",
+  "destName": "대전역",
+  "weatherOrigin": {
+   "tempC": -14,
+   "sky": "맑음",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 163.6,
+    "driveMin": 124,
+    "totalMin": 124,
+    "chargingMin": 0,
+    "tollWon": 8600,
+    "provider": "tmap",
+    "smoothPct": 97,
+    "congestedPct": 2,
+    "trafficBasis": "지금 교통"
+   },
+   "feasible": true,
+   "arrivalSoc": 44.5,
+   "chargingStops": [],
+   "stops": [
+    {
+     "id": "s0",
+     "name": "서울만남휴게소",
+     "direction": "부산",
+     "km": 17.2
+    },
+    {
+     "id": "s1",
+     "name": "강천산휴게소",
+     "direction": "광주방향",
+     "km": 29.3
+    },
+    {
+     "id": "s2",
+     "name": "기흥",
+     "direction": "부산",
+     "km": 43.8
+    },
+    {
+     "id": "s3",
+     "name": "안성",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 70.4
+    },
+    {
+     "id": "s4",
+     "name": "천안호두",
+     "direction": "부산",
+     "km": 108.3
+    },
+    {
+     "id": "s5",
+     "name": "옥산",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 123.9
+    },
+    {
+     "id": "s6",
+     "name": "죽암휴게소",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 144.8
+    },
+    {
+     "id": "s7",
+     "name": "신탄진휴게소",
+     "direction": "국도부",
+     "km": 152
+    }
+   ],
+   "stopsTotal": 8,
+   "events": [],
+   "cameras": {
+    "total": 10,
+    "items": [
+     {
+      "km": 6.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "녹사평대로",
+      "place": "한강중교앞교차로",
+      "lat": 37.52559,
+      "lng": 126.99203
+     },
+     {
+      "km": 23.6,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 409.1km",
+      "lat": 37.4138,
+      "lng": 127.08607
+     },
+     {
+      "km": 42,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 390.6km 1차로",
+      "lat": 37.25185,
+      "lng": 127.1036
+     },
+     {
+      "km": 51.9,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로 380.6km",
+      "lat": 37.16583,
+      "lng": 127.09103
+     },
+     {
+      "km": 80.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로352.5km 부산방향 1,2차로시점",
+      "lat": 36.93421,
+      "lng": 127.18906
+     },
+     {
+      "km": 91.3,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "경부고속도로",
+      "place": "경부고속도로341.2km 부산방향 1,2차로종점",
+      "lat": 36.83665,
+      "lng": 127.17466
+     },
+     {
+      "km": 114,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "1번 경부고속도로",
+      "place": "경부고속도로 318.7K 서울방향 종점_1,2차로",
+      "lat": 36.72358,
+      "lng": 127.3238,
+      "maybeOpposite": true
+     },
+     {
+      "km": 133.2,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "1번 경부고속도로",
+      "place": "경부선 299.3K 부산방향 5차로 시점 (서울→부산)",
+      "lat": 36.58986,
+      "lng": 127.42605
+     },
+     {
+      "km": 149.1,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "1번 경부고속도로",
+      "place": "1,2차로 종점",
+      "lat": 36.45365,
+      "lng": 127.41701
+     },
+     {
+      "km": 162.5,
+      "limitKmh": 100,
+      "type": "과속",
+      "road": "동대전로",
+      "place": "목양장로교회 앞",
+      "lat": 36.34805,
+      "lng": 127.444
+     }
+    ]
+   },
+   "trafficCoveragePct": 99,
+   "departure": "now",
+   "signJams": {
+    "collectedAt": "2026-12-27T07:53",
+    "items": [
+     {
+      "road": "경부고속도로",
+      "direction": "부산방향",
+      "section": "신갈(분) → 기흥",
+      "fromKm": 37,
+      "toKm": 44.5,
+      "lengthKm": 7.5,
+      "lengthBasis": "구간 거리",
+      "cause": "교통량 증가",
+      "signs": 2,
+      "text": "신갈(분)-기흥 정체 교통량 증가"
+     }
+    ]
+   }
+  },
+  "planAt": "2026-12-27T07:53:00+09:00",
+  "congestion": {
+   "total": 84,
+   "items": [],
+   "measuredAt": "2026-12-27T06:17",
+   "dataWarning": "정체 구간 원천이 멈춰 96분 전 자료입니다."
+  },
+  "events": {
+   "total": 0,
+   "items": [],
+   "checkedAt": "2026-12-27T07:52"
+  },
+  "originName": "서울역",
+  "weatherDest": {
+   "tempC": -9,
+   "sky": "맑음",
+   "windMs": 1,
+   "issuedAt": "2026-12-27T05:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T08:00"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "vmsJam": 1,
+  "nextCalls": [],
+  "contains": [
+   "정체 정보는 확인되지 않았고 전광판에는 교통량 증가로 경부고속도로 신갈 분기점에서 기흥 구간 정체가 안내되어 있습니다"
+  ],
+  "absent": [
+   "킬로미터 정체",
+   "원활"
+  ],
+  "screenContains": [
+   "전광판",
+   "정체 구간 목록은 확인되지 않아"
+  ]
+ }
+}

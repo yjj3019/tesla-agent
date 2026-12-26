@@ -14,12 +14,25 @@
 | 커넥터(차량) | Gmail, Google Calendar, Outlook, Google Drive를 휴대폰이나 컴퓨터의 Grok 앱에서 연결하면 차에서도 쓴다. 소프트웨어 2026.26 이상, Grok 계정 로그인이 필요하고 Grok Bot은 SuperGrok 구독이 필요하다 | Tesla 지원 페이지 |
 | 커넥터(Grok 일반) | 직접 만든 MCP 서버를 `Custom`으로 URL을 넣어 연결할 수 있다. 서버는 공용 인터넷에서 접근 가능해야 한다. 차량 언급은 없다 | Grok 커넥터 문서 |
 
+### 1-1. 화면에 무엇이 보이는가 (2026-12-27 확인)
+
+| 항목 | 내용 | 출처 |
+|------|------|------|
+| 스킬이 도는 곳 | Grok Skills는 grok.com, iOS, Android에서 쓴다고 발표됐다. 차량과 음성 모드는 언급이 없다 | Grok Skills 발표 |
+| Markdown | 제목, 목록, 굵은 글씨, 코드, 링크를 데스크톱과 iOS의 Grok Bot 답변에 그려 준다고 운영진이 답했다 | Cursor 포럼의 Grok Bot 글 2026-08-20 |
+| 표(iOS) | 표를 그려 주지만 칸 너비가 똑같이 나뉘고, 서너 칸을 넘으면 낱말 중간에서 줄이 바뀐다 | Cursor 포럼의 Grok Bot 글 2026-09-04 |
+| 차량 | 음성으로 묻고 답한다고만 적혀 있다. 화면에 글이나 표가 나오는지, 스킬이 도는지는 적혀 있지 않다 | Tesla 지원 페이지 |
+
+그래서 화면 형식은 세 칸 표, 이모지, 굵은 글씨, 빈 줄로만 만들었다. 그림 생성과 제목은 쓰지 않는다.
+
 ## 2. 확인하지 못한 것 (실차 시험 전까지 가정하지 않는다)
 
 - **차 안에서 사용자 MCP 커넥터(ev planer)가 호출되는지.** 테슬라 페이지는 커넥터 4종만 나열하고 사용자 MCP는 언급하지 않는다.
 - **SKILL.md 같은 스킬 파일을 차량 Grok에 넣는 방법.** 공식 문서에 스킬 개념이 없다. 이 문서는 Grok에 줄 지시문 규격이자 회귀 테스트의 기준으로 쓴다.
 - **차량 Grok이 스크립트(`engine.py`)를 실행하는지.** 문서에 없다. 그래서 엔진은 표준 라이브러리만 쓰고, 커넥터 서버 쪽에 붙일 수 있게 만들었다(3절).
 - **Grok이 경유지 추가나 경로 바꾸기를 하는지.** 공식 문서에는 목적지 추가·편집만 있다. 그래서 7-5는 실행 성공이 확인될 때만 `바꿨습니다`라고 말하고, 아니면 `경로를 바꾸지 못했습니다. 현재 경로를 유지합니다.`라고 말한다.
+- **스킬이 차와 앱을 구별하는 공식 방법.** 찾지 못했다. 2025년 8월에 유출됐다는 차량용 지시문에는 차량 인포테인먼트에 들어 있고 음성에 맞게 짧게 답하라는 문장이 있지만, Tesla나 xAI가 확인한 것은 아니다. 그래서 SKILL.md 3절은 '음성' 요청, 차·음성 표시, '화면' 요청이나 글 입력, 모름 순으로 정하고, 모르면 음성으로 답한다. 표를 소리 내어 읽는 실수가 표가 안 나오는 실수보다 나쁘다.
+- **Grok 앱(Grok Bot이 아닌 일반 대화)과 Android에서 표가 그려지는 모양.** 앱에서 직접 확인해야 한다.
 - **차 안에서 X 검색이나 웹 조회가 되는지.** 테슬라 지원 페이지는 차량 Grok이 질문에 답하고 음악을 검색한다고만 적었고, X나 웹 검색은 언급하지 않는다. 2026-11 Tesla North 보도에 따르면 머스크가 X 게시물로 차량 교통 데이터와 Grok의 X 실시간 정보를 합쳐 목적지 상황을 알려 줄 계획이라고 했지만, 시기·지역·방식이 없는 계획 발언이다. 그래서 2-4a의 X 폴백은 되면 쓰고, 안 되면 폴백 문장으로 넘어가게 했다.
 - **한국어 음성 인식과 응답.** 2026.20 릴리스 노트는 호출어가 미국 영어로 학습됐다고만 적었다. 한국어 지원을 다룬 공식 문서는 찾지 못했다.
 
@@ -48,3 +61,9 @@
 - Grok 커넥터 문서: https://docs.grok.com/grok/connectors
 - Tesla North, 차량 Grok 커넥터 보도(2026-09-22): https://teslanorth.com/2026/09/22/grok-connectors-in-car-work-tasks
 - Tesla North, Grok 실시간 교통·목적지 정보 계획 보도(2026-11-21): https://teslanorth.com/2026/11/21/tesla-grok-live-traffic-destination-updates/
+
+화면 표시 (2026-12-27 확인)
+- Grok Skills 발표: https://grok.com/news/grok-skills
+- Cursor 포럼의 Grok Bot 글, Markdown 표시(2026-08-20): https://forum.cursor.com/t/grok-bot-render-markdown-in-bot-replies/168967
+- Cursor 포럼의 Grok Bot 글, iOS의 넓은 표(2026-09-04): https://forum.cursor.com/t/grok-bot-wide-markdown-tables-on-ios-should-scroll-horizontally-instead-of-squishing/170581
+- Not a Tesla App, 유출됐다는 차량용 지시문(2025-08, 비공식): https://www.notateslaapp.com/news/2975/teslas-grok-system-prompt-leaks-revealing-how-grok-is-instructed-to-respond
