@@ -28,7 +28,10 @@ NO_CAUSE = "확인된 사고나 공사는 없습니다."
 ACCIDENT = re.compile(r"^경로에 (.+)(?:이|가) 있(?:습니다|으나 위치는 확인되지 않았습니다)\.$")      # 사고 문장. 총평(HEAD)과 구별한다
 ACCIDENT_KIND = r"(사고|고장차|낙하물|통제)"
 HAZARD_KIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간은|제설 작업 구간은"
-UNSURE = re.compile(r"^(?:출발지|도착지|\S+에서 \S+로 갈아타는 곳) 부근 \S+(?: \S+)?의 (?:눈길|살얼음|안개|강풍|빗길|침수|제설 작업)도 확인이 필요합니다\.$")
+_ZONE = r"(?:출발지|도착지|경로|\S+에서 \S+로 갈아타는 곳) 부근"
+_UKIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수|제설 작업)"
+UNSURE = re.compile(rf"^{_ZONE} \S+(?: (?:{_ZONE} )?\S+)?(?: 등 노선 \d+개)?의 {_UKIND}(?:이?나 {_UKIND})*도 확인이 필요합니다\.$")
+HAZARD_REST = re.compile(r"^그 밖에 (?:(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간|제설 작업 구간)(?:, .+)?도 있습니다\.$")
 HAZARD = re.compile(rf"^(?:{HAZARD_KIND}) .+입니다\.$")      # 안전 문장. 공사와 섞지 않는다
 ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
 ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."
@@ -45,7 +48,7 @@ ETA5 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸리고 도착은 (?:오전
 HEAD = re.compile(r"^경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
 JAM_UNKNOWN = "정체 정보는 확인되지 않았"      # 정체 목록을 쓸 수 없을 때(낡음·실패·노선 모름)
 VMS = re.compile(r"전광판에는 (.+?) 정체가 안내되어 있(?:고 |습니다\.)")   # 전광판 문구로 확인한 정체
-HEAD_NONE = "고속도로에는 정체나 서행 구간이 없습니다."
+HEAD_NONE = "고속도로에 확인된 정체나 서행 구간은 없습니다."
 OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
 OVERVIEW_NONE = "경로 거리와 통행료는 확인되지 않았습니다."
 CAUSE_NONE2 = "사고 정보는 확인되지 않았습니다."
@@ -164,10 +167,11 @@ _HAZ = ("안전", False, lambda x: bool(HAZARD.match(x)))
 _ACC = ("사고", False, _is_accident)
 _BAT = ("배터리", False, lambda x: bool(BATTERY.match(x)))
 _CHK = ("확인 필요", False, lambda x: bool(UNSURE.match(x)))
-SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, _CHK, ("구간", True, _is_seg), _ACC,
+_REST = ("그 밖의 안전", False, lambda x: bool(HAZARD_REST.match(x)))
+SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, _REST, _CHK, ("구간", True, _is_seg), _ACC,
                ("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA3.match(x))), _BAT]
 NEARBY_ORDER = [("날씨", True, _is_weather), ("구간", True, _is_seg), ("범위", True, lambda x: x == NEARBY_S3)]
-LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, _CHK, ("총평", False, lambda x: bool(HEAD.match(x))),
+LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, _REST, _CHK, ("총평", False, lambda x: bool(HEAD.match(x))),
               ("구간", True, _is_seg), _ACC, ("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))),
               ("개요", False, lambda x: x == OVERVIEW_NONE or bool(OVERVIEW.match(x) and re.search(r"킬로미터|원", x))),
               ("충전", False, lambda x: bool(CHARGE.match(x) or BATTERY.match(x)))]

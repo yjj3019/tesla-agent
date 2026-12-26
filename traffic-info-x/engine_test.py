@@ -73,7 +73,16 @@ def _unit():
     # 화면은 글로 묻거나 화면을 달라고 할 때만. 차 안이거나 모르면 음성
     out = triggers.choose_output
     cases += [(out("경로 교통정보 요약해줘"), "voice"), (out("경로 교통정보 요약해줘", "typed"), "screen"), (out("화면으로 경로 교통정보 요약해줘"), "screen"),
-              (out("표로 경로 교통정보 요약해줘", "voice"), "voice"), (out("경로 교통정보 음성으로 요약해줘", "typed"), "voice")]
+              (out("표로 경로 교통정보 요약해줘", "voice"), "voice"), (out("경로 교통정보 음성으로 요약해줘", "typed"), "voice"),
+              (out("A역에서 B역까지 교통정보 요약해줘"), "voice"), (out("A역에서 B역까지 교통정보 요약해줘", None, "screen"), "screen"),
+              (out("A역에서 B역까지 교통정보 요약해줘", "typed", "voice"), "voice"), (out("화면으로 다시 보여줘", "typed", "voice"), "screen"),
+              (out("경로 교통정보 보여줘"), "voice")]
+    hz = lambda *ks: [{"key": "a", "road": "A선", "kind": k, "loc": p, "work": False} for k, p in ks]
+    cases += [(engine.hazard_sentence(hz(("눈길", "가 부근"), ("눈길", "나 부근"), ("눈길", "다 부근"))), "눈길 주의 구간은 A선 가 부근, 나 부근 등 3곳입니다."),
+              (engine.hazard_rest(hz(("살얼음", "가 부근"), ("눈길", "나 부근"), ("안개", "다 부근"), ("제설", "라 부근"))), "그 밖에 안개 주의 구간, 제설 작업 구간도 있습니다."),
+              (engine.hazard_rest(hz(("눈길", "가 부근"))), None)]
+    ac = [{"key": "a", "road": "A선", "kind": "사고", "loc": f"{p} 부근", "lane": ""} for p in "가나다라"]
+    cases += [(engine.accident_sentence(ac), "경로에 A선 가 부근 사고, 나 부근 사고, 다 부근 사고 등 4건이 있습니다."), (bool(check_response.ACCIDENT.match(engine.accident_sentence(ac))), True)]
     for got, want in cases:
         if got != want:
             errs.append(f"unit: {got!r} != {want!r}")
@@ -123,6 +132,13 @@ def _fixture(path):
             errs.append(f"{name}: 배터리 경고 {has} != {exp['battery']}")
     if out["format"] == "long" and dec["readSecs"] > exp.get("maxSecs", engine.BUDGET_SEC["long"]):
         errs.append(f"{name}: 낭독 {dec['readSecs']}초 > 예산 {engine.BUDGET_SEC['long']}초")
+    if out["mode"] == "route":          # 차에서는 음성이 전부다. 화면에 있는 안전 정보는 음성에도 있어야 한다
+        kinds = set(re.findall(r"^\| (?:⚠️|❄️) (\S+) \|", screen, re.M))
+        errs += [f"{name}: 음성에 {k} 없음" for k in kinds if k not in out["text"]]
+        if dec.get("unsure") and "확인이 필요합니다" not in out["text"]:
+            errs.append(f"{name}: 음성에 확인 필요 없음")
+        if dec.get("accident") and "경로에 " not in out["text"]:
+            errs.append(f"{name}: 음성에 사고 없음")
     if engine.brief(f["bundle"]) != out:
         errs.append(f"{name}: 같은 입력에 다른 결과")
     return errs

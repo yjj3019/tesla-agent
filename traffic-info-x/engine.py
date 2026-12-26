@@ -85,7 +85,7 @@ ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."       
 NEARBY_S3 = f"주변 {NEARBY_KM}킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
 CAUSE_UNKNOWN = "사고 정보는 확인되지 않았습니다."
-HEAD_NONE = "고속도로에는 정체나 서행 구간이 없습니다."      # 정체 목록은 고속도로 콘존만 담는다
+HEAD_NONE = "고속도로에 확인된 정체나 서행 구간은 없습니다."      # 정체 목록은 고속도로 콘존만 담는다
 
 
 # ── 공통 유틸 ─────────────────────────────────────────────────────────────────────────────
@@ -713,13 +713,15 @@ def hazard_items(events):
 
 
 def hazard_sentence(hazards):
-    """'눈길 주의 구간은 서해안선 일로에서 홍성 구간이고 제설 작업 중입니다.' 종류는 둘까지, 종류마다 두 곳까지."""
+    """'눈길 주의 구간은 서해안선 일로에서 홍성 구간이고 제설 작업 중입니다.' 종류는 둘까지, 종류마다 두 곳까지.
+    차에서는 음성이 전부라, 줄인 것은 수로 밝힌다('… 등 3곳', 셋째 종류부터는 hazard_rest)."""
     kinds = list(dict.fromkeys(h["kind"] for h in hazards))[:LIMITS["hazard"]]
     parts = []
     for i, k in enumerate(kinds):
-        items = [h for h in hazards if h["kind"] == k and h["loc"]][:LIMITS["hazard"]]
+        every = [h for h in hazards if h["kind"] == k]
+        items = [h for h in every if h["loc"]][:LIMITS["hazard"]]
         rows = spoken_items(items) or [next(h["road"] for h in hazards if h["kind"] == k)]
-        parts.append(("제설 작업 구간은 " if k == "제설" else f"{k} 주의 구간은 ") + ", ".join(rows))
+        parts.append(("제설 작업 구간은 " if k == "제설" else f"{k} 주의 구간은 ") + ", ".join(rows) + (f" 등 {len(every)}곳" if len(every) > len(rows) else ""))
         # 제설은 그 작업을 하는 구간 바로 뒤에 붙인다. 뒤에 다른 위험(강풍 등)이 이어지면 그쪽 이야기로 들린다
         if any(h["work"] for h in hazards if h["kind"] == k) and not any(h["work"] for h in hazards if h["kind"] in kinds[i + 1:]):
             parts.append("제설 작업 중")
@@ -727,6 +729,12 @@ def hazard_sentence(hazards):
     for i, x in enumerate(parts):
         text += x + ("입니다." if i == len(parts) - 1 else "이며 " if x == "제설 작업 중" else "이고 ")
     return text or None
+
+
+def hazard_rest(hazards):
+    """안전 문장에 넣지 못한 셋째 종류부터: '그 밖에 안개 주의 구간도 있습니다.'"""
+    kinds = list(dict.fromkeys(h["kind"] for h in hazards))[LIMITS["hazard"]:]
+    return f"그 밖에 {', '.join('제설 작업 구간' if k == '제설' else f'{k} 주의 구간' for k in kinds)}도 있습니다." if kinds else None
 
 
 NEAR_ROUTE = "경로 부근"       # 서버가 경로 옆이라고 했으나 어디쯤인지는 모르는 자리
@@ -778,15 +786,20 @@ def unsure_hazards(plan, events, now, roads, observed_at):
 
 
 def unsure_sentence(rows):
-    """'출발지 부근 광주외곽순환선과 무안광주선의 눈길도 확인이 필요합니다.' 한 문장, 한 자리만. 자리를 모르는 것은 화면에만 쓴다."""
-    rows = [x for x in rows if x["at"] is not None]
-    rows = [x for x in rows if (x["zone"], x["kind"]) == (rows[0]["zone"], rows[0]["kind"])]     # 제설만 있는 노선을 눈길이라고 하지 않는다
+    """'출발지 부근 광주외곽순환선과 무안광주선의 눈길도 확인이 필요합니다.' 이름은 둘까지, 더 있으면 수를 밝힌다.
+    종류가 섞이면 함께 말한다(제설만 있는 노선을 눈길이라고 하지 않는다)."""
     if not rows:
         return None
-    a = rows[0]["road"]
-    names = a + (josa(a, ("과", "와")) + " " + rows[1]["road"] if len(rows) > 1 else "")
-    kind = "제설 작업" if rows[0]["kind"] == "제설" else rows[0]["kind"]
-    return f"{rows[0]['zone']} {names}의 {kind}도 확인이 필요합니다."
+    a, b = rows[0], rows[1] if len(rows) > 1 else None
+    names = f"{a['zone']} {a['road']}"
+    if b:
+        names += f"{josa(a['road'], ('과', '와'))} " + (f"{b['zone']} " if b["zone"] != a["zone"] else "") + b["road"]
+    if len(rows) > 2:
+        names += f" 등 노선 {len(rows)}개"
+    text = ""
+    for k in dict.fromkeys("제설 작업" if x["kind"] == "제설" else x["kind"] for x in rows):
+        text += (josa(text, ("이나 ", "나 ")) if text else "") + k
+    return f"{names}의 {text}도 확인이 필요합니다."
 
 
 def accident_sentence(accidents):
@@ -794,6 +807,8 @@ def accident_sentence(accidents):
     items = [e for e in accidents if e["loc"]][:LIMITS["cause"]]
     if items:
         rows = spoken_items(items, lambda e: f" {e['lane']}{e['kind']}")
+        if len(accidents) > len(rows):          # 줄인 것과 위치를 모르는 것도 수로 밝힌다
+            return f"경로에 {', '.join(rows)} 등 {len(accidents)}건이 있습니다."
         return f"경로에 {', '.join(rows)}{josa(rows[-1], ('이', '가'))} 있습니다."
     if accidents:
         return f"경로에 {accidents[0]['kind']}{josa(accidents[0]['kind'], ('이', '가'))} 있으나 위치는 확인되지 않았습니다."
@@ -1206,7 +1221,7 @@ def _short(w1, n_min, m_min, jams, slows, works, accidents, hazards, unsure, seg
         seg = f"{roads[main]}{josa(roads[main])} 원활합니다." if (seg_known and main) else FALLBACK_SEG["route"]
     s3 = f"예상 {fmt_dur(n_min)}에서 {fmt_dur(m_min)} 걸립니다." if n_min is not None else FALLBACK_ETA
     acc = accident_sentence(accidents) if not cause else None
-    sents = [x for x in (s1, hazard_sentence(hazards), unsure and unsure_sentence(unsure), seg, acc, s3, battery) if x]
+    sents = [x for x in (s1, hazard_sentence(hazards), hazard_rest(hazards), unsure_sentence(unsure), seg, acc, s3, battery) if x]
     return sents, (len(j), len(wk))
 
 
@@ -1249,21 +1264,21 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, hazards,
     charge = stop and (f"출발 잔량 {int(round(bundle['vehicleSoc']))}퍼센트 기준 충전 권장 정류장은 {spoken(stop['name'])}이고 "
                        f"현재 위치에서 약 {int(round(stop['km']))}킬로미터입니다.")
     tail = battery or charge          # 배터리 경고가 있으면 충전 권장 자리를 대신하고 빼지 않는다
-    keep = {"ov": overview, "w2": w_both, "tail": tail, "unsure": unsure and unsure_sentence(unsure)}
-    order = ["ov", "w2"] + ([] if battery else ["tail"]) + ["unsure"]   # 낭독 예산을 넘으면 이 순서로 뺀다
+    keep = {"ov": overview, "w2": w_both, "tail": tail}
+    order = ["ov", "w2"] + ([] if battery else ["tail"])   # 낭독 예산을 넘으면 이 순서로 뺀다
 
     def build():
         s3 = ((unknown_seg_sentence(signs, wk) or FALLBACK_SEG["route"]) if jam_unknown else
               seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk)) or HEAD_NONE)
         cut = (len(j), len(s), len(wk)) != (len(jams), len(slows), len(works))
         head = head_sentence(len(jams), len(slows), len(works)) if cut else None      # 전광판 정체는 곳 수로 세지 않는다
-        return [x for x in (s1, hazard_sentence(hazards), keep["unsure"], head, s3, s4, keep["w2"] or w_one, keep["ov"], keep["tail"]) if x]
+        return [x for x in (s1, hazard_sentence(hazards), hazard_rest(hazards), unsure_sentence(unsure), head, s3, s4, keep["w2"] or w_one, keep["ov"], keep["tail"]) if x]
     body = build()
     while read_secs(body) > BUDGET_SEC["long"] and order:
         keep[order.pop(0)] = None
         body = build()
     # 그래도 넘으면 구간 항목을 줄인다(공사, 다음 서행, 정체와 전광판은 2곳까지 남김). 줄이면 전체 곳 수를 말한다.
-    # 안전 정보와 사고는 빼지 않는다.
+    # 안전 정보, 확인 필요, 사고는 빼지 않는다. 차에서는 화면이 없어 여기서 빠지면 운전자가 알 길이 없다.
     while read_secs(body) > BUDGET_SEC["long"]:
         if len(wk) > 1 or (wk and (j or s)):         # 전광판만 있을 때는 공사 한 곳을 남긴다. 곳 수만 말하면 짧아지지도 않는다
             wk.pop()

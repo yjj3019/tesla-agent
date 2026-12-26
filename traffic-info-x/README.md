@@ -102,7 +102,7 @@ python3 engine.py evals/fixtures/long_jam_accident_proposal.json --json
 
 ## Output format
 
-In the car the answer is **spoken**; when you type in the Grok app it uses a **screen format**. No official way to tell the car from the app was found, so when unsure the skill answers in the spoken format. To be sure of the screen format, write `화면으로 경로 교통정보 요약해줘`.
+In the car the answer is **spoken**; when you type in the Grok app it uses a **screen format**. No official way to tell the car from the app was found, so when unsure the skill answers in the spoken format. Any sign of the car, such as a navigation destination, always means spoken. To be sure of the screen format, write `화면으로 경로 교통정보 요약해줘`.
 
 The spoken format depends on distance.
 

@@ -53,7 +53,7 @@ def _seg(s):
 def _head(s):
     it = [f"{k} {len(v)}곳" for k, v in (("정체", s["jams"]), ("서행", s["slows"]), ("공사", s["works"])) if v]
     if not it:
-        return "고속도로에는 정체나 서행 구간이 없습니다."
+        return "고속도로에 확인된 정체나 서행 구간은 없습니다."
     return "경로에 " + (it[0] if len(it) == 1 else ", ".join(it[:-1]) + "과 " + it[-1]) + "이 있습니다." if len(it) > 1 else f"경로에 {it[0]}이 있습니다."
 
 

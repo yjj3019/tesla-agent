@@ -1,6 +1,6 @@
 {
  "name": "unsure_without_coords",
- "about": "real_naju_osan_unsure_snow에서 사건 목록 앞 50건에 광주외곽순환선 좌표가 없는 경우. 자리를 모르면 '없음'이라고 할 수 없다. 화면에는 경로 부근으로 적고 음성에서는 말하지 않는다",
+ "about": "real_naju_osan_unsure_snow에서 사건 목록 앞 50건에 광주외곽순환선 좌표가 없는 경우. 자리를 모르면 '없음'이라고 할 수 없다. 화면에도 음성에도 경로 부근으로 알린다",
  "bundle": {
   "mode": "route",
   "now": "2026-12-27T08:40:00+09:00",
@@ -306,7 +306,6 @@
  "expect": {
   "unsure": 1,
   "absent": [
-   "광주외곽순환선",
    "없음"
   ],
   "screenContains": [
@@ -315,6 +314,9 @@
   "screenAbsent": [
    "✅",
    "확인 필요: 없음"
+  ],
+  "contains": [
+   "경로 부근 광주외곽순환선의 눈길도 확인이 필요합니다."
   ]
  }
 }

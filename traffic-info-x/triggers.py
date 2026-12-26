@@ -36,9 +36,15 @@ def classify(text: str):
     return None
 
 
-def choose_output(text: str, context: str = None) -> str:
-    """음성(voice)인지 화면(screen)인지. context는 대화의 표시: voice(차 안·음성 대화), typed(글로 묻고 글로 읽음), None(모름)."""
+def choose_output(text: str, context: str = None, last: str = None) -> str:
+    """음성(voice)인지 화면(screen)인지. last는 이 대화에서 앞서 답한 형식.
+    context는 대화의 표시: voice(차 안·음성 대화·네비 목적지를 씀), typed(앱의 글 대화라는 표시가 있음), None(모름).
+    질문이 글자로 보인다는 것만으로는 typed가 아니다. 차에서 말한 질문도 글자로 바뀌어 들어온다."""
     t = re.sub(r"\s+", "", text)
     if OUTPUT["voice"].search(t) or context == "voice":
         return "voice"
-    return "screen" if OUTPUT["screen"].search(t) or context == "typed" else "voice"
+    if OUTPUT["screen"].search(t):
+        return "screen"
+    if last:
+        return last
+    return "screen" if context == "typed" else "voice"
