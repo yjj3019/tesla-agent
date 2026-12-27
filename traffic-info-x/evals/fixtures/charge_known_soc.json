@@ -147,7 +147,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": false
     },
     {
      "type": "기타",

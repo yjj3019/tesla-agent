@@ -1,0 +1,136 @@
+{
+ "name": "tmap_clear",
+ "about": "티맵 자료에 정체가 없고 안전 정보도 없음. 자료가 있는 구간만 말한다 (real_gangjin_pyeongtaek_tmap 변형)",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T15:33:00+09:00",
+  "planAt": "2026-12-27T15:33:00+09:00",
+  "originName": "강진군청",
+  "destName": "평택역",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "흐림",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "weatherDest": {
+   "tempC": -1,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 301.3,
+    "driveMin": 215,
+    "totalMin": 226,
+    "chargingMin": 6,
+    "tollWon": 15500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 50,
+    "congestedPct": 4
+   },
+   "feasible": true,
+   "arrivalSoc": 22.8,
+   "chargingStops": [
+    {
+     "id": "TE000172",
+     "name": "정안휴게소",
+     "direction": "천안방향",
+     "km": 244.6,
+     "arrivalSoc": 20.8,
+     "departureSoc": 35,
+     "chargeMin": 6
+    }
+   ],
+   "stops": [
+    {
+     "id": "KP005444",
+     "name": "백양사",
+     "route": "호남선",
+     "direction": "천안",
+     "km": 100
+    },
+    {
+     "id": "EC450022",
+     "name": "이서휴게소",
+     "route": "호남선",
+     "direction": "천안방향",
+     "km": 153.7
+    },
+    {
+     "id": "SGMAC003",
+     "name": "이인휴게소",
+     "direction": "천안방향",
+     "km": 219.2
+    }
+   ],
+   "stopsTotal": 8,
+   "signJams": {
+    "collectedAt": "2026-12-27T15:29",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-27T15:20",
+    "items": [],
+    "unknown": [
+     {
+      "fromKm": 0,
+      "toKm": 8.6,
+      "lengthKm": 8.6
+     },
+     {
+      "road": "남해고속도로",
+      "fromKm": 8.6,
+      "toKm": 10,
+      "lengthKm": 1.4
+     },
+     {
+      "road": "강진광주고속도로",
+      "fromKm": 13.5,
+      "toKm": 66.4,
+      "lengthKm": 52.8
+     },
+     {
+      "fromKm": 263.1,
+      "toKm": 271.9,
+      "lengthKm": 8.9
+     },
+     {
+      "fromKm": 274.2,
+      "toKm": 301.3,
+      "lengthKm": 27.1
+     }
+    ]
+   },
+   "events": [],
+   "cameras": {
+    "total": 30
+   },
+   "trafficCoveragePct": 54.9,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 241,
+   "items": [],
+   "checkedAt": "2026-12-27T15:35"
+  }
+ },
+ "expect": {
+  "jam": 0,
+  "slow": 0,
+  "contains": [
+   "오후 3시 20분 티맵 자료가 있는 구간에는 정체나 서행이 없습니다. 강진광주고속도로는 정체 자료가 없습니다. 확인된 사고나 공사는 없습니다."
+  ],
+  "screenContains": [
+   "✅ 확인된 정체, 사고, 눈길, 공사가 없습니다.",
+   "🚦 정체·서행: 없음 · 티맵 오후 3시 20분 자료 · 강진광주고속도로는 자료 없음"
+  ],
+  "nextCalls": []
+ }
+}

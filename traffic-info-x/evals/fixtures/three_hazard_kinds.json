@@ -77,7 +77,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": null
     },
     {
      "type": "공사",
@@ -93,7 +94,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": null
     },
     {
      "type": "공사",
@@ -105,7 +107,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": true
     },
     {
      "type": "공사",
@@ -121,7 +124,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": null
     },
     {
      "type": "공사",
@@ -132,7 +136,8 @@
      "direction": "종점 방향",
      "sources": [
       "국토부"
-     ]
+     ],
+     "onRoute": null
     },
     {
      "type": "기타",
@@ -144,7 +149,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": true
     },
     {
      "type": "기타",
@@ -156,7 +162,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": null
     },
     {
      "type": "기타",
@@ -168,7 +175,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": null
     },
     {
      "type": "기타",
@@ -181,7 +189,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": true
     },
     {
      "type": "기타",
@@ -194,7 +203,8 @@
      "sources": [
       "국토부",
       "도로공사"
-     ]
+     ],
+     "onRoute": true
     }
    ],
    "cameras": {
@@ -375,7 +385,7 @@
  "expect": {
   "hazard": 3,
   "contains": [
-   "그 밖에 안개 주의 구간도 있습니다. 출발지 부근"
+   "그 밖에 안개 주의 구간도 있습니다. 경로 부근"
   ],
   "screenContains": [
    "| ⚠️ 안개 |"

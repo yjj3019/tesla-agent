@@ -1,0 +1,296 @@
+{
+ "name": "real_yangyang_seoul_tmap_signs",
+ "about": "2026-12-27 15:34 실제 결과. 티맵과 전광판이 같은 정체를 알려 준다. 겹치는 전광판 정체를 두 번 세지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T15:34:00+09:00",
+  "planAt": "2026-12-27T15:34:00+09:00",
+  "originName": "양양군청",
+  "destName": "청량리역",
+  "weatherOrigin": {
+   "tempC": -1,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "weatherDest": {
+   "tempC": -2,
+   "sky": "눈",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 168.4,
+    "driveMin": 144,
+    "totalMin": 144,
+    "chargingMin": 0,
+    "tollWon": 10900,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 62,
+    "congestedPct": 10
+   },
+   "feasible": true,
+   "arrivalSoc": 42.5,
+   "chargingStops": [],
+   "stops": [
+    {
+     "id": "BE241208",
+     "name": "내린천",
+     "route": "서울양양선",
+     "direction": "서울방향",
+     "km": 40
+    },
+    {
+     "id": "ST427203",
+     "name": "홍천휴게소",
+     "route": "서울양양선",
+     "direction": "서울",
+     "km": 73.6
+    }
+   ],
+   "stopsTotal": 7,
+   "signJams": {
+    "collectedAt": "2026-12-27T15:32",
+    "items": [
+     {
+      "road": "서울양양선",
+      "direction": "기점 방향",
+      "section": "홍천(휴) → 북방3터널",
+      "fromKm": 73.6,
+      "toKm": 82.6,
+      "lengthKm": 9,
+      "lengthBasis": "전광판",
+      "cause": null,
+      "signs": 1,
+      "text": "홍천(휴)-북방3터널 9km 정체, 추돌조심"
+     },
+     {
+      "road": "서울양양선",
+      "direction": "기점 방향",
+      "section": "설악 → 서종",
+      "fromKm": 125.4,
+      "toKm": 136.9,
+      "lengthKm": 9,
+      "lengthBasis": "전광판",
+      "cause": null,
+      "signs": 1,
+      "text": "설악→서종부근 9km 정체"
+     },
+     {
+      "road": "서울양양선",
+      "direction": "기점 방향",
+      "section": "덕소 → 강일",
+      "fromKm": 152.9,
+      "toKm": 155.8,
+      "lengthKm": 3,
+      "lengthBasis": "전광판",
+      "cause": null,
+      "signs": 1,
+      "text": "덕소-강일부근 3km 정체"
+     }
+    ]
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-27T15:20",
+    "items": [
+     {
+      "road": "서울양양고속도로",
+      "section": "내촌IC → 동홍천IC",
+      "level": "정체",
+      "fromKm": 74,
+      "toKm": 74.6,
+      "lengthKm": 0.6
+     },
+     {
+      "road": "서울양양고속도로",
+      "section": "내촌IC → 동홍천IC",
+      "level": "정체",
+      "fromKm": 75.4,
+      "toKm": 77.6,
+      "lengthKm": 2.2
+     },
+     {
+      "road": "서울양양고속도로",
+      "section": "동홍천IC → 춘천JC",
+      "level": "지체",
+      "fromKm": 79.9,
+      "toKm": 80.4,
+      "lengthKm": 0.5
+     },
+     {
+      "road": "서울양양고속도로",
+      "section": "동홍천IC → 춘천JC",
+      "level": "지체",
+      "fromKm": 81.1,
+      "toKm": 82.6,
+      "lengthKm": 1.5
+     },
+     {
+      "road": "서울양양고속도로",
+      "section": "동홍천IC → 춘천JC",
+      "level": "지체",
+      "fromKm": 84.4,
+      "toKm": 88.3,
+      "lengthKm": 3.9
+     },
+     {
+      "road": "서울양양고속도로",
+      "section": "설악IC → 서종IC",
+      "level": "지체",
+      "fromKm": 125.3,
+      "toKm": 129.3,
+      "lengthKm": 4
+     },
+     {
+      "road": "서울양양고속도로",
+      "section": "남양주TG 지나서",
+      "level": "정체",
+      "fromKm": 151.3,
+      "toKm": 155.8,
+      "lengthKm": 4.5
+     },
+     {
+      "level": "지체",
+      "fromKm": 155.8,
+      "toKm": 156.9,
+      "lengthKm": 1.1
+     }
+    ],
+    "unknown": [
+     {
+      "fromKm": 159.1,
+      "toKm": 168.4,
+      "lengthKm": 9.3
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "눈길",
+     "road": "서울양양선",
+     "text": "\"눈길\"주의",
+     "direction": "서울방향",
+     "point": "서양양(140K)-내촌(95.3K)",
+     "onRoute": true,
+     "fromKm": 15.8,
+     "toKm": 60.5,
+     "startedAt": "2026-12-27T15:24"
+    },
+    {
+     "type": "고장차량",
+     "road": "서울양양선",
+     "text": "(갓길)승용차 고장 처리중",
+     "direction": "서울방향",
+     "point": "설악부근(27.4K)",
+     "onRoute": true,
+     "fromKm": 128.2,
+     "toKm": 128.2,
+     "startedAt": "2026-12-27T15:08"
+    },
+    {
+     "type": "공사",
+     "road": "서울양양선",
+     "text": "(차로교대)예비살포 작업중",
+     "direction": "서울방향",
+     "point": "양양분기점(151K)-내촌(96K)",
+     "onRoute": true,
+     "fromKm": 4.8,
+     "toKm": 59.8,
+     "startedAt": "2026-12-27T14:43"
+    },
+    {
+     "type": "공사",
+     "road": "세종포천선",
+     "text": "(차로교대)예비살포 작업중",
+     "direction": "세종방향",
+     "point": "고덕터널(126K)-금광터널(58K)",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null,
+     "startedAt": "2026-12-27T14:10",
+     "atKm": 157.3
+    },
+    {
+     "type": "공사",
+     "text": "<공사>::내부순환도로::마장IC::마장IC::1차로::[공사]2026년 정릉천고가교 보수보강공사",
+     "onRoute": null,
+     "fromKm": null,
+     "toKm": null,
+     "startedAt": "2026-12-24T00:00",
+     "expectedEnd": "2026-12-31T00:00",
+     "atKm": 168.2
+    },
+    {
+     "type": "공사",
+     "road": "올림픽대로",
+     "text": "<공사>::올림픽대로::암사IC::강일IC::5차로::[공사]가드레일 교체공사",
+     "onRoute": null,
+     "fromKm": null,
+     "toKm": null,
+     "startedAt": "2026-12-21T00:00",
+     "expectedEnd": "2026-12-31T00:00",
+     "atKm": 156.4
+    },
+    {
+     "type": "강풍",
+     "road": "서울양양선",
+     "text": "\"강풍\"주의",
+     "direction": "서울방향",
+     "point": "양양분기점부근(150K)-서양양(140K)",
+     "onRoute": true,
+     "fromKm": 5.8,
+     "toKm": 15.8,
+     "startedAt": "2026-12-26T16:01"
+    }
+   ],
+   "cameras": {
+    "total": 22
+   },
+   "trafficCoveragePct": 73.8,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 241,
+   "items": [],
+   "checkedAt": "2026-12-27T15:35"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "jam": 2,
+  "slow": 2,
+  "vmsJam": 0,
+  "hazard": 2,
+  "unsure": 0,
+  "work": 0,
+  "nextCalls": [
+   "highway_compare_routes"
+  ],
+  "contains": [
+   "내촌 나들목에서 동홍천 나들목 구간",
+   "남양주 요금소 부근",
+   "설악 부근 갓길 고장차"
+  ],
+  "absent": [
+   "전광판",
+   "세종포천",
+   "올림픽대로",
+   "지나서"
+  ],
+  "screenContains": [
+   "| 🟠 서행 | 서울양양고속도로 설악 나들목 → 서종 나들목 | 4km |"
+  ],
+  "screenAbsent": [
+   "전광판",
+   "세종포천",
+   "올림픽대로"
+  ],
+  "maxSecs": 38
+ }
+}

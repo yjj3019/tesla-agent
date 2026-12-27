@@ -82,21 +82,24 @@
      "severity": "WARNING",
      "road": "중부내륙선",
      "text": "(갓길)승용차고장처리중",
-     "startedAt": "2026-12-19T22:31"
+     "startedAt": "2026-12-19T22:31",
+     "fromKm": 166
     },
     {
      "type": "공사",
      "severity": "WARNING",
      "road": "중부내륙선",
      "text": "(차로교대)예비살포작업중",
-     "startedAt": "2026-12-19T21:03"
+     "startedAt": "2026-12-19T21:03",
+     "fromKm": 182
     },
     {
      "type": "공사",
      "severity": "WARNING",
      "road": "중부내륙선",
      "text": "(차로교대)예비살포작업중",
-     "startedAt": "2026-12-19T20:16"
+     "startedAt": "2026-12-19T20:16",
+     "fromKm": 254
     },
     {
      "type": "공사",

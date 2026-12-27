@@ -34,24 +34,11 @@ def _unit():
                               {"key": "경부", "road": "경부선", "loc": "C 부근"}]),
          ["경부선 A 부근", "C 부근", "중부선 B 부근"]),
     ]
-    # 기준점이 드물면 이웃한 두 기준점 사이에서 어림하고, 경로에서 멀면 모른다고 한다
-    plan = {"cameras": {"items": [{"road": "A선", "km": 10, "lat": 37.0, "lng": 127.0},
-                                  {"road": "A선", "km": 50, "lat": 36.6, "lng": 127.0}]}}
-    cases += [(engine.along_km(plan, 36.8, 127.0), 30), (engine.along_km(plan, 36.8, 127.6), None)]
-    # 전광판 문구: 정해진 꼴의 정체만 읽고, 다른 노선 안내와 단속 문구를 구별한다
-    cases += [(engine.VMS_JAM.findall("동수원-북수원 정체 양지-용인 정체"), [("동수원", "북수원", "", ""), ("양지", "용인", "", "")]),
-              (engine.VMS_JAM.findall("칠원분기점→창원1터널 4km정체 추돌조심"), [("칠원분기점", "창원1터널", "4", "")]),
-              (engine.VMS_JAM.findall("정체시 크루즈기능 맹신말고"), []),
-              (engine.VMS_ROAD.match("중부내륙선(창원) 여주분기점 정체").groups(), ("중부내륙선", "창원")),
-              (engine.road_key("중부내륙지선") == engine.road_key("중부내륙선"), False)]
     # 고장차·낙하물은 사고라고 하지 않고, 실제 사고를 먼저 쓴다
     now = engine.parse_time("2026-12-24T17:00:00+09:00")[0]
     evs = [{"type": t, "road": "경부선"} for t in ("고장차량", "낙하물", "행사", "사고", "공사")]
     kinds = [e["kind"] for e in engine.event_items(evs, now, {engine.road_key("경부선"): "경부선"}, None)]
     cases += [(kinds, ["사고", "공사", "고장차", "낙하물"])]
-    # 전광판 지명은 구간의 통과 지명과 맞을 때만: 서울요금소는 서울산이 아니다
-    south = ("영천", "서울산", "양산", "구서")
-    cases += [(engine._spot("서울 요금소", south), None), (engine._spot("양산쉼터", south), 2), (engine._spot("천안 휴게소", south), None)]
     # 제설은 type이 공사로 와도 공사가 아니고, 기타로 온 눈길을 빠뜨리지 않는다
     kind = lambda t, text: engine.event_kind({"type": t, "text": text})
     cases += [(kind("공사", "(차로교대) 제설 작업중"), "제설"), (kind("공사", "(차로교대)예비살포 작업중"), "제설"), (kind("공사", "(1차로) 포장 공사"), "공사"),
@@ -61,15 +48,10 @@ def _unit():
         [{"type": "기타", "road": "서해안선", "text": "눈길 주의", "point": p} for p in pts], now, {engine.road_key("서해안선"): "서해안선"}, None))]
     cases += [(snow("일로부근(4K)-영광(58K)", "영광(60K)-군산(146K)"), ["일로에서 군산 구간"]), (snow("송악(273K)-홍성(224K)", "홍성(224K)-군산(146K)"), ["송악에서 군산 구간"]),
               (len(snow("일로(4K)-영광(58K)", "홍성(224K)-송악(273K)")), 2)]
-    # 지나는지 모르는 노선: 고속도로가 바뀌는 사이와 양 끝만 보고, 같은 고속도로가 이어지는 자리와 먼 곳은 뺀다
-    gp = {"cameras": {"items": [{"road": r, "km": k, "lat": 37 - k / 100, "lng": 127.0} for r, k in (("A선", 30), ("A선", 60), ("B선", 100), ("시내로", 3), ("시내로", 130))]}}
-    zone = lambda k, lng=127.0: (engine.gap_zone(gp, {"A": "A선", "B": "B선"}, 37 - k / 100, lng) or [None])[0]
-    cases += [(zone(5), "출발지 부근"), (zone(128), "도착지 부근"), (zone(100, 127.02), "도착지 부근"), (zone(62), "A선에서 B선으로 갈아타는 곳 부근"),
-              (zone(5, 127.3), "경로 부근"), (engine.gap_zone(gp, {"A": "A선", "B": "B선"}, None, None), ("경로 부근", None)), (engine.gap_zone({"cameras": {"items": [{"road": "A선", "km": k, "lat": 37 - k / 100, "lng": 127.0} for k in (10, 40, 70)]}}, {"A": "A선"}, 36.6, 127.0), None),
-              (engine.gap_zone({"cameras": {"items": [{"road": "A선", "km": k, "lat": 37 - k / 100, "lng": 127.0} for k in (10, 40, 70)]}}, {"A": "A선"}, 36.6, 127.3), None)]
     # 막대는 늘 열 칸이고, 정체가 1% 이상이면 보인다
     bar = lambda good, bad, cover: engine.traffic_bar({"route": {"smoothPct": good, "congestedPct": bad}, "trafficCoveragePct": cover})
-    cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None)]
+    cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None),
+              (bar(50, 4, 54.9), "🟥🟩🟩🟩🟩⬜⬜⬜⬜⬜ 정체·서행 5% · 원활 50% · 정보 없음 45%")]
     # 화면은 글로 묻거나 화면을 달라고 할 때만. 차 안이거나 모르면 음성
     out = triggers.choose_output
     cases += [(out("경로 교통정보 요약해줘"), "voice"), (out("경로 교통정보 요약해줘", "typed"), "screen"), (out("화면으로 경로 교통정보 요약해줘"), "screen"),
@@ -189,28 +171,8 @@ def _examples():
     return errs
 
 
-def _tables():
-    """references/vms-fallback.md의 지명표·분기점표·구간표 예가 엔진과 같은지 본다(Grok은 문서를, 엔진은 코드를 읽는다)."""
-    md = (D.parent.parent / "references" / "vms-fallback.md").read_text(encoding="utf-8")
-    block = lambda tag: re.search(rf"```{tag}[^\n]*\n(.*?)\n```", md, re.S).group(1)
-    places = {k: tuple(v.split()) for k, v in re.findall(r"^(\S+?)\([^)]*\): (.+)$", block("places"), re.M)}
-    junctions = {(a, b): n for a, b, n in re.findall(r"([가-힣\d]+)-([가-힣\d]+) ([가-힣]+)", block("junctions"))}
-    errs = [] if places == engine.ROAD_ORDER else ["vms-fallback.md places 표가 engine.ROAD_ORDER와 다름"]
-    errs += [] if junctions == engine.JUNCTIONS else ["vms-fallback.md junctions 표가 engine.JUNCTIONS와 다름"]
-    errs += [f"분기점 {n}이 {k} 지명표에 없음" for (a, b), n in engine.JUNCTIONS.items() for k in (a, b)
-             if k in engine.ROAD_ORDER and n not in engine.ROAD_ORDER[k]]
-    name = re.search(r"```segments (\S+)", md).group(1)
-    b = json.loads((D / f"{name}.json").read_text(encoding="utf-8"))["bundle"]
-    roads, _ = engine.route_roads(b)
-    want = [f"{s['key']} {s['places'][0]}→{s['places'][-1]} {s['dir']}: {' '.join(s['places'])}"
-            for s in engine.route_segments(b["plan"], roads, engine.route_dirs(b))]
-    if [x for x in block("segments").splitlines() if not x.endswith("안 씀")] != want:
-        errs.append("vms-fallback.md segments 예가 엔진 구간과 다름")
-    return errs
-
-
 def run():
-    errs = _unit() + _examples() + _tables()
+    errs = _unit() + _examples()
     files = sorted(D.glob("*.json"))
     for p in files:
         try:

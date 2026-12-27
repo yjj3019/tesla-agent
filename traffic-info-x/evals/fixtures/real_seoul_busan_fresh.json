@@ -89,14 +89,16 @@
      "severity": "WARNING",
      "road": "영동선",
      "text": "(4차로)승용차 고장처리중",
-     "startedAt": "2026-12-24T16:25"
+     "startedAt": "2026-12-24T16:25",
+     "fromKm": 55
     },
     {
      "type": "고장차량",
      "severity": "WARNING",
      "road": "경부선",
      "text": "(갓길)중형화물차 고장처리 중",
-     "startedAt": "2026-12-24T16:08"
+     "startedAt": "2026-12-24T16:08",
+     "fromKm": 356
     },
     {
      "type": "공사",
@@ -108,7 +110,8 @@
      "type": "공사",
      "severity": "WARNING",
      "road": "국도25호선",
-     "startedAt": "2026-12-24T00:00"
+     "startedAt": "2026-12-24T00:00",
+     "fromKm": 216
     },
     {
      "type": "공사",

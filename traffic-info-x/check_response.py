@@ -28,9 +28,8 @@ NO_CAUSE = "확인된 사고나 공사는 없습니다."
 ACCIDENT = re.compile(r"^경로에 (.+)(?:이|가) 있(?:습니다|으나 위치는 확인되지 않았습니다)\.$")      # 사고 문장. 총평(HEAD)과 구별한다
 ACCIDENT_KIND = r"(사고|고장차|낙하물|통제)"
 HAZARD_KIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간은|제설 작업 구간은"
-_ZONE = r"(?:출발지|도착지|경로|\S+에서 \S+로 갈아타는 곳) 부근"
-_UKIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수|제설 작업)"
-UNSURE = re.compile(rf"^{_ZONE} \S+(?: (?:{_ZONE} )?\S+)?(?: 등 노선 \d+개)?의 {_UKIND}(?:이?나 {_UKIND})*도 확인이 필요합니다\.$")
+_UKIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수|제설 작업|사고|고장차|낙하물|통제)"
+UNSURE = re.compile(rf"^경로 부근 \S+(?: \S+)?(?: 등 노선 \d+개)?의 {_UKIND}(?:이?나 {_UKIND})*도 확인이 필요합니다\.$")
 HAZARD_REST = re.compile(r"^그 밖에 (?:(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간|제설 작업 구간)(?:, .+)?도 있습니다\.$")
 HAZARD = re.compile(rf"^(?:{HAZARD_KIND}) .+입니다\.$")      # 안전 문장. 공사와 섞지 않는다
 ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
@@ -48,6 +47,10 @@ ETA5 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸리고 도착은 (?:오전
 HEAD = re.compile(r"^경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
 JAM_UNKNOWN = "정체 정보는 확인되지 않았"      # 정체 목록을 쓸 수 없을 때(낡음·실패·노선 모름)
 VMS = re.compile(r"전광판에는 (.+?) 정체가 안내되어 있(?:고 |습니다\.)")   # 전광판 문구로 확인한 정체
+_TM = r"(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 티맵 "
+TMAP_CLEAR = "자료가 있는 구간에는 정체나 서행이 없습니다."
+TMAP = re.compile(rf"^{_TM}(?:기준 (?:정체|서행) 구간은 .+입니다\.|{re.escape(TMAP_CLEAR)})")      # 티맵 정체. 언제 자료인지 함께 말한다
+GAP = re.compile(r"^\S+(?: \S+)?(?:은|는) 정체 자료가 없습니다\.$")
 HEAD_NONE = "고속도로에 확인된 정체나 서행 구간은 없습니다."
 OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
 OVERVIEW_NONE = "경로 거리와 통행료는 확인되지 않았습니다."
@@ -113,11 +116,15 @@ def _seg_errors(s, mode):
         return errs
     if s in FALLBACK_SEG.values():
         return ["다른 모드의 폴백 문장"]
+    if TMAP.match(s) and TMAP_CLEAR in s:
+        return errs
+    if "티맵" in s and not TMAP.match(s):
+        errs.append("티맵 정체는 '[시각] 티맵 기준 정체 구간은 …'으로 언제 자료인지 말해야 함")
     if not any(k in s for k in ("정체", "서행", "원활", "공사 구간은")):
         errs.append("구간 문장에 정체/서행/공사/원활 없음")
     elif not _roads(s):
         errs.append("구간 문장에 도로명 없음")
-    elif VMS.search(s) and not s.startswith(JAM_UNKNOWN):
+    elif VMS.search(s) and not s.startswith(JAM_UNKNOWN) and not TMAP.match(s):
         errs.append("전광판 문구를 쓰면 정체 정보를 확인하지 못했다고 먼저 말해야 함")
     elif "원활" in s and not any(k in s for k in ("정체", "서행", "공사 구간은")) and not GOOD_ROAD.match(s):
         errs.append("원활 문장은 '[도로명]은/는 원활합니다.' 형식")
@@ -168,11 +175,14 @@ _ACC = ("사고", False, _is_accident)
 _BAT = ("배터리", False, lambda x: bool(BATTERY.match(x)))
 _CHK = ("확인 필요", False, lambda x: bool(UNSURE.match(x)))
 _REST = ("그 밖의 안전", False, lambda x: bool(HAZARD_REST.match(x)))
-SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, _REST, _CHK, ("구간", True, _is_seg), _ACC,
+# 티맵 정체 뒤에만 붙는 문장
+_MORE = [("전광판", False, lambda x: x.startswith("전광판에는 ") and bool(VMS.search(x))), ("공사", False, lambda x: x.startswith("공사 구간은 ")),
+         ("자료 없음", False, lambda x: bool(GAP.match(x)))]
+SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, _REST, _CHK, ("구간", True, _is_seg), *_MORE, _ACC,
                ("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA3.match(x))), _BAT]
 NEARBY_ORDER = [("날씨", True, _is_weather), ("구간", True, _is_seg), ("범위", True, lambda x: x == NEARBY_S3)]
 LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, _REST, _CHK, ("총평", False, lambda x: bool(HEAD.match(x))),
-              ("구간", True, _is_seg), _ACC, ("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))),
+              ("구간", True, _is_seg), *_MORE, _ACC, ("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))),
               ("개요", False, lambda x: x == OVERVIEW_NONE or bool(OVERVIEW.match(x) and re.search(r"킬로미터|원", x))),
               ("충전", False, lambda x: bool(CHARGE.match(x) or BATTERY.match(x)))]
 
@@ -227,7 +237,9 @@ def check(text: str, mode: str) -> list:
     if extra or missing:
         return errs
 
-    seg, head = got["구간"], HEAD.match(got.get("총평", ""))
+    seg, head = " ".join(got[x] for x in ("구간", "전광판", "공사") if x in got), HEAD.match(got.get("총평", ""))
+    if any(x in got for x in ("전광판", "공사", "자료 없음")) and not TMAP.match(seg):
+        errs.append("전광판, 공사, 자료 없음 문장을 따로 쓰는 것은 티맵 정체 뒤에서만")
     errs += _seg_errors(seg, mode)
     ji, si, ci = _items(seg)
     jam, slow, cons = len(ji), len(si), len(ci)
@@ -260,7 +272,7 @@ def check(text: str, mode: str) -> list:
     if m:
         n_min, mm = to_min(m.group(1)), to_min(m.group(2))
         known = seg != FALLBACK_SEG["route"]
-        need = _need_gap(jam, slow, cons + ("안전" in got), "원활" in seg or seg == HEAD_NONE)
+        need = _need_gap(jam, slow, cons + ("안전" in got), "원활" in seg or seg == HEAD_NONE or TMAP_CLEAR in seg)
         if mm < n_min:
             errs.append("ETA 범위 N > M")
         elif known and mm - n_min < need:
@@ -335,15 +347,16 @@ def _proposal_errors(p, mode, jam, cons, base_text, n_min):
     return errs
 
 
-TIME_BAR = "🟥🟨🟩⬜"
+TIME_BAR = "🟥🟩⬜"
 
 
-SCREEN_CHECK = re.compile(r"^🔎 확인 필요: (?:없음|.+의 \S+ \S+.*\. 지나는 길인지는 확인되지 않았습니다\.)$")
+SCREEN_JAM = re.compile(r"^🚦 정체·서행: (없음 · )?(?:티맵|도로공사) (?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|시각 미확인) 자료(?: · .+(?:은|는) 자료 없음)?$")
+UNSURE_NOTE = "지나는 길인지 확인 필요"
 
 
 def check_screen(md: str, decisions: dict = None) -> list:
     """앱 화면 형식(SKILL.md 3-F) 검사: 결론이 첫 줄, 표는 세 칸·여덟 줄까지, 막대는 네모 10개.
-    decisions(엔진 판단)를 주면 안전 정보의 도로가 표나 🔎 줄에 빠짐없이 있는지도 본다."""
+    decisions(엔진 판단)를 주면 안전 정보의 도로와 정체가 표에 빠짐없이 있는지도 본다."""
     errs = []
     blocks = md.strip().split("\n\n")
     if not re.match(rf"^\*\*🚗 {DUR} ~ {DUR}(?: · (?:오전|오후) \d{{1,2}}시(?: \d{{1,2}}분)? 무렵 도착)?\*\*$", blocks[0]):
@@ -362,29 +375,31 @@ def check_screen(md: str, decisions: dict = None) -> list:
             errs.append(f"막대는 네모 10개 (현재 {n})")
         if not b.startswith("|") and "\n" in b:
             errs.append("줄 사이에 빈 줄이 없으면 붙어 보임")
-    checks = [b for b in blocks if b.startswith("🔎")]
-    if len(checks) != 1 or not SCREEN_CHECK.match(checks[0]):
-        errs.append("🔎 확인 필요 줄이 없거나 형식이 다름 (해당이 없으면 '없음')")
-    pending = bool(checks) and not checks[0].endswith(": 없음")
-    if "✅" in md and (rows or pending):
-        errs.append("표나 확인 필요 항목이 있는데 '없습니다' 줄(✅)을 씀")
-    if "🚦" in md and re.search(r"^\| 🔴|^\| 🟠|✅|❔ 정체", md, re.M):
-        errs.append("정체 목록 줄(🚦)이 표·✅·❔와 어긋남")
+    if "✅" in md and rows:
+        errs.append("표가 있는데 '없습니다' 줄(✅)을 씀")
+    jam_rows = [x for x in rows if x.startswith(("| 🔴", "| 🟠"))]
+    line = next((b for b in blocks if b.startswith("🚦")), None)
+    if line and not SCREEN_JAM.match(line):
+        errs.append("🚦 줄 형식이 다름 (어디 자료이고 몇 시 것인지)")
+    if line and ("없음 ·" in line) == bool(jam_rows):
+        errs.append("🚦 줄이 표의 정체·서행과 어긋남")
+    if line and "❔ 정체" in md:
+        errs.append("정체를 확인하지 못했다면서 🚦 줄을 씀")
     if decisions:
-        line, table = checks[0] if checks else "", "\n".join(rows)
         stem = lambda r: re.sub(r"(?:고속도로|선)$", "", r)          # 호남선, 호남고속도로 어느 쪽으로 적어도 같은 도로다
-        want = decisions.get("unsureRoads", [])               # 둘까지 쓰고, 더 있으면 몇 개인지 밝힌다
-        missing = [r for r in want if stem(r) not in line]
-        if len(want) - len(missing) < min(2, len(want)) or (missing and f"외 {len(missing)}개 노선" not in line):
-            errs.append(f"🔎 줄에 빠진 노선: {', '.join(missing)}")
-        errs += [f"표에 {r} 안전 정보 없음" for r in decisions.get("hazardRoads", [])
-                 if not any(stem(r) in x and re.search(r"눈길|살얼음|안개|강풍|빗길|침수|제설", x) for x in table.splitlines())]
-        if pending and not decisions.get("unsureRoads"):
+        has = lambda r, note: any(stem(r) in x and re.search(r"눈길|살얼음|안개|강풍|빗길|침수|제설|사고|고장차|낙하물", x) and
+                                  (UNSURE_NOTE in x) == note for x in rows)
+        errs += [f"표에 {r} 안전 정보 없음" for r in decisions.get("hazardRoads", []) if not has(r, False)]
+        errs += [f"표에 {r} '확인 필요' 없음" for r in decisions.get("unsureRoads", []) if not has(r, True)]
+        if any(UNSURE_NOTE in x for x in rows) and not decisions.get("unsureRoads"):
             errs.append("확인 필요 항목이 없는데 씀")
-        if "🚦" in md and not decisions.get("segmentsKnown"):
-            errs.append("정체 목록을 확인하지 못했는데 없다고 함")
-        if decisions.get("segmentsKnown") and not re.search(r"^\| (?:🔴|🟠)|^🚦|^✅", md, re.M):
-            errs.append("정체 목록을 확인했는데 결과를 쓰지 않음")
+        known, want = decisions.get("segmentsKnown"), decisions.get("jam", 0) + decisions.get("slow", 0) + decisions.get("vmsJam", 0)
+        if len(jam_rows) < want and len(rows) < 10:
+            errs.append(f"표에 빠진 정체·서행: {want}곳 가운데 {len(jam_rows)}곳만 있음")
+        if bool(line) != bool(known):
+            errs.append("정체를 확인하지 못했는데 🚦 줄을 씀" if line else "정체를 확인했는데 🚦 줄이 없음")
+        elif known and (decisions.get("source") == "tmap") != ("티맵" in line):
+            errs.append("🚦 줄의 출처가 다름")
     if re.search(r"^#|<[a-z]", md, re.M):
         errs.append("제목(#)이나 HTML 사용")
     if not re.match(r"(?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 조회|조회 시각 미확인)", blocks[-1]):

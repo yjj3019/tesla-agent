@@ -1,0 +1,198 @@
+{
+ "name": "real_suncheon_suwon_tmap",
+ "about": "2026-12-27 15:42 실제 결과. 상행 경로에 방향이 없는 하행 전광판 정체(신갈 → 기흥)가 섞여 옴",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T15:42:00+09:00",
+  "planAt": "2026-12-27T15:42:00+09:00",
+  "originName": "순천시청",
+  "destName": "수원시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "weatherDest": {
+   "tempC": -2,
+   "sky": "눈",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 296,
+    "driveMin": 211,
+    "totalMin": 221,
+    "chargingMin": 5,
+    "tollWon": 15500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 73,
+    "congestedPct": 5
+   },
+   "feasible": true,
+   "arrivalSoc": 19.8,
+   "chargingStops": [
+    {
+     "id": "TE000172",
+     "name": "정안휴게소",
+     "direction": "천안방향",
+     "km": 206,
+     "arrivalSoc": 29.2,
+     "departureSoc": 40,
+     "chargeMin": 5
+    }
+   ],
+   "stops": [
+    {
+     "id": "EC450020",
+     "name": "익산미륵사지휴게소",
+     "route": "호남선",
+     "direction": "천안",
+     "km": 145.3
+    }
+   ],
+   "stopsTotal": 18,
+   "signJams": {
+    "collectedAt": "2026-12-27T15:41",
+    "items": [
+     {
+      "road": "경부선",
+      "section": "신갈(분) → 기흥",
+      "fromKm": 277,
+      "toKm": 284.2,
+      "lengthKm": 7.2,
+      "lengthBasis": "구간 거리",
+      "cause": null,
+      "signs": 2,
+      "text": "경부선 신갈(분)-기흥 정체 성남-성남요 정체"
+     }
+    ],
+    "withoutPlace": 1
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-27T15:30",
+    "items": [
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 연무IC",
+      "level": "정체",
+      "fromKm": 149.6,
+      "toKm": 151.5,
+      "lengthKm": 1.9
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 연무IC",
+      "level": "정체",
+      "fromKm": 152.1,
+      "toKm": 154.2,
+      "lengthKm": 2
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 서논산IC",
+      "level": "정체",
+      "fromKm": 155.3,
+      "toKm": 157.8,
+      "lengthKm": 2.5
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "북공주JC → 정안IC",
+      "level": "정체",
+      "fromKm": 206.7,
+      "toKm": 209.3,
+      "lengthKm": 2.6
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "북공주JC → 남풍세IC",
+      "level": "지체",
+      "fromKm": 210.8,
+      "toKm": 216,
+      "lengthKm": 5.2
+     },
+     {
+      "road": "경부고속도로",
+      "section": "안성JC → 서울TG",
+      "level": "지체",
+      "fromKm": 263,
+      "toKm": 264.3,
+      "lengthKm": 1.3
+     }
+    ],
+    "unknown": [
+     {
+      "fromKm": 0,
+      "toKm": 5.7,
+      "lengthKm": 5.7
+     },
+     {
+      "fromKm": 284.2,
+      "toKm": 296,
+      "lengthKm": 11.8
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(차로교대)예비 살포 작업 중",
+     "startedAt": "2026-12-27T14:12",
+     "direction": "서울방향",
+     "point": "안성(361K)-(387K)",
+     "fullPoint": "안성(361K)-양재(416K)",
+     "onRoute": true,
+     "fromKm": 258.6,
+     "toKm": 284.1
+    }
+   ],
+   "cameras": {
+    "total": 50
+   },
+   "trafficCoveragePct": 78.7,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 242,
+   "items": [],
+   "checkedAt": "2026-12-27T15:42"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "jam": 2,
+  "slow": 2,
+  "vmsJam": 0,
+  "work": 0,
+  "hazard": 1,
+  "nextCalls": [
+   "highway_compare_routes"
+  ],
+  "absent": [
+   "신갈",
+   "전광판",
+   "공사",
+   "원활"
+  ],
+  "contains": [
+   "북공주 분기점에서 정안 나들목 구간"
+  ],
+  "screenContains": [
+   "| ❄️ 제설 | 경부선 안성"
+  ],
+  "screenAbsent": [
+   "신갈",
+   "🚧",
+   "전광판"
+  ]
+ }
+}

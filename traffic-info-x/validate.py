@@ -24,7 +24,7 @@ GONE = ("ev_get_data_coverage", "highway_get_rest_area_details", "system_get_sou
 def run() -> list:
     errs = []
     for doc in ("SKILL.md", "references/ev-planer.md", "references/engine.md", "references/details.md", "references/examples.md",
-                "references/vms-fallback.md"):
+                "references/congestion-list.md"):
         text = (D / doc).read_text(encoding="utf-8")
         errs += [f"{doc}에 없어진 이름: {x}" for x in GONE if x in text]
     md = (D / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -41,7 +41,7 @@ def run() -> list:
     if len(fm.get("description", "")) > 1024:
         errs.append("description 1024자 초과")
     for ref in ("references/details.md", "references/sources.md", "references/ev-planer.md", "references/engine.md",
-                "references/grok-integration.md", "references/examples.md", "references/vms-fallback.md"):
+                "references/grok-integration.md", "references/examples.md", "references/congestion-list.md"):
         if not (D / ref).exists():
             errs.append(f"파일 없음: {ref}")
         if ref not in md:
@@ -50,8 +50,8 @@ def run() -> list:
         errs.append("공개 사이트·X 폴백 절차(SKILL.md 2-4a, sources.md 조회 방법) 없음")
     if "2-4b" not in md or "/brief" not in md:
         errs.append("공개 요약 주소 폴백(SKILL.md 2-4b, /brief) 없음")
-    if "```example-screen" not in md or "signJams" not in md:
-        errs.append("화면 형식(SKILL.md 3-F)이나 signJams 규칙(2-5a) 없음")
+    if "```example-screen" not in md or any(x not in md for x in ("signJams", "tmapJams", "onRoute")):
+        errs.append("화면 형식(SKILL.md 3-F)이나 tmapJams·signJams·onRoute 규칙(2-5a, 2-5b) 없음")
     if "```worksheet" not in md:
         errs.append("SKILL.md에 작업표(worksheet) 블록 없음")
     for tool in TOOLS:

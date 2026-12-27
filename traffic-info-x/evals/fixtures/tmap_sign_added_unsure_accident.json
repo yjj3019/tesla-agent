@@ -1,0 +1,232 @@
+{
+ "name": "tmap_sign_added_unsure_accident",
+ "about": "티맵과 겹치지 않는 전광판 정체는 더하고, 지나는지 모르는 사고는 확인 필요로 알린다 (real_gangjin_pyeongtaek_tmap 변형)",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T15:33:00+09:00",
+  "planAt": "2026-12-27T15:33:00+09:00",
+  "originName": "강진군청",
+  "destName": "평택역",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "흐림",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "weatherDest": {
+   "tempC": -1,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 301.3,
+    "driveMin": 215,
+    "totalMin": 226,
+    "chargingMin": 6,
+    "tollWon": 15500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 50,
+    "congestedPct": 4
+   },
+   "feasible": true,
+   "arrivalSoc": 22.8,
+   "chargingStops": [
+    {
+     "id": "TE000172",
+     "name": "정안휴게소",
+     "direction": "천안방향",
+     "km": 244.6,
+     "arrivalSoc": 20.8,
+     "departureSoc": 35,
+     "chargeMin": 6
+    }
+   ],
+   "stops": [
+    {
+     "id": "KP005444",
+     "name": "백양사",
+     "route": "호남선",
+     "direction": "천안",
+     "km": 100
+    },
+    {
+     "id": "EC450022",
+     "name": "이서휴게소",
+     "route": "호남선",
+     "direction": "천안방향",
+     "km": 153.7
+    },
+    {
+     "id": "SGMAC003",
+     "name": "이인휴게소",
+     "direction": "천안방향",
+     "km": 219.2
+    }
+   ],
+   "stopsTotal": 8,
+   "signJams": {
+    "collectedAt": "2026-12-27T15:29",
+    "items": [
+     {
+      "road": "호남선",
+      "direction": "종점 방향",
+      "section": "익산 → 논산분기점",
+      "fromKm": 170,
+      "toKm": 176,
+      "lengthKm": 6,
+      "lengthBasis": "전광판",
+      "cause": null,
+      "signs": 1
+     },
+     {
+      "road": "논산천안선",
+      "direction": "종점 방향",
+      "section": "서논산 부근",
+      "fromKm": 194,
+      "toKm": 198,
+      "lengthKm": 4,
+      "lengthBasis": "전광판",
+      "cause": null,
+      "signs": 1
+     }
+    ]
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-27T15:20",
+    "items": [
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 연무IC",
+      "level": "정체",
+      "fromKm": 188.2,
+      "toKm": 190.1,
+      "lengthKm": 1.9
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 연무IC",
+      "level": "정체",
+      "fromKm": 190.7,
+      "toKm": 192.8,
+      "lengthKm": 2
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 서논산IC",
+      "level": "정체",
+      "fromKm": 193.9,
+      "toKm": 196.4,
+      "lengthKm": 2.5
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "북공주JC → 정안IC",
+      "level": "지체",
+      "fromKm": 245.3,
+      "toKm": 247.9,
+      "lengthKm": 2.6
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "북공주JC → 남풍세IC",
+      "level": "지체",
+      "fromKm": 249.4,
+      "toKm": 254.6,
+      "lengthKm": 5.2
+     }
+    ],
+    "unknown": [
+     {
+      "fromKm": 0,
+      "toKm": 8.6,
+      "lengthKm": 8.6
+     },
+     {
+      "road": "남해고속도로",
+      "fromKm": 8.6,
+      "toKm": 10,
+      "lengthKm": 1.4
+     },
+     {
+      "road": "강진광주고속도로",
+      "fromKm": 13.5,
+      "toKm": 66.4,
+      "lengthKm": 52.8
+     },
+     {
+      "fromKm": 263.1,
+      "toKm": 271.9,
+      "lengthKm": 8.9
+     },
+     {
+      "fromKm": 274.2,
+      "toKm": 301.3,
+      "lengthKm": 27.1
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "사고",
+     "road": "제2순환로",
+     "text": "(2차로) 승용차 사고 처리중",
+     "blockedLanes": [
+      2
+     ],
+     "onRoute": null,
+     "fromKm": null,
+     "toKm": null,
+     "atKm": 72.1
+    },
+    {
+     "type": "공사",
+     "road": "호남선",
+     "text": "(1차로) 포장 공사",
+     "point": "익산IC(178K)",
+     "onRoute": true,
+     "fromKm": 171,
+     "toKm": 171
+    }
+   ],
+   "cameras": {
+    "total": 30
+   },
+   "trafficCoveragePct": 54.9,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 241,
+   "items": [],
+   "checkedAt": "2026-12-27T15:35"
+  }
+ },
+ "expect": {
+  "jam": 1,
+  "slow": 1,
+  "vmsJam": 1,
+  "work": 1,
+  "unsure": 1,
+  "contains": [
+   "경로 부근 제2순환로의 사고도 확인이 필요합니다.",
+   "전광판에는 호남선 익산에서 논산 분기점 구간 6킬로미터 정체가 안내되어 있습니다.",
+   "공사 1곳"
+  ],
+  "absent": [
+   "서논산 부근"
+  ],
+  "screenContains": [
+   "| 💥 사고 | 제2순환로 72km 앞 | 2차로 · 지나는 길인지 확인 필요 |",
+   "| 🔴 정체 | 호남선 익산 → 논산 분기점 | 6km · 전광판 |"
+  ],
+  "nextCalls": [
+   "highway_compare_routes"
+  ]
+ }
+}
