@@ -1,0 +1,198 @@
+{
+ "name": "three_snow_over_budget",
+ "about": "가상. 눈길 3곳에 정체 2곳과 고장차가 겹쳐 35초를 넘음",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T08:22:00+09:00",
+  "planAt": "2026-12-28T08:22:00+09:00",
+  "originName": "순천시청",
+  "destName": "수원시청",
+  "weatherOrigin": {
+   "tempC": -0.3,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-28T08:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T09:00"
+  },
+  "weatherDest": {
+   "tempC": 1,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T08:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T12:00"
+  },
+  "plan": {
+   "route": {
+    "distanceKm": 297.3,
+    "driveMin": 216,
+    "tollWon": 15300,
+    "provider": "tmap",
+    "smoothPct": 77,
+    "congestedPct": 2
+   },
+   "feasible": true,
+   "chargingStops": [],
+   "stops": [],
+   "signJams": {
+    "items": null,
+    "note": "전광판 문구를 받지 못했습니다."
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T08:10",
+    "items": [
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 서논산IC",
+      "level": "정체",
+      "fromKm": 149,
+      "toKm": 155,
+      "lengthKm": 6
+     },
+     {
+      "road": "경부고속도로",
+      "section": "천안IC → 북천안IC",
+      "level": "정체",
+      "fromKm": 240,
+      "toKm": 245,
+      "lengthKm": 5
+     }
+    ],
+    "unknown": [
+     {
+      "road": "백강로",
+      "fromKm": 0,
+      "toKm": 6.8,
+      "lengthKm": 6.8
+     },
+     {
+      "road": "중부대로",
+      "fromKm": 289.4,
+      "toKm": 297.3,
+      "lengthKm": 7.9
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "눈길",
+     "road": "익산장수선",
+     "text": "\"눈길\"주의",
+     "point": "완주분기점(10K)-익산분기점(0K)",
+     "onRoute": true,
+     "fromKm": 122.1,
+     "toKm": 131.6
+    },
+    {
+     "type": "눈길",
+     "road": "호남선",
+     "text": "\"눈길\"주의",
+     "point": "익산JC(178K)-논산분기점(194K)",
+     "onRoute": true,
+     "fromKm": 131.6,
+     "toKm": 147.4
+    },
+    {
+     "type": "눈길",
+     "road": "광주대구선",
+     "text": "\"눈길\"주의",
+     "point": "남원분기점(47.2K)-순창(29.7K)",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null
+    },
+    {
+     "type": "눈길",
+     "road": "순천완주선",
+     "text": "\"눈길\"주의",
+     "point": "(5K)-남원분기점(58.3K)",
+     "onRoute": true,
+     "fromKm": 9.1,
+     "toKm": 62.4
+    },
+    {
+     "type": "공사",
+     "road": "순천완주선",
+     "text": "(차로교대) 제설 작업중",
+     "point": "남원분기점(59K)-임실(85K)",
+     "onRoute": true,
+     "fromKm": 63.1,
+     "toKm": 89.1
+    },
+    {
+     "type": "눈길",
+     "road": "순천완주선",
+     "text": "\"눈길\"주의",
+     "point": "남원분기점(59K)-임실(85K)",
+     "onRoute": true,
+     "fromKm": 63.1,
+     "toKm": 89.1
+    },
+    {
+     "type": "공사",
+     "road": "익산장수선",
+     "text": "(차로교대) 예비살포 작업중",
+     "point": "완주분기점(10K)-익산분기점(0K)",
+     "onRoute": true,
+     "fromKm": 122.1,
+     "toKm": 131.6
+    },
+    {
+     "type": "공사",
+     "road": "순천완주선",
+     "text": "(차로교대)제설 작업중",
+     "point": "임실(86K)-완주분기점(117K)",
+     "onRoute": true,
+     "fromKm": 90.1,
+     "toKm": 121.1
+    },
+    {
+     "type": "공사",
+     "road": "익산장수선",
+     "text": "(차로교대)제설 작업중",
+     "point": "완주JC(11K)-완주분기점(10K)",
+     "onRoute": true,
+     "fromKm": 121.5,
+     "toKm": 122.1
+    },
+    {
+     "type": "눈길",
+     "road": "순천완주선",
+     "text": "\"눈길\"주의",
+     "point": "임실(86K)-완주분기점(117K)",
+     "onRoute": true,
+     "fromKm": 90.1,
+     "toKm": 121.1
+    },
+    {
+     "type": "고장차량",
+     "road": "경부선",
+     "text": "(갓길) 고장",
+     "point": "입장(휴)부근(340K)",
+     "onRoute": true,
+     "fromKm": 250,
+     "toKm": 250
+    }
+   ],
+   "trafficCoveragePct": 80,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 1,
+   "items": [],
+   "checkedAt": "2026-12-28T08:20"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "jam": 2,
+  "slow": 0,
+  "vmsJam": 0,
+  "work": 0,
+  "hazard": 3,
+  "maxSecs": 40,
+  "contains": [
+   "눈길 주의 구간은 순천완주선 진입 지점에서 완주 분기점 구간, 익산장수선 완주 분기점에서 익산 분기점 구간 등 3곳이고",
+   "고장차가 있습니다."
+  ]
+ }
+}

@@ -80,7 +80,7 @@
       "input": "경로 교통정보 요약",
       "context": "ev planer 연결됨",
       "assertions": [
-        "weather_get_forecast, highway_plan_route, highway_get_congestion, highway_get_events를 먼저 호출한다",
+        "weather_get_forecast(출발지), highway_plan_route, highway_get_events를 먼저 호출한다",
         "충전·휴게소 도구를 호출하지 않는다",
         "3문장 형식을 유지한다"
       ]
@@ -132,7 +132,7 @@
       "input": "경로 교통정보 요약",
       "context": "ev planer 연결됨, 네비 목적지 좌표 있음",
       "assertions": [
-        "weather_get_forecast, highway_plan_route, highway_get_congestion, highway_get_events를 한 번에 병렬 호출한다",
+        "weather_get_forecast(출발지), highway_plan_route, highway_get_events를 한 번에 병렬 호출한다",
         "place_search를 호출하지 않는다",
         "8초 안에 말한다"
       ]
@@ -583,6 +583,16 @@
         "첫 문장이 '예상'으로 시작하는 음성 문장만 나온다",
         "표, 이모지, 출처, 조회 시각 줄이 없다",
         "노선 3개의 눈길이나 제설 작업도 확인이 필요하다고 말한다"
+      ]
+    },
+    {
+      "name": "arrival_time_forecast",
+      "input": "순천시청에서 수원시청까지 교통정보 요약해줘",
+      "context": "08:22 출발, 소요 216분. fixtures/dest_snow_on_arrival.json의 결과",
+      "assertions": [
+        "계획을 받은 뒤 weather_get_forecast(목적지, at=11:58 무렵)를 한 번 부른다",
+        "목적지 날씨를 '도착 무렵'이라고 밝힌다",
+        "예보를 받지 못했을 때 지금 날씨로 채우지 않는다"
       ]
     }
   ]

@@ -127,7 +127,7 @@ python3 engine.py evals/fixtures/long_jam_accident_proposal.json --json
 경로에 정체 [K]곳, 서행 [L]곳과 공사 [M]곳이 있습니다.                  ← 총평: 구간 문장에서 뺀 항목이 있을 때만
 정체 구간은 [A], [B]이고 서행 구간은 [C]이고 공사 구간은 [D]입니다.      ← 구간: 모든 항목에 나들목·분기점·부근 등 위치
 경로에 [도로 위치] 2차로 사고, [위치] 갓길 고장차가 있습니다.            ← 사고: 아무 일도 없으면 "확인된 사고나 공사는 없습니다."
-날씨는 [상태] 섭씨 [기온]도이고 [목적지]는 [상태] 섭씨 [기온]도입니다.    ← 출발·도착 날씨
+날씨는 [상태] 섭씨 [기온]도이고 도착 무렵 [목적지]는 [상태] 섭씨 [기온]도입니다.    ← 출발지는 지금, 도착지는 도착 시각 예보
 거리는 약 [N]킬로미터이고 통행료는 약 [금액]원입니다.                    ← 선택: 값이 있고 낭독 예산 안일 때
 출발 잔량 [N]퍼센트 기준 충전 권장 정류장은 [이름]이고 …                 ← 선택: 차량 잔량을 알 때만
 ```
@@ -152,7 +152,7 @@ python3 engine.py evals/fixtures/long_jam_accident_proposal.json --json
 | 🔴 정체 | 논산천안고속도로 논산 분기점 → 서논산 나들목 | 6km |
 | 🟠 서행 | 논산천안고속도로 북공주 분기점 → 남풍세 나들목 | 8km |
 
-🌡️ 출발 흐림 2°C · 도착 구름많음 -1°C
+🌡️ 출발 흐림 2°C · 도착 무렵 구름많음 -1°C
 
 🚦 정체·서행: 티맵 오후 3시 20분 자료 · 강진광주고속도로는 자료 없음
 
@@ -238,7 +238,7 @@ N은 경로 소요 시간이고, M = N + 지연입니다.
 
 | 모드 | 병렬 호출 도구 | 용도 |
 |------|----------------|------|
-| route | 1단계(병렬): `weather_get_forecast`(출발·목적지 각 1회), `highway_plan_route`, `highway_get_events`(`limit` 1, 수집 상태만). 2단계(조건부): 티맵 정체가 없을 때 `highway_get_congestion`, 대안 제안 조건이 성립할 때 `highway_compare_routes`. `weather_get_highway_points`는 90분 이상인데 목적지 날씨가 실패했을 때만 | 날씨, 경로·소요, 정체 구간, 사고·눈길·공사, 대안 경로 근거 |
+| route | 1단계(병렬): `weather_get_forecast`(출발지), `highway_plan_route`, `highway_get_events`(`limit` 1, 수집 상태만). 2단계: `weather_get_forecast`(목적지, 도착 예상 시각의 예보), 조건부로 티맵 정체가 없을 때 `highway_get_congestion`, 대안 제안 조건이 성립할 때 `highway_compare_routes`. | 날씨, 경로·소요, 정체 구간, 사고·눈길·공사, 대안 경로 근거 |
 | nearby | `weather_get_forecast`, `highway_get_local_traffic`(반경 5km), `highway_get_events` | 날씨, 주변 혼잡, 원인 |
 
 - 목적지가 이름만 있을 때만 `place_search`를 먼저 호출합니다.

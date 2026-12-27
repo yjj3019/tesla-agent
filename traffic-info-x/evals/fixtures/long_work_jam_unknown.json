@@ -18,7 +18,8 @@
    "humidityPct": 65,
    "windMs": 0.1,
    "evRangePct": 88,
-   "issuedAt": "2026-12-24T14:00"
+   "issuedAt": "2026-12-24T14:00",
+   "forecastFor": "2026-12-24T23:00"
   },
   "plan": {
    "warnings": [],

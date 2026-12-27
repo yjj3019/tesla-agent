@@ -16,7 +16,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 | `mode` | `route`, `nearby`, `alt`(대안 경로 직접 요청. `now`, `plan`, `compare`, `compareAt`만 쓴다) |
 | `now` | 현재 시각 ISO 8601 (예: `2026-12-12T14:20:00+09:00`). 없으면 신선한 값이 없다고 보고 구간·대안을 쓰지 않는다 |
 | `destName`, `originName` | 목적지 이름(장거리 날씨 문장), 출발지 이름(화면 형식의 경로 줄, 선택) |
-| `weatherOrigin`, `weatherDest` | `weather_get_forecast` 결과 |
+| `weatherOrigin`, `weatherDest` | `weather_get_forecast` 결과. `weatherDest`는 `at`에 도착 예상 시각을 넣어 받은 것이고, `forecastFor`가 도착 예상 시각에서 1시간을 넘게 벗어나면 쓰지 않는다 |
 | `plan`, `planAt` | `highway_plan_route` 결과와 도구를 부른 시각(결과에는 시각이 없다). 앞 결과를 다시 쓰면 처음 부른 시각을 그대로 둔다. 화면 형식의 `조회` 시각이 된다. `planAt`이 없으면 `events.checkedAt`을 쓴다 |
 | `congestion` | `highway_get_congestion` 결과. 계획에 `tmapJams`가 있고 30분 이내면 넣어도 보지 않는다 |
 | `events` | `highway_get_events` 결과 (route는 수집 상태만, nearby는 항목도 쓴다) |

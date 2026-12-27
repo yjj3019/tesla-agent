@@ -40,8 +40,8 @@ ROAD_SUFFIX = r"(고속도로|대로|순환로|로|길|대교|교|터널|IC|JC|�
 NOT_ROAD = re.compile(r"^(도로|경로|대체로|별로|주로|새로|서로|바로|따로|우선|비교)$|(으로|므로|적으로)$")
 DUR = r"(?:\d+시간(?: \d+분)?|\d+분)"
 TEMP = r"섭씨 (?:영하 )?\d+도"
-WEATHER = re.compile(rf"^날씨는 \S+( \S+)* {TEMP}입니다\.$")
-WEATHER2 = re.compile(rf"^날씨는 .+ {TEMP}이고 \S+(?:은|는) .+ {TEMP}입니다\.$")
+WEATHER = re.compile(rf"^날씨는 (?!.*도이고)\S+( \S+)* {TEMP}입니다\.$")
+WEATHER2 = re.compile(rf"^날씨는 .+ {TEMP}이고 도착 무렵 \S+(?:은|는) .+ {TEMP}입니다\.$")
 ETA3 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸립니다\.$")
 ETA5 = re.compile(rf"^예상 ({DUR})에서 ({DUR}) 걸리고 도착은 (?:오전|오후) \d{{1,2}}시(?: \d{{1,2}}분)? 무렵입니다\.$")
 HEAD = re.compile(r"^경로에 ((?:정체|서행|공사) \d+곳(?:(?:, |과 )(?:정체|서행|공사) \d+곳)*)이 있습니다\.$")
@@ -138,6 +138,8 @@ def _common(s):
         errs.append("마크다운/이모지/목록 사용")
     if BAD_SPOKEN.search(s):
         errs.append("음성에 부적합한 표기 (IC/JC/km/하이픈/괄호)")
+    if re.search(r"영하 0도", s):
+        errs.append("영하 0도가 아니라 0도")
     if re.search(r"\d\.\d", s):
         errs.append("소수점 숫자 (정수로 반올림)")
     for m in re.finditer(r"(?<!시간 )(\d+)분", s):
@@ -381,6 +383,10 @@ def check_screen(md: str, decisions: dict = None) -> list:
         errs.append("표 순서가 다름 (사고·고장차, 정체, 서행, 공사 순)")
     if any(x.count("|") == 4 and not x.split("|")[3].strip() and not re.search("정체|서행", x.split("|")[1]) for x in rows[2:]):
         errs.append("내용 칸이 비어 있음")
+    if re.search(r"°C · 도착 (?!무렵)", md):
+        errs.append("도착지 날씨는 '도착 무렵'이라고 밝힘")
+    if "-0°C" in md:
+        errs.append("-0°C가 아니라 0°C")
     if "✅" in md and rows:
         errs.append("표가 있는데 '없습니다' 줄(✅)을 씀")
     jam_rows = [x for x in rows if x.startswith(("| 🔴", "| 🟠"))]

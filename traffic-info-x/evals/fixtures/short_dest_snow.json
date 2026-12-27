@@ -84,13 +84,14 @@
    "humidityPct": 40,
    "windMs": 2.1,
    "evRangePct": null,
-   "issuedAt": "2026-12-12T14:00"
+   "issuedAt": "2026-12-12T14:00",
+   "forecastFor": "2026-12-12T16:00"
   }
  },
  "expect": {
   "format": "short",
   "contains": [
-   "이고 평창역은 눈 섭씨 영하 3도입니다."
+   "이고 도착 무렵 평창역은 눈 섭씨 영하 3도입니다."
   ]
  },
  "name": "short_dest_snow"

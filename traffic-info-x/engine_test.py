@@ -52,6 +52,15 @@ def _unit():
     stops = engine.rest_stops({"stops": [{"name": "대", "km": 99}, {"name": "오수 휴게소", "km": 78.1}, {"name": "안성휴게소 E-pit", "km": 266}]})
     at = lambda km: engine.event_location({"text": "고장", "fromKm": km}, stops)
     cases += [(at(70), "오수휴게소 8킬로미터 전"), (at(99), "오수휴게소 21킬로미터 지난 곳"), (at(265.2), "안성휴게소 부근"), (at(150), "약 150킬로미터 앞 부근")]
+    # 서버는 시작 시각 순으로 준다. 줄여 말할 때 가까운 곳이 빠지지 않게 먼저 지나는 순서로 바꾼다. 사고는 고장차보다 앞이다
+    ev = lambda t, p, km: {"type": t, "road": "경부선", "text": "처리중", "point": p, "onRoute": True, "fromKm": km}
+    order = lambda *es: [e["loc"] for e in engine.event_items(es, now, {}, None)]
+    cases += [(order(ev("사고", "다", 90), ev("고장차량", "가", 5), ev("사고", "나", 20)), ["나 부근", "다 부근", "가 부근"]),
+              (order(ev("공사", "다", 90), ev("공사", "가", 5)), ["가 부근", "다 부근"]),
+              ([h["loc"] for h in engine.hazard_items(engine.event_items([{**ev("눈길", "라(9K)-마(20K)", 30), "road": "호남선"}, ev("눈길", "나(50K)-다(80K)", 60),
+                                                                          ev("눈길", "(5K)-나(49K)", 10)], now, {}, None))], ["진입 지점에서 다 구간", "라에서 마 구간"]),
+              (engine.event_location({"point": "안성(361K)-(387K)"}), "안성에서 나가는 지점 구간"),
+              (engine.weather_phrase({"tempC": -0.3, "sky": "맑음", "issuedAt": "x"}), "맑음 섭씨 0도")]
     # 막대는 늘 열 칸이고, 정체가 1% 이상이면 보인다
     bar = lambda good, bad, cover: engine.traffic_bar({"route": {"smoothPct": good, "congestedPct": bad}, "trafficCoveragePct": cover})
     cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None),
@@ -64,7 +73,8 @@ def _unit():
               (out("A역에서 B역까지 교통정보 요약해줘", "typed", "voice"), "voice"), (out("화면으로 다시 보여줘", "typed", "voice"), "screen"),
               (out("경로 교통정보 보여줘"), "voice")]
     hz = lambda *ks: [{"key": "a", "road": "A선", "kind": k, "loc": p, "work": False} for k, p in ks]
-    cases += [(engine.hazard_sentence(hz(("눈길", "가 부근"), ("눈길", "나 부근"), ("눈길", "다 부근"))), "눈길 주의 구간은 A선 가 부근, 나 부근 등 3곳입니다."),
+    cases += [(engine.hazard_sentence(hz(("눈길", "가 부근"), ("눈길", "나 부근"), ("눈길", "다 부근"))), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근입니다."),
+              (engine.hazard_sentence(hz(*[("눈길", f"{x} 부근") for x in "가나다라"])), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근 등 4곳입니다."),
               (engine.hazard_rest(hz(("살얼음", "가 부근"), ("눈길", "나 부근"), ("안개", "다 부근"), ("제설", "라 부근"))), "그 밖에 안개 주의 구간, 제설 작업 구간도 있습니다."),
               (engine.hazard_rest(hz(("눈길", "가 부근"))), None)]
     ac = [{"key": "a", "road": "A선", "kind": "사고", "loc": f"{p} 부근", "lane": ""} for p in "가나다라"]

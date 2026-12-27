@@ -128,7 +128,7 @@ The order that scored best in the simulation (`simulate.py`): the ETA and the da
 경로에 정체 [K]곳, 서행 [L]곳과 공사 [M]곳이 있습니다.                  ← totals: only when the segment sentence left something out
 정체 구간은 [A], [B]이고 서행 구간은 [C]이고 공사 구간은 [D]입니다.      ← segments: every item carries a location
 경로에 [도로 위치] 2차로 사고, [위치] 갓길 고장차가 있습니다.            ← accidents, or "확인된 사고나 공사는 없습니다." when nothing was found
-날씨는 [상태] 섭씨 [기온]도이고 [목적지]는 [상태] 섭씨 [기온]도입니다.    ← weather at start and destination
+날씨는 [상태] 섭씨 [기온]도이고 도착 무렵 [목적지]는 [상태] 섭씨 [기온]도입니다.    ← weather now at the start, forecast for the arrival time at the destination
 거리는 약 [N]킬로미터이고 통행료는 약 [금액]원입니다.                    ← optional: only if the value exists and the budget allows
 출발 잔량 [N]퍼센트 기준 충전 권장 정류장은 [이름]이고 …                 ← optional: only when the car's charge is known
 ```
@@ -153,7 +153,7 @@ The same values at a glance. The bar shows how much of the route is flowing, and
 | 🔴 정체 | 논산천안고속도로 논산 분기점 → 서논산 나들목 | 6km |
 | 🟠 서행 | 논산천안고속도로 북공주 분기점 → 남풍세 나들목 | 8km |
 
-🌡️ 출발 흐림 2°C · 도착 구름많음 -1°C
+🌡️ 출발 흐림 2°C · 도착 무렵 구름많음 -1°C
 
 🚦 정체·서행: 티맵 오후 3시 20분 자료 · 강진광주고속도로는 자료 없음
 
@@ -239,7 +239,7 @@ The primary data source. Only tools from the server named `ev planer` (`ev_plane
 
 | Mode | Parallel tools | Purpose |
 |------|----------------|---------|
-| route | stage 1 (parallel): `weather_get_forecast` (start and destination), `highway_plan_route`, `highway_get_events` (`limit` 1, collection status only). Stage 2, conditional: `highway_get_congestion` when the plan has no TMAP jams, `highway_compare_routes` when jams or roadwork qualify for a proposal. `weather_get_highway_points` only if the destination weather failed on a 90-minute-plus trip | weather, route and ETA, jams, accidents, snow and roadwork, alternative-route evidence |
+| route | stage 1 (parallel): `weather_get_forecast` (start), `highway_plan_route`, `highway_get_events` (`limit` 1, collection status only). Stage 2: `weather_get_forecast` (destination, forecast for the arrival time), and conditionally `highway_get_congestion` when the plan has no TMAP jams, `highway_compare_routes` when jams or roadwork qualify for a proposal. | weather, route and ETA, jams, accidents, snow and roadwork, alternative-route evidence |
 | nearby | `weather_get_forecast`, `highway_get_local_traffic` (5 km), `highway_get_events` | weather, local congestion, causes |
 
 - `place_search` is called first only when the destination is a name without coordinates.

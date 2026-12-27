@@ -11,19 +11,18 @@
 | 모드 | 병렬 호출 | 얻는 정보 |
 |------|-----------|-----------|
 | route | `weather_get_forecast`(출발 좌표) | 1문장 날씨·기온 |
-| | `weather_get_forecast`(목적지 좌표) | 도착지 날씨(장거리, 그리고 비나 눈이 올 때) |
 | | `highway_plan_route`(출발→목적지, 사용자가 말했거나 차량이 준 잔량이 있을 때만 `soc`) | 소요 시간 N, 경로 위 정체·전광판·사고·눈길·공사, 배터리 판단 |
 | | `highway_get_events`(`limit` 1) | 사고 수집이 정상인지만 본다(`checkedAt`, `dataWarning`) |
 | route 2단계 (조건부) | `highway_get_congestion`(`limit` 50) | 계획에 `tmapJams`가 없거나 30분을 넘었을 때만(`congestion-list.md`) |
 | route 2단계 (조건부) | `highway_compare_routes`(출발→목적지) | 조건 A 성립 시에만. 7절 대안 경로 제안의 근거(대안 label·제공자·소요·거리·통행료·정체 비율) |
-| 보완 | `weather_get_highway_points`(경로) | 목적지 날씨 실패이고 N이 90분 이상일 때만, 도착지에 가까운 지점 값 |
+| route 2단계 | `weather_get_forecast`(목적지 좌표, `at`=현재 시각 + N) | 도착 무렵 날씨. 네비 도착 시각을 알면 1단계에 넣는다 |
 | nearby | `weather_get_forecast`(현재 좌표) | 1문장 |
 | | `highway_get_local_traffic`(현재 좌표, `radius_km` 5) | 구간 문장 |
 | | `highway_get_events`(현재 좌표, `radius_km` 5, `limit` 50) | 원인 |
 
 - 출발지·목적지가 발화에 이름으로만 있으면(`김포에서 해운대까지`) `place_search`로 좌표를 먼저 얻는다. 이때만 2회 왕복이다.
 - 발화에 없으면 현재 위치와 네비 목적지 좌표를 쓴다. 네비 목적지가 이름만 있어도 `place_search`를 먼저 부른다.
-- 목적지 날씨는 소요 N이 90분 이상일 때만 말에 쓴다. 호출은 항상 병렬로 미리 해 둔다.
+- 도착 무렵 날씨는 90분 이상이면 말하고, 90분 미만이면 비나 눈일 때만 말한다. 도착 시각 예보를 받지 못하면 다른 값으로 채우지 않는다.
 - `highway_compare_routes`는 1단계 결과가 SKILL.md 7-1의 필요성 조건 A를 충족할 때만 2단계로 부른다. 같은 시각 기준(조건 E)을 위해 `highway_plan_route`와 시각 차이가 크지 않아야 하며, 결과 시각이 30분을 넘으면 쓰지 않는다.
 - 보조 도구는 위 호출이 끝나고 시간이 남을 때만 부른다. 말에 새 문장을 더하지 않는다.
   - `highway_get_traffic_summary`: nearby 구간 결과가 빌 때 수집 상태(원활·서행·정체 링크 수)를 확인한다. 상태가 불완전하면 원활이라고 말하지 않는다.
@@ -54,7 +53,7 @@
 
 | 도구 | 쓰는 필드 | 해석 |
 |------|-----------|------|
-| `weather_get_forecast` | `sky`, `tempC`, `issuedAt` | 예보를 못 받으면 오류가 난다. `issuedAt`이 없으면 쓰지 않는다 |
+| `weather_get_forecast` | `sky`, `tempC`, `issuedAt`, `forecastFor`, `observed.tempC`(지금 관측 기온. `at`을 넣으면 null) | `at`(한국 시각, 약 3일 안)을 넣으면 그 시각의 예보, 빼면 지금 시간대다. 목적지는 `forecastFor`가 도착 예상 시각에서 1시간 안일 때만 쓴다. 예보를 못 받으면 오류가 난다. `issuedAt`이 없으면 쓰지 않는다 |
 | `highway_plan_route` | `route.driveMin`(운전 시간, 충전 제외)·`distanceKm`·`tollWon`·`provider`·`smoothPct`·`congestedPct`, `trafficCoveragePct`, `tmapJams`의 `observedAt`·`items[]`(`road`, `section`, `level`, `fromKm`, `toKm`, `lengthKm`)·`unknown[]`, `signJams`의 `collectedAt`·`items[]`(`road`, `section`, `fromKm`, `toKm`, `lengthKm`, `lengthBasis`, `cause`), `events[]`, `chargingStops[]`의 `name`·`km`, `feasible`, `arrivalSoc`, `attribution` | `tmapJams.items`의 `section`은 앞쪽이 마지막으로 지난 분기점이라, 조각이 달라도 같은 이름으로 시작한다(`논산JC → 연무IC`가 두 번). 그래서 이름이 아니라 `fromKm`·`toKm`으로 합친다. `level`은 `정체`와 `지체`뿐이다. `unknown`은 티맵 자료가 없는 구간이다. `signJams`가 비어 있어도 정체가 없다는 뜻이 아니다. `smoothPct`·`congestedPct`는 경로 전체에 대한 비율이고 화면 막대에만 쓴다. `soc`를 넣지 않으면 기본 80%로 계산하므로 `feasible`·`arrivalSoc`·`chargingStops`는 차량 잔량을 넣었을 때만 쓴다. 단속 카메라 목록(`detail`=`full`)은 쓰지 않는다 |
 | `highway_get_congestion` | 맨 위의 `measuredAt`, `total`, `nextOffset`, `items[]`의 `section`, `road`, `direction`, `speedKmh`, `trafficAmount` | 계획에 티맵 정체가 없을 때만 쓴다. 읽는 순서는 `congestion-list.md`. 원천이 멈추면 오는 `substitute`는 전국 목록이라 경로 브리핑에 붙이지 않는다 |
 | `highway_get_vms_messages` | `items[]`의 `road`, `direction`, `text`, `signs`, 맨 위의 `checkedAt` 또는 `dataWarning` | 전광판에 떠 있는 문구다. 항목별 시각과 전광판 위치가 없다. 후속 질문에만 쓴다. 브리핑의 전광판 정체는 `signJams`다 |
@@ -73,7 +72,7 @@
 - 브리핑:
   `예상 5시간 10분에서 5시간 18분 걸리고 도착은 오전 5시 20분 무렵입니다.`
   `오전 0시 티맵 기준 정체 구간은 경부선 신탄진 나들목에서 남청주 나들목 구간이고 공사 구간은 경부선 대전 나들목 부근입니다.`
-  `날씨는 흐림 섭씨 6도이고 해운대는 흐림 섭씨 13도입니다.`
+  `날씨는 흐림 섭씨 6도이고 도착 무렵 해운대는 흐림 섭씨 13도입니다.`
   `거리는 약 412킬로미터이고 통행료는 약 24,500원입니다.`
   `출발 잔량 60퍼센트 기준 충전 권장 정류장은 안성 슈퍼차저이고 현재 위치에서 약 68킬로미터입니다.`
 - (정체 1곳이므로 M = N + 8분. 값은 모두 가상이다. 낭독 예산을 넘으면 거리·통행료, 도착지 날씨(비·눈이면 남김), 충전 순으로 뺀다.)
@@ -128,17 +127,17 @@
 | | `ev_get_station_status` | | ● (UNKNOWN은 사용 가능이 아님) |
 | | `ev_get_availability_pattern` | | ● |
 | | `ev_get_charging_prices` | | ● |
-| 장소·날씨 | `weather_get_forecast`, `weather_get_highway_points` | ● | |
+| 장소·날씨 | `weather_get_forecast` | ● | |
 | | `place_search` | ● (이름→좌표) | |
 | | `place_get_info` | | ● 장소 상세 |
-| 쓰지 않음 | `highway_get_route_briefing`, `highway_get_trip_insights`, `highway_recommend_departure_time`, `highway_recommend_next_stops`, `place_find_food_near` | | |
+| 쓰지 않음 | `weather_get_highway_points`, `highway_get_route_briefing`, `highway_get_trip_insights`, `highway_recommend_departure_time`, `highway_recommend_next_stops`, `place_find_food_near` | | |
 
 쓰지 않는 이유: `highway_get_route_briefing`은 항목이 노선당 5건으로 잘리고, `highway_get_trip_insights`는 `highway_plan_route`와 같은 한도를 쓴다(둘을 함께 부르지 않는다). `highway_recommend_next_stops`는 앞쪽 휴게소가 빠지는 일이 있다(2026-12-27 확인). 나머지 둘은 이 스킬의 질문 범위가 아니다.
 
 도구 이름은 2026-12-24 서버 코드로, 필드는 2026-12-27 실제 호출로 확인했다. 후속 질문 도구의 인수는 도구 설명을 따른다.
 
 ## 효율 요약
-- 1단계 병렬 4회, 정체·공사가 심할 때만 2단계 1회 추가. 평소 경로 브리핑은 4회로 끝난다.
+- 1단계 병렬 3회와 도착 무렵 날씨 1회. 정체·공사가 심할 때만 2단계에 1회 추가. 평소 경로 브리핑은 4회로 끝난다.
 - 신선도 안의 결과는 재사용한다. 조회 시각은 처음 조회한 때 그대로 두고, 도착 시각만 지금 출발로 다시 계산한다. 근거 안내·후속 질문에서 `highway_plan_route`·`highway_compare_routes`를 다시 부르지 않는다.
 - 경로 위로 좁혀 요청하고, 문장에 쓰는 값만 추린다.
 

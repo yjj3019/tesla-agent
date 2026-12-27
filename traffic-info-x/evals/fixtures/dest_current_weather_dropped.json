@@ -1,0 +1,205 @@
+{
+ "name": "dest_current_weather_dropped",
+ "about": "도착지 날씨를 at 없이 불러 지금 시간대(9시) 값이 옴. 지금은 눈이지만 도착 때 날씨가 아니므로 말하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T08:22:00+09:00",
+  "planAt": "2026-12-28T08:22:00+09:00",
+  "originName": "순천시청",
+  "destName": "수원시청",
+  "weatherOrigin": {
+   "tempC": 1,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-28T08:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T09:00",
+   "observed": {
+    "tempC": -0.3,
+    "at": "2026-12-28T08:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": -1,
+   "sky": "눈",
+   "issuedAt": "2026-12-28T08:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T09:00",
+   "observed": {
+    "tempC": -1,
+    "at": "2026-12-28T08:00"
+   }
+  },
+  "plan": {
+   "route": {
+    "distanceKm": 297.3,
+    "driveMin": 216,
+    "tollWon": 15300,
+    "provider": "tmap",
+    "smoothPct": 77,
+    "congestedPct": 2
+   },
+   "feasible": true,
+   "chargingStops": [],
+   "stops": [],
+   "signJams": {
+    "items": null,
+    "note": "전광판 문구를 받지 못했습니다."
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T08:10",
+    "items": [
+     {
+      "road": "경부고속도로",
+      "section": "천안IC → 북천안IC",
+      "level": "지체",
+      "fromKm": 240.4,
+      "toKm": 245.5,
+      "lengthKm": 5.1
+     },
+     {
+      "road": "경부고속도로",
+      "section": "동탄JC → 기흥동탄IC",
+      "level": "지체",
+      "fromKm": 279.6,
+      "toKm": 283.3,
+      "lengthKm": 3.7
+     }
+    ],
+    "unknown": [
+     {
+      "road": "백강로",
+      "fromKm": 0,
+      "toKm": 6.8,
+      "lengthKm": 6.8
+     },
+     {
+      "road": "중부대로",
+      "fromKm": 289.4,
+      "toKm": 297.3,
+      "lengthKm": 7.9
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "눈길",
+     "road": "익산장수선",
+     "text": "\"눈길\"주의",
+     "point": "완주분기점(10K)-익산분기점(0K)",
+     "onRoute": true,
+     "fromKm": 122.1,
+     "toKm": 131.6
+    },
+    {
+     "type": "눈길",
+     "road": "호남선",
+     "text": "\"눈길\"주의",
+     "point": "익산JC(178K)-논산분기점(194K)",
+     "onRoute": true,
+     "fromKm": 131.6,
+     "toKm": 147.4
+    },
+    {
+     "type": "눈길",
+     "road": "광주대구선",
+     "text": "\"눈길\"주의",
+     "point": "남원분기점(47.2K)-순창(29.7K)",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null
+    },
+    {
+     "type": "눈길",
+     "road": "순천완주선",
+     "text": "\"눈길\"주의",
+     "point": "(5K)-남원분기점(58.3K)",
+     "onRoute": true,
+     "fromKm": 9.1,
+     "toKm": 62.4
+    },
+    {
+     "type": "공사",
+     "road": "순천완주선",
+     "text": "(차로교대) 제설 작업중",
+     "point": "남원분기점(59K)-임실(85K)",
+     "onRoute": true,
+     "fromKm": 63.1,
+     "toKm": 89.1
+    },
+    {
+     "type": "눈길",
+     "road": "순천완주선",
+     "text": "\"눈길\"주의",
+     "point": "남원분기점(59K)-임실(85K)",
+     "onRoute": true,
+     "fromKm": 63.1,
+     "toKm": 89.1
+    },
+    {
+     "type": "공사",
+     "road": "익산장수선",
+     "text": "(차로교대) 예비살포 작업중",
+     "point": "완주분기점(10K)-익산분기점(0K)",
+     "onRoute": true,
+     "fromKm": 122.1,
+     "toKm": 131.6
+    },
+    {
+     "type": "공사",
+     "road": "순천완주선",
+     "text": "(차로교대)제설 작업중",
+     "point": "임실(86K)-완주분기점(117K)",
+     "onRoute": true,
+     "fromKm": 90.1,
+     "toKm": 121.1
+    },
+    {
+     "type": "공사",
+     "road": "익산장수선",
+     "text": "(차로교대)제설 작업중",
+     "point": "완주JC(11K)-완주분기점(10K)",
+     "onRoute": true,
+     "fromKm": 121.5,
+     "toKm": 122.1
+    },
+    {
+     "type": "눈길",
+     "road": "순천완주선",
+     "text": "\"눈길\"주의",
+     "point": "임실(86K)-완주분기점(117K)",
+     "onRoute": true,
+     "fromKm": 90.1,
+     "toKm": 121.1
+    }
+   ],
+   "trafficCoveragePct": 80,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 1,
+   "items": [],
+   "checkedAt": "2026-12-28T08:20"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "jam": 0,
+  "slow": 2,
+  "vmsJam": 0,
+  "work": 0,
+  "hazard": 3,
+  "contains": [
+   "날씨는 구름많음 섭씨 0도입니다."
+  ],
+  "absent": [
+   "수원시청은",
+   "도착 무렵"
+  ],
+  "screenContains": [
+   "🌡️ 출발 구름많음 0°C · 도착 무렵 예보 확인 안 됨"
+  ],
+  "screenAbsent": [
+   "· 도착 무렵 눈"
+  ]
+ }
+}
