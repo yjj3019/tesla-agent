@@ -48,3 +48,12 @@
 {"input": "빠른 길 알려주지 마", "intent": "none"}
 {"input": "다른 노래 틀어줘", "intent": "none"}
 {"input": "다른 도로 교통법규 알려줘", "intent": "none"}
+{"input": "교통정보 짧게 요약해줘", "intent": "auto"}
+{"input": "교통정보 간단히 알려줘", "intent": "auto"}
+{"input": "교통정보 핵심만 말해줘", "intent": "auto"}
+{"input": "해운대까지 교통정보 짧게 요약해줘", "intent": "route"}
+{"input": "주변 교통정보 짧게", "intent": "nearby"}
+{"input": "짧게 말해줘", "intent": "none"}
+{"input": "교통정보 짧게 말고 음악 틀어", "intent": "none"}
+{"input": "교통정보 짧게 하지 마", "intent": "none"}
+{"input": "교통법규 간단히 알려줘", "intent": "none"}

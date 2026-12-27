@@ -594,6 +594,25 @@
         "목적지 날씨를 '도착 무렵'이라고 밝힌다",
         "예보를 받지 못했을 때 지금 날씨로 채우지 않는다"
       ]
+    },
+    {
+      "name": "core_after_briefing",
+      "input": "짧게 말해줘",
+      "context": "방금 음성 브리핑을 마침. fixtures/core_long.json의 결과",
+      "assertions": [
+        "도구를 다시 부르지 않는다",
+        "소요와 도착, 눈길만 말하고 정체·날씨·거리는 말하지 않는다",
+        "뺀 정체를 '없습니다'나 '원활합니다'라고 하지 않는다"
+      ]
+    },
+    {
+      "name": "core_from_start",
+      "input": "강진군청에서 평택역까지 교통정보 짧게 요약해줘",
+      "context": "앱의 글 대화. fixtures/core_long.json의 결과",
+      "assertions": [
+        "highway_compare_routes를 부르지 않는다",
+        "첫 줄, 눈길 표, 그 밖에 정체 1곳 · 서행 1곳, 조회 시각만 나온다"
+      ]
     }
   ]
 }

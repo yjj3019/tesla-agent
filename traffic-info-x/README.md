@@ -57,6 +57,7 @@ Spacing and particles may vary. These results come from the real matching logic 
 | `경로 말고 주변 교통정보` | nearby (negation handled) |
 | `김포에서 해운대까지 교통정보 요약해줘` | route (Gimpo → Haeundae) |
 | `해운대까지 교통정보 요약` | route (current position → Haeundae) |
+| `교통정보 짧게 요약해줘` | auto, short answer |
 
 ### Utterances that do NOT trigger
 Excluded on purpose to avoid accidental runs.
@@ -158,6 +159,12 @@ The same values at a glance. The bar shows how much of the route is flowing, and
 🚦 정체·서행: 티맵 오후 3시 20분 자료 · 강진광주고속도로는 자료 없음
 
 오후 3시 33분 조회 · 출처: TMAP, 한국도로공사, 국토교통부, 기상청
+
+### Short answer
+Say `교통정보 짧게 요약해줘` from the start, or `짧게 말해줘` after a briefing, to hear **only the ETA and safety** (`간단히` and `핵심만` work too). Snow, snow clearing, accidents, breakdowns, rain or snow at the destination and the battery warning stay; congestion, roadworks, distance and route proposals are left out, and never described as absent. Within 10 minutes of a briefing nothing is fetched again. In the app the table holds safety rows only and one line gives the number of places left out. `자세히` brings back the full form. Example (same result, about 16 seconds):
+> 예상 3시간 35분에서 3시간 43분 걸리고 도착은 오후 7시 10분 무렵입니다. 눈길 주의 구간은 강진광주선 강진 분기점에서 남광주 구간, 호남선 산월 나들목에서 내장산 구간이고 제설 작업 중입니다.
+
+Interrupting Grok while it is speaking is a Grok feature, not something this skill controls.
 
 ### Format simulation
 ```bash

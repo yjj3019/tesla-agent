@@ -52,6 +52,8 @@ def run() -> list:
         errs.append("공개 요약 주소 폴백(SKILL.md 2-4b, /brief) 없음")
     if "```example-screen" not in md or any(x not in md for x in ("signJams", "tmapJams", "onRoute")):
         errs.append("화면 형식(SKILL.md 3-F)이나 tmapJams·signJams·onRoute 규칙(2-5a, 2-5b) 없음")
+    if "```length" not in md or "### 3-G" not in md:
+        errs.append("짧은 답(SKILL.md 1절 length 블록, 3-G) 없음")
     if "```worksheet" not in md:
         errs.append("SKILL.md에 작업표(worksheet) 블록 없음")
     for tool in TOOLS:
@@ -68,7 +70,7 @@ def run() -> list:
             errs.append("forbidden 블록 비어 있음")
         import engine
         for k in ("LONG_MIN", "MIN_SAVE_MIN", "MIN_SAVE_RATIO", "FALLBACK_WEATHER", "FALLBACK_ETA",
-                  "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE", "HEAD_NONE", "ALT_NONE", "ALT_UNKNOWN"):
+                  "FALLBACK_SEG", "NEARBY_S3", "NO_CAUSE", "CORE_NONE", "NO_SOURCE", "HEAD_NONE", "ALT_NONE", "ALT_UNKNOWN"):
             if getattr(engine, k) != getattr(check_response, k):
                 errs.append(f"engine.py와 check_response.py의 {k} 값이 다름")
         if not engine.JAM_UNKNOWN.startswith(check_response.JAM_UNKNOWN):

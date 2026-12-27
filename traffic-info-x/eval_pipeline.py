@@ -49,9 +49,11 @@ def main() -> int:
             errs = check_response.check_evidence(r["text"], r.get("proposal"))
         elif r.get("kind") == "followup":
             errs = check_response.check_followup(r["text"])
+        elif r.get("kind") == "core":
+            errs = check_response.check_core(r["text"])
         elif r.get("kind") == "screen":      # 화면 답변은 그때의 도구 결과(fixture)와 맞춰 본다
             b = json.loads((D / f"evals/fixtures/{r['fixture']}.json").read_text(encoding="utf-8"))["bundle"]
-            errs = check_response.check_screen(r["text"], engine.brief(b)["decisions"])
+            errs = check_response.check_screen(r["text"], engine.brief({**b, "core": r.get("core", False)})["decisions"])
         else:
             errs = check_response.check(r["text"], r["mode"])
         if bool(errs) == r["valid"]:

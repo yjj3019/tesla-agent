@@ -1,0 +1,203 @@
+{
+ "name": "real_chungju_gyeongju_clearing_beyond_snow",
+ "about": "2026-12-28 08:45 실제 결과. 괴산 쪽 눈길은 1km뿐이고 예비살포는 괴산에서 연풍까지 15km다. 눈길과 1km 겹친다고 예비살포를 묻으면 나머지가 사라진다. 이름 없는 정체도 있다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T08:45",
+  "planAt": "2026-12-28T08:45",
+  "originName": "충주시청",
+  "destName": "경주시청",
+  "weatherOrigin": {
+   "tempC": -1,
+   "sky": "흐림",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T09:00",
+   "observed": {
+    "tempC": -3.2,
+    "at": "2026-12-28T08:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T11:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 216.4,
+    "driveMin": 154,
+    "tollWon": 11900,
+    "provider": "tmap",
+    "smoothPct": 76,
+    "congestedPct": 1
+   },
+   "stops": [
+    {
+     "name": "괴산휴게소",
+     "km": 24.7
+    },
+    {
+     "name": "낙동강의성휴게소",
+     "km": 97.3
+    },
+    {
+     "name": "군위영천휴게소",
+     "km": 146.9
+    },
+    {
+     "name": "경주 IC 휴게소 E-pit",
+     "km": 208
+    }
+   ],
+   "signJams": {
+    "collectedAt": "2026-12-28T08:42",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T08:30",
+    "items": [
+     {
+      "road": "상주영천고속도로",
+      "level": "정체",
+      "fromKm": 155,
+      "toKm": 157.6,
+      "lengthKm": 2.7
+     }
+    ],
+    "unknown": [
+     {
+      "road": "중원대로",
+      "fromKm": 0,
+      "toKm": 18.7,
+      "lengthKm": 18.7
+     },
+     {
+      "road": "서라벌대로",
+      "fromKm": 206.6,
+      "toKm": 216.4,
+      "lengthKm": 9.8
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(차로교대)예비살포 작업중",
+     "point": "괴산IC(210K)-연풍(195K)",
+     "onRoute": true,
+     "fromKm": 18.7,
+     "toKm": 33.4,
+     "direction": "창원방향",
+     "startedAt": "2026-12-28T03:00",
+     "fullPoint": "여주분기점(265K)-연풍(195K)"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "\"눈길\"주의",
+     "point": "영천JC(91K)-경주(69K)",
+     "onRoute": true,
+     "fromKm": 183.5,
+     "toKm": 205.7,
+     "direction": "부산방향",
+     "startedAt": "2026-12-28T03:00",
+     "fullPoint": "추풍령(휴)(213K)-경주(69K)"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "(차로교대)예비살포 작업중",
+     "point": "연풍(195K)-낙동JC(139K)",
+     "onRoute": true,
+     "fromKm": 33.4,
+     "toKm": 89.4,
+     "direction": "창원방향",
+     "startedAt": "2026-12-28T03:00",
+     "fullPoint": "연풍(195K)-선산(124K)"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(차로교대) 제설 작업중",
+     "point": "영천JC(91K)-경주(69K)",
+     "onRoute": true,
+     "fromKm": 183.5,
+     "toKm": 205.7,
+     "direction": "부산방향",
+     "startedAt": "2026-12-28T03:00",
+     "fullPoint": "금호분기점(140K)-경주(69K)"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "\"눈길\"주의",
+     "point": "괴산IC(210K)-괴산(209K)",
+     "onRoute": true,
+     "fromKm": 18.7,
+     "toKm": 19.6,
+     "direction": "창원방향",
+     "startedAt": "2026-12-28T03:00",
+     "fullPoint": "여주분기점(265K)-괴산(209K)"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중부내륙선",
+     "text": "\"눈길\"주의",
+     "point": "연풍(196K)-낙동JC(139K)",
+     "onRoute": true,
+     "fromKm": 32.4,
+     "toKm": 89.4,
+     "direction": "창원방향",
+     "startedAt": "2026-12-28T03:00",
+     "fullPoint": "연풍(196K)-선산(124K)"
+    }
+   ],
+   "trafficCoveragePct": 77.8
+  },
+  "events": {
+   "total": 1,
+   "items": [],
+   "checkedAt": "2026-12-28T08:45"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "nextCalls": [],
+  "work": 0,
+  "vmsJam": 0,
+  "unsure": 0,
+  "hazard": 4,
+  "jam": 1,
+  "slow": 0,
+  "contains": [
+   "눈길 주의 구간은 중부내륙선 괴산 나들목 부근, 연풍에서 낙동 분기점 구간, 경부선 영천 분기점에서 경주 구간이고 제설 작업 중이며 그 밖의 제설 작업 구간은 중부내륙선 괴산 나들목에서 연풍 구간입니다.",
+   "상주영천고속도로 군위영천휴게소 8킬로미터 지난 곳"
+  ],
+  "absent": [
+   "여주",
+   "선산",
+   "추풍령"
+  ],
+  "screenContains": [
+   "| ⚠️ 눈길 | 중부내륙선 괴산 나들목 부근 | 제설 작업 중 |",
+   "| ❄️ 제설 | 중부내륙선 괴산 나들목 → 연풍 | 작업 중 |",
+   "| 🔴 정체 | 상주영천고속도로 군위영천휴게소 8km 지난 곳부터 | 3km |",
+   "🌡️ 출발 흐림 -3°C · 도착 무렵 맑음 4°C"
+  ],
+  "screenAbsent": [
+   "여주",
+   "선산",
+   "추풍령"
+  ]
+ }
+}

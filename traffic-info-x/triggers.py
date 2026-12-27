@@ -22,6 +22,7 @@ def load_rules(text=None, block="triggers"):
 
 RULES = load_rules()
 OUTPUT = dict(load_rules(block="output"))
+CORE = dict(load_rules(block="length"))["core"]
 
 
 def classify(text: str):
@@ -34,6 +35,12 @@ def classify(text: str):
         if rx.search(t):
             return mode
     return None
+
+
+def is_core(text: str) -> bool:
+    """짧은 답(3-G)을 달라는 말인지. 부정과 취소는 classify와 같다('짧게 말고 자세히', '짧게 하지 마')."""
+    t = NEGATE_PREFIX.sub("", re.sub(r"\s+", "", text))
+    return not CANCEL_SUFFIX.search(t) and bool(CORE.search(t))
 
 
 def choose_output(text: str, context: str = None, last: str = None) -> str:

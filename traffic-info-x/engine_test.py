@@ -85,7 +85,12 @@ def _unit():
     # 눈길과 겹치는 제설은 한 줄이다. 눈길 밖의 제설은 눈길이라고 하지도, 빠뜨리지도 않는다(앞 작업과 이어져 있어도). 바로 이어진 짧은 작업은 묻는다
     haz = lambda *es: [(h["kind"], h["loc"], h["work"]) for h in engine.hazard_items(engine.event_items([{**ev("공사" if w else "눈길", p, km), "text": "예비살포 작업중" if w else "눈길 주의"} for w, p, km in es], now, {}, None))]
     cases += [(haz((1, "나(246K)-다(230K)", 70), (0, "가(314K)-터널(250K)", 2), (1, "가(313K)-나(247K)", 2)), [("눈길", "가에서 터널 구간", True), ("제설", "나에서 다 구간", False)]),
-              (haz((0, "나(10K)-다(0K)", 20), (1, "가(11K)-나(10K)", 19)), [("눈길", "나에서 다 구간", True)])]
+              (haz((0, "나(10K)-다(0K)", 20), (1, "가(11K)-나(10K)", 19)), [("눈길", "나에서 다 구간", True)]),
+              (haz((0, "나(40K)-라(0K)", 12), (1, "가(50K)-라(0K)", 2)), [("눈길", "나에서 라 구간", True)]),
+              (haz((0, "괴산IC(210K)-괴산(209K)", 1), (1, "괴산IC(210K)-연풍(195K)", 1)), [("눈길", "괴산 나들목 부근", True), ("제설", "괴산 나들목에서 연풍 구간", False)])]
+    # 지나는지 모르는 것(onRoute null)이라도 방향이 반대로 적혀 있으면 반대 차로다
+    null = lambda d: len(engine.event_items([{"type": "고장차량", "road": "경부선", "text": "고장", "direction": d, "onRoute": None, "atKm": 9}], now, {}, None, dirs={"경부": "기점"}, unsure=True))
+    cases += [((null("서울방향"), null("부산방향"), null(None)), (0, 1, 1))]
     # 막대는 늘 열 칸이고, 정체가 1% 이상이면 보인다
     bar = lambda good, bad, cover: engine.traffic_bar({"route": {"smoothPct": good, "congestedPct": bad}, "trafficCoveragePct": cover})
     cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None),
@@ -97,6 +102,12 @@ def _unit():
               (out("A역에서 B역까지 교통정보 요약해줘"), "voice"), (out("A역에서 B역까지 교통정보 요약해줘", None, "screen"), "screen"),
               (out("A역에서 B역까지 교통정보 요약해줘", "typed", "voice"), "voice"), (out("화면으로 다시 보여줘", "typed", "voice"), "screen"),
               (out("경로 교통정보 보여줘"), "voice")]
+    # "짧게": 소요와 안전만(3-G). 그만·하지 마는 짧은 답이 아니라 취소다
+    core = triggers.is_core
+    cases += [([core(x) for x in ("교통정보 짧게 요약해줘", "짧게 말해줘", "핵심만", "간단히 다시 말해줘", "길게 말고 짧게", "화면으로 짧게 보여줘")], [True] * 6),
+              ([core(x) for x in ("경로 교통정보 요약해줘", "짧게 말고 자세히", "짧게 하지 마", "그만", "가장 짧게 걸리는 길로 교통정보 요약해줘")], [False] * 5),
+              (triggers.classify("짧게 말해줘"), None),      # 브리핑이 없으면 혼자서는 발동하지 않는다
+              (engine.brief({"mode": "route", "core": True, "now": at17})["text"], engine.NO_SOURCE)]
     hz = lambda *ks: [{"key": "a", "road": "A선", "kind": k, "loc": p, "work": False} for k, p in ks]
     cases += [(engine.hazard_sentence(hz(("눈길", "가 부근"), ("눈길", "나 부근"), ("눈길", "다 부근"))), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근입니다."),
               (engine.hazard_sentence(hz(*[("눈길", f"{x} 부근") for x in "가나다라"])), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근 등 4곳입니다."),
@@ -110,11 +121,35 @@ def _unit():
     return errs
 
 
+def _core_errors(bundle, full):
+    """짧은 답은 소요가 같고, 안전 정보를 하나도 잃지 않고, 뺀 것을 없다고 하지 않는다."""
+    out = engine.brief({**bundle, "core": True})
+    text, dec, screen = out["text"], out["decisions"], out["screen"] or ""
+    errs = check_response.check_core(text) + (check_response.check_screen(screen, dec) if screen else [])
+    if out["format"] != "core" or out["proposal"] or any(c["tool"] == "highway_compare_routes" for c in out["nextCalls"]):
+        errs.append("형식이 core가 아니거나 대안을 찾음")
+    if dec["M"] != full["decisions"]["M"]:
+        errs.append(f"M {dec['M']} != {full['decisions']['M']}")
+    if dec["hazard"] and not set(re.findall(r"^\| (?:⚠️|❄️) (\S+) \|", full["screen"] or "", re.M)) <= set(re.findall(r"눈길|살얼음|안개|강풍|빗길|침수|제설", text)):
+        errs.append("안전 정보가 빠짐")
+    for key, word in (("unsure", "확인이 필요합니다"), ("accident", "경로에 ")):
+        if dec[key] and word not in text:
+            errs.append(f"{key}이 빠짐")
+    battery = [s for s in full["sentences"] if check_response.BATTERY.match(s)]
+    if any(s not in out["sentences"] for s in battery):
+        errs.append("배터리 경고가 빠짐")
+    if engine.dest_wet({**bundle, "weatherDest": engine.arrival_forecast(bundle, engine.parse_time(bundle.get("now"))[0], dec["N"])}) and "도착 무렵" not in text:
+        errs.append("도착지 비·눈이 빠짐")
+    if dec["readSecs"] > full["decisions"]["readSecs"] + 3.5:
+        errs.append(f"짧은 답이 더 김 ({dec['readSecs']}초 > {full['decisions']['readSecs']}초)")
+    return errs
+
+
 def _fixture(path):
     f = json.loads(path.read_text(encoding="utf-8"))
     exp, name = f["expect"], f["name"]
     out = engine.brief(f["bundle"])
-    errs = [f"{name}: 규격 {e}" for e in check_response.check(out["text"], out["mode"])]
+    errs = [f"{name}: 규격 {e}" for e in (check_response.check_core(out["text"]) if out["format"] == "core" else check_response.check(out["text"], out["mode"]))]
     dec = out["decisions"]
     if "format" in exp and out["format"] != exp["format"]:
         errs.append(f"{name}: format {out['format']} != {exp['format']}")
@@ -160,6 +195,8 @@ def _fixture(path):
             errs.append(f"{name}: 음성에 확인 필요 없음")
         if dec.get("accident") and "경로에 " not in out["text"]:
             errs.append(f"{name}: 음성에 사고 없음")
+    if out["mode"] == "route":          # 같은 결과로 "짧게"라고 했을 때(3-G)
+        errs += [f"{name}: 짧은 답 {e}" for e in _core_errors(f["bundle"], out)]
     if engine.brief(f["bundle"]) != out:
         errs.append(f"{name}: 같은 입력에 다른 결과")
     return errs
@@ -167,7 +204,7 @@ def _fixture(path):
 
 SCREEN_EXAMPLE = re.compile(r"```example-screen (\S+)\n(.*?)\n```", re.S)
 EXAMPLE = re.compile(r"```example (\S+)\n(.*?)\n```", re.S)
-FORMAT_KO = {"3-A": "short", "3-B": "long", "3-C": "alt"}
+FORMAT_KO = {"3-A": "short", "3-B": "long", "3-C": "alt", "3-G": "core"}
 SHEET_KEY = {"N": "N", "지연": "delay", "M": "M", "정체": "jam", "서행": "slow", "공사": "work",
              "사고": "accident", "안전": "hazard", "확인": "unsure", "기준": "baseMin"}
 

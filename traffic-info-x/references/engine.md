@@ -15,6 +15,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 |----|----|
 | `mode` | `route`, `nearby`, `alt`(대안 경로 직접 요청. `now`, `plan`, `compare`, `compareAt`만 쓴다) |
 | `now` | 현재 시각 ISO 8601 (예: `2026-12-12T14:20:00+09:00`). 없으면 신선한 값이 없다고 보고 구간·대안을 쓰지 않는다 |
+| `core` | 짧은 답을 원하면 `true`(route). 소요와 안전만 만든다(SKILL.md 3-G). 브리핑 뒤에 줄일 때는 앞 번들을 `now`까지 그대로 쓰고 이 값만 더한다 |
 | `destName`, `originName` | 목적지 이름(장거리 날씨 문장), 출발지 이름(화면 형식의 경로 줄, 선택) |
 | `weatherOrigin`, `weatherDest` | `weather_get_forecast` 결과. `weatherDest`는 `at`에 도착 예상 시각을 넣어 받은 것이고, `forecastFor`가 도착 예상 시각에서 1시간을 넘게 벗어나면 쓰지 않는다 |
 | `plan`, `planAt` | `highway_plan_route` 결과와 도구를 부른 시각(결과에는 시각이 없다). 앞 결과를 다시 쓰면 처음 부른 시각을 그대로 둔다. 화면 형식의 `조회` 시각이 된다. `planAt`이 없으면 `events.checkedAt`을 쓴다 |
@@ -31,7 +32,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 ## 결과
 - `text`, `sentences`: 그대로 말한다. 마지막 문장이 `?`로 끝나면 대안 제안이다.
 - `screen`: 앱 화면용 Markdown(route). 음성 문장과 같은 값으로 만든다(SKILL.md 3-F).
-- `format`: `short`(3-A), `long`(3-B), `alt`(3-C).
+- `format`: `short`(3-A), `long`(3-B), `alt`(3-C), `core`(3-G).
 - `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다. `segments`를 공개 사이트·X(2-4a)로 채워 정체·서행·공사가 생기면 소요 문장의 M도 3-D 지연표대로 다시 맞춘다.
 - `nextCalls`: 더 불러야 할 도구와 인수(route). 계획에 티맵 정체가 없거나 30분을 넘었을 때와 그 목록이 잘렸을 때 `highway_get_congestion`, 조건 A가 성립했는데 비교 결과가 없을 때 `highway_compare_routes`. 불러서 번들에 넣고 엔진을 한 번 더 돌린다. 빈 목록이면 그대로 말한다.
 - `proposal`, `evidence`: 대안 제안의 이름·단축 분·통행료 차이와 근거 안내 4문장(7-4).
