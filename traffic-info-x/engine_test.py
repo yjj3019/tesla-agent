@@ -48,6 +48,10 @@ def _unit():
         [{"type": "기타", "road": "서해안선", "text": "눈길 주의", "point": p} for p in pts], now, {engine.road_key("서해안선"): "서해안선"}, None))]
     cases += [(snow("일로부근(4K)-영광(58K)", "영광(60K)-군산(146K)"), ["일로에서 군산 구간"]), (snow("송악(273K)-홍성(224K)", "홍성(224K)-군산(146K)"), ["송악에서 군산 구간"]),
               (len(snow("일로(4K)-영광(58K)", "홍성(224K)-송악(273K)")), 2)]
+    # 지명 없이 km만 온 고장차는 가까운 휴게소로 말한다
+    stops = engine.rest_stops({"stops": [{"name": "대", "km": 99}, {"name": "오수 휴게소", "km": 78.1}, {"name": "안성휴게소 E-pit", "km": 266}]})
+    at = lambda km: engine.event_location({"text": "고장", "fromKm": km}, stops)
+    cases += [(at(70), "오수휴게소 8킬로미터 전"), (at(99), "오수휴게소 21킬로미터 지난 곳"), (at(265.2), "안성휴게소 부근"), (at(150), "약 150킬로미터 앞 부근")]
     # 막대는 늘 열 칸이고, 정체가 1% 이상이면 보인다
     bar = lambda good, bad, cover: engine.traffic_bar({"route": {"smoothPct": good, "congestedPct": bad}, "trafficCoveragePct": cover})
     cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None),

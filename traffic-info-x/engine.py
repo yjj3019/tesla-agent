@@ -41,6 +41,7 @@ LIMITS = {"short": 3, "long_jam": 5, "long_slow": 3, "long_work": 3, "cause": 3,
 TMAP_JOIN_KM = 2               # 티맵 정체 조각: 같은 도로·등급이고 사이가 이 안이면 한 곳으로 본다
 TMAP_MIN_KM = 1               # 합친 길이가 이보다 짧은 조각은 말하지 않는다
 TMAP_COVER_PCT = 50           # 티맵 자료가 경로의 이만큼은 있어야 '없습니다'라고 말한다
+STOP_NEAR_KM = 30             # 지명 없는 사고·고장차는 이 안에 있는 휴게소를 기준으로 말한다
 GAP_KM = 20                   # 티맵 자료가 없는 고속도로가 이만큼 길면 자료가 없다고 밝힌다
 ACCIDENT_KO = {"사고": "사고", "고장차량": "고장차", "낙하물": "낙하물", "통제": "통제"}      # 도구의 type → 말할 이름
 # 노면·기상 위험. 공사·사고가 아니라 안전 정보로 따로 말한다(문구에서 찾고, 위에서부터 먼저 맞는 것)
@@ -195,6 +196,18 @@ def weather_phrase(w):
     t = int(round(float(w["tempC"])))
     temp = f"섭씨 영하 {abs(t)}도" if t < 0 else f"섭씨 {t}도"
     return f"{label} {temp}"
+
+
+def weather_pair(bundle, w1):
+    """'날씨는 맑음 섭씨 2도이고 수원시청은 눈 섭씨 영하 2도입니다.' 도착지나 그 날씨를 모르면 None."""
+    dest = spoken(bundle.get("destName") or "").replace(" ", "")
+    w2 = weather_phrase(bundle.get("weatherDest"))
+    return f"날씨는 {w1}이고 {dest}{josa(dest)} {w2}입니다." if (w1 and w2 and dest) else None
+
+
+def dest_wet(bundle):
+    """도착지에 비나 눈이 오는지. 차에서는 소리로만 들으므로 이때는 도착지 날씨를 빼지 않는다."""
+    return bool(weather_phrase(bundle.get("weatherDest")) and re.search(r"비|눈|소나기|빗방울", bundle["weatherDest"]["sky"]))
 
 
 def _expressway(name):
@@ -501,9 +514,19 @@ def top_signs(signs, n):
     return [x for x in signs if x["rank"] in sorted(y["rank"] for y in signs)[:n]]
 
 
-def event_location(e):
+def rest_stops(plan):
+    """계획이 지나는 휴게소 [(이름, km)]. '오수 휴게소'는 붙여 쓰고 '안성휴게소 E-pit'의 뒤는 뗀다. '휴게소'가 없는 이름은 버린다."""
+    plan, out = plan or {}, []
+    for s in (plan.get("stops") or []) + (plan.get("chargingStops") or []):
+        m = re.match(r"([가-힣]+)\s*휴게소", str(s.get("name") or "").strip())
+        if m and s.get("km") is not None:
+            out.append((m.group(1) + "휴게소", s["km"]))
+    return out
+
+
+def event_location(e, stops=()):
     """이벤트 위치 문구. point(이전 이름 location)가 없으면 text의 '::도로::A::B::'에서 구간을, 그것도 없으면
-    fromKm(옆에서 만나는 것은 atKm)으로 '약 N킬로미터 앞'을 만든다. 모르면 빈 문자열."""
+    fromKm(옆에서 만나는 것은 atKm)에 가까운 휴게소를 기준으로 말한다. 휴게소도 없으면 '약 N킬로미터 앞'. 모르면 빈 문자열."""
     pts = zone_location(e.get("point") or e.get("location"))
     if pts:
         return loc_phrase(pts)
@@ -515,7 +538,13 @@ def event_location(e):
         if a and not re.search(r"방향|차로", a):
             return loc_phrase([a])
     km = e.get("fromKm") if e.get("fromKm") is not None else e.get("atKm")
-    return f"약 {int(km + 0.5)}킬로미터 앞 부근" if km else ""
+    if not km:
+        return ""
+    name, at = min(stops, key=lambda s: abs(s[1] - km), default=(None, None))
+    if name is None or abs(at - km) > STOP_NEAR_KM:
+        return f"약 {int(km + 0.5)}킬로미터 앞 부근"
+    gap = 0 if abs(at - km) <= 1 else int(abs(at - km) + 0.5)
+    return f"{name} " + (f"{gap}킬로미터 " + ("전" if at > km else "지난 곳") if gap else "부근")
 
 
 def event_kind(e):
@@ -627,7 +656,7 @@ def accident_sentence(accidents):
     return None
 
 
-def event_items(events, now, roads, observed_at, dirs=None, unsure=False):
+def event_items(events, now, roads, observed_at, dirs=None, unsure=False, stops=()):
     """사고·공사 이벤트 → 현재 유효하고 경로 위인 것. observed_at은 수집 시각.
     onRoute(서버 판정)가 true면 쓰고 false면 버린다. null이면 지나는지 모르는 것이라 unsure=True로 부를 때만 돌려준다.
     onRoute 칸이 없는 이전 형식이면 도로 이름과 direction을 roads와 맞춘다.
@@ -654,7 +683,7 @@ def event_items(events, now, roads, observed_at, dirs=None, unsure=False):
         got, want = _dir_of(e.get("direction"), road_ends(e.get("road"))), (dirs or {}).get(k)
         if "onRoute" not in e and not unsure and got and want and got != want:
             continue                    # 반대 차로
-        out.append({"key": k, "road": roads.get(k) or spoken(e.get("road")), "kind": kind, "loc": event_location(e), "lane": _lane(e),
+        out.append({"key": k, "road": roads.get(k) or spoken(e.get("road")), "kind": kind, "loc": event_location(e, stops), "lane": _lane(e),
                     "posts": km_posts(e.get("point") or e.get("location")), "highway": _expressway(e.get("road"))})
     # 원인은 앞에서부터 고른다. 갓길 고장차가 실제 사고를 밀어내지 않게 고장차·낙하물을 뒤로 보낸다
     return sorted(out, key=lambda e: e["kind"] in ("고장차", "낙하물"))
@@ -951,9 +980,9 @@ def _brief_route(bundle, now, w1, fallback):
     ev_status_ok = now is not None and _collection_ok(ev_res)
     observed = bundle.get("planAt") or (ev_res.get("checkedAt") if _ok(ev_res) else None)
     names = {**city_roads(plan), **roads}
-    events = event_items(plan.get("events"), now, names, observed, dirs=route_dirs(bundle)) if plan else []
+    events = event_items(plan.get("events"), now, names, observed, dirs=route_dirs(bundle), stops=rest_stops(plan)) if plan else []
     hazards = hazard_items(events)
-    maybe = event_items(plan.get("events"), now, names, observed, unsure=True) if plan else []      # 지나는 길인지 모르는 것
+    maybe = event_items(plan.get("events"), now, names, observed, unsure=True, stops=rest_stops(plan)) if plan else []      # 지나는 길인지 모르는 것
     unsure = hazard_items(maybe) + [e for e in maybe if e["kind"] in ACCIDENT_KO.values()]
 
     jams = [c for c in cong if c["grade"] == "정체"]
@@ -979,7 +1008,7 @@ def _brief_route(bundle, now, w1, fallback):
                                      seg_known, ev_status_ok, plan, battery, jam_unknown, signs, tm)
         fmt = "long"
     else:
-        sents, spoken_counts = _short(w1, n_min, m_min, jams, slows, works, accidents, hazards, unsure,
+        sents, spoken_counts = _short(bundle, w1, n_min, m_min, jams, slows, works, accidents, hazards, unsure,
                                       seg_known, main, roads, battery, jam_unknown, signs, tm)
         fmt = "short"
     if FALLBACK_SEG["route"] in sents:
@@ -1022,8 +1051,8 @@ def _brief_route(bundle, now, w1, fallback):
     }
 
 
-def _short(w1, n_min, m_min, jams, slows, works, accidents, hazards, unsure, seg_known, main, roads, battery, jam_unknown, signs, tm):
-    s1 = f"날씨는 {w1}입니다." if w1 else FALLBACK_WEATHER
+def _short(bundle, w1, n_min, m_min, jams, slows, works, accidents, hazards, unsure, seg_known, main, roads, battery, jam_unknown, signs, tm):
+    s1 = dest_wet(bundle) and weather_pair(bundle, w1) or (f"날씨는 {w1}입니다." if w1 else FALLBACK_WEATHER)
     room = LIMITS["short"]
     j = jams[:room]
     s = slows[:max(0, room - len(j))]
@@ -1071,10 +1100,8 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, hazards,
     s = list(slows[:LIMITS["long_slow"]])
     wk = list(works[:LIMITS["long_work"]])
     # 공사는 구간 문장에서 이미 말했으므로 여기서는 사고만. 없으면 '없다'는 말은 아무 일도 없을 때 한 번만 한다
-    s4 = accident_sentence(accidents) or (CAUSE_UNKNOWN if not ev_ok else None if works or hazards or unsure else NO_CAUSE)
-    dest = spoken(bundle.get("destName") or "").replace(" ", "")
-    w2 = weather_phrase(bundle.get("weatherDest"))
-    w_both = f"날씨는 {w1}이고 {dest}{josa(dest)} {w2}입니다." if (w1 and w2 and dest) else None
+    acc = accident_sentence(accidents) or (CAUSE_UNKNOWN if not ev_ok else None if works or hazards or unsure else NO_CAUSE)
+    w_both = weather_pair(bundle, w1)
     w_one = f"날씨는 {w1}입니다." if w1 else FALLBACK_WEATHER
     route = (plan or {}).get("route") or {}
     ov_parts = []
@@ -1087,15 +1114,16 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, hazards,
     charge = stop and (f"출발 잔량 {int(round(bundle['vehicleSoc']))}퍼센트 기준 충전 권장 정류장은 {spoken(stop['name'])}이고 "
                        f"현재 위치에서 약 {int(round(stop['km']))}킬로미터입니다.")
     tail = battery or charge          # 배터리 경고가 있으면 충전 권장 자리를 대신하고 빼지 않는다
-    keep = {"ov": overview, "w2": w_both, "tail": tail, "gap": True, "size": True}
-    order = ["ov", "w2"] + ([] if battery else ["tail"]) + (["gap", "size"] if tm else [])   # 낭독 예산을 넘으면 이 순서로 뺀다
+    keep = {"ov": overview, "w2": w_both, "tail": tail, "gap": True, "size": True, "head": True}
+    order = ["ov"] + ([] if dest_wet(bundle) else ["w2"]) + ([] if battery else ["tail"]) + (["gap"] if tm else []) + ["size"]   # 낭독 예산을 넘으면 이 순서로 뺀다
 
     def build():
+        s4 = acc if keep["size"] or not acc else re.sub(r"(휴게소) \d+킬로미터 (전|지난 곳)", r"\1 \2", acc)
         s3 = (tmap_sentences(tm, j, s, signs, wk, keep["gap"], keep["size"]) if tm and not jam_unknown else
               [(unknown_seg_sentence(signs, wk) or FALLBACK_SEG["route"]) if jam_unknown else
                seg_sentence(spoken_items(j), spoken_items(s), spoken_items(wk)) or HEAD_NONE])
         cut = (len(j), len(s), len(wk)) != (len(jams), len(slows), len(works))
-        head = head_sentence(len(jams), len(slows), len(works)) if cut else None      # 전광판 정체는 곳 수로 세지 않는다
+        head = head_sentence(len(jams), len(slows), len(works)) if cut and keep["head"] else None      # 전광판 정체는 곳 수로 세지 않는다
         return [x for x in (s1, hazard_sentence(hazards), hazard_rest(hazards), unsure_sentence(unsure), head, *s3, s4, keep["w2"] or w_one, keep["ov"], keep["tail"]) if x]
     body = build()
     while read_secs(body) > BUDGET_SEC["long"] and order:
@@ -1112,6 +1140,8 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, hazards,
             j.pop()
         elif len(signs) > 2:
             signs = top_signs(signs, len(signs) - 1)
+        elif keep["head"] and s != slows and len(j) == len(jams) and len(wk) == len(works):
+            keep["head"] = False                     # 뺀 것이 서행뿐이면 서행 곳 수도 뺀다. 정체와 공사가 빠졌으면 총평을 남긴다
         else:
             break
         body = build()
@@ -1172,12 +1202,13 @@ def screen_view(bundle, now, n_min, m_min, jams, signs, slows, works, accidents,
 
     row = lambda kind, x, *note: (f"{SCREEN_ICON.get(kind, '⚠️')} {kind}", _screen_loc(x["road"], x["loc"]), " · ".join(n for n in note if n))
     km = lambda x: f"{x['km']}km" if x.get("km") else ""
-    rows = [row(h["kind"], h, "제설 작업 중" if h["work"] else "") for h in hazards]
+    plain = lambda kind: "작업 중" if kind in ("제설", "공사") else "차로 미확인" if kind in ("사고", "고장차", "낙하물") else "주의"     # 빈 칸은 자료가 빠진 것처럼 보인다
+    rows = [row(h["kind"], h, "제설 작업 중" if h["work"] else plain(h["kind"])) for h in hazards]
     rows += [row(x["kind"], x, "제설 작업 중" if x.get("work") else "", x.get("lane", "").strip(), UNSURE_NOTE) for x in unsure]
+    rows += [row(e["kind"], e, e["lane"].strip() or plain(e["kind"])) for e in accidents]       # 사고가 줄 수 제한에 밀리지 않게 정체보다 먼저
     rows += [row("정체", x, km(x)) for x in jams]
     rows += [row("정체", x, km(x), "교통량 증가" if x["cause"] else "", "전광판") for x in signs]
-    rows += [row(e["kind"], e, e["lane"].strip()) for e in accidents]
-    rows += [row("서행", x, km(x)) for x in slows] + [row("공사", e, e["lane"].strip()) for e in works]
+    rows += [row("서행", x, km(x)) for x in slows] + [row("공사", e, e["lane"].strip() or plain("공사")) for e in works]
     more, rows = len(rows) - SCREEN_ROWS, rows[:SCREEN_ROWS]
     wide = 3 if any(x[2] for x in rows) else 2          # 내용 칸이 모두 비면 두 칸으로 줄인다
     table = "\n".join("| " + " | ".join(x[:wide]) + " |" for x in [("구분", "위치", "내용"), ("---",) * 3] + rows)

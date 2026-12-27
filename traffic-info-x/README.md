@@ -135,7 +135,7 @@ The order that scored best in the simulation (`simulate.py`): the ETA and the da
 Example (Gangjin County Office → Pyeongtaek Station, real result of 2026-12-27):
 > 예상 3시간 35분에서 3시간 43분 걸리고 도착은 오후 7시 10분 무렵입니다. 눈길 주의 구간은 강진광주선 강진 분기점에서 남광주 구간, 호남선 산월 나들목에서 내장산 구간이고 제설 작업 중입니다. 오후 3시 20분 티맵 기준 정체 구간은 논산천안고속도로 논산 분기점에서 서논산 나들목 구간 6킬로미터이고 서행 구간은 북공주 분기점에서 남풍세 나들목 구간 8킬로미터입니다. 날씨는 흐림 섭씨 2도입니다.
 
-The speaking budget is about 35 seconds. Beyond it, the distance and toll, the destination weather and the charging sentence are dropped in that order. The ETA, hazards and accidents are never dropped, and the alternative-route proposal is always last. A segment with no known location (for example `공사 구간은 경부선입니다.`) is not spoken.
+The speaking budget is about 35 seconds. Beyond it, the distance and toll, the destination weather and the charging sentence are dropped in that order; the destination weather stays when it is raining or snowing there. The ETA, hazards and accidents are never dropped, and the alternative-route proposal is always last. A segment with no known location (for example `공사 구간은 경부선입니다.`) is not spoken.
 
 ### Screen format (Grok app)
 The same values at a glance. The bar shows how much of the route is flowing, and tables stay within three columns so words do not break on a phone. Example (same result):

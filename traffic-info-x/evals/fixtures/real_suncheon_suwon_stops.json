@@ -1,0 +1,269 @@
+{
+ "name": "real_suncheon_suwon_stops",
+ "about": "2026-12-27 16:02 실제 결과. 지명 없이 km만 온 고장차 2대, 제설 언급이 없는 눈길. 경부고속도로 지체의 section(판교 → 서울TG)은 서버가 잘못 붙인 이름이다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-27T16:02:00+09:00",
+  "planAt": "2026-12-27T16:02:00+09:00",
+  "originName": "순천시청",
+  "destName": "수원시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "weatherDest": {
+   "tempC": -2,
+   "sky": "눈",
+   "issuedAt": "2026-12-27T14:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-27T16:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 295.2,
+    "driveMin": 211,
+    "totalMin": 221,
+    "chargingMin": 5,
+    "tollWon": 15500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 73,
+    "congestedPct": 5
+   },
+   "feasible": true,
+   "arrivalSoc": 19.8,
+   "chargingStops": [
+    {
+     "id": "TE000172",
+     "name": "정안휴게소",
+     "direction": "천안방향",
+     "km": 205.2,
+     "arrivalSoc": 29.2,
+     "departureSoc": 40,
+     "chargeMin": 5
+    }
+   ],
+   "stops": [
+    {
+     "name": "황전휴게소",
+     "km": 29.9,
+     "direction": "완주"
+    },
+    {
+     "name": "춘향휴게소",
+     "km": 53.7,
+     "direction": "완주방향"
+    },
+    {
+     "name": "오수 휴게소",
+     "km": 78.1,
+     "direction": "완주"
+    },
+    {
+     "name": "대",
+     "km": 97.4
+    },
+    {
+     "name": "용암주유소",
+     "km": 101.9,
+     "direction": "휴게소"
+    },
+    {
+     "name": "익산미륵사지휴게소",
+     "km": 144.5,
+     "route": "호남선",
+     "direction": "천안"
+    },
+    {
+     "name": "이인휴게소",
+     "km": 179.8,
+     "direction": "천안방향"
+    },
+    {
+     "name": "정안알밤휴게소",
+     "km": 205.3,
+     "direction": "상행"
+    },
+    {
+     "name": "천안삼거리",
+     "km": 232.6,
+     "direction": "서울"
+    },
+    {
+     "name": "입장휴게소",
+     "km": 250.2,
+     "direction": "서울"
+    },
+    {
+     "name": "안성휴게소 E-pit",
+     "km": 266,
+     "direction": "서울"
+    }
+   ],
+   "stopsTotal": 18,
+   "signJams": {
+    "collectedAt": "2026-12-27T15:59",
+    "items": [
+     {
+      "road": "경부선",
+      "section": "신갈(분) → 기흥",
+      "fromKm": 276.2,
+      "toKm": 283.4,
+      "lengthKm": 7.2,
+      "lengthBasis": "구간 거리",
+      "cause": null,
+      "signs": 2,
+      "text": "경부선 신갈(분)-기흥 정체 성남-성남요 정체"
+     }
+    ],
+    "withoutPlace": 1
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-27T15:50",
+    "items": [
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 연무IC",
+      "level": "정체",
+      "fromKm": 148.8,
+      "toKm": 150.7,
+      "lengthKm": 1.9
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "논산JC → 연무IC",
+      "level": "정체",
+      "fromKm": 151.4,
+      "toKm": 151.8,
+      "lengthKm": 0.4
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "연무IC → 서논산IC",
+      "level": "지체",
+      "fromKm": 159.2,
+      "toKm": 160.7,
+      "lengthKm": 1.5
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "북공주JC → 정안IC",
+      "level": "정체",
+      "fromKm": 205.9,
+      "toKm": 208.5,
+      "lengthKm": 2.6
+     },
+     {
+      "road": "논산천안고속도로",
+      "section": "북공주JC → 남풍세IC",
+      "level": "지체",
+      "fromKm": 210,
+      "toKm": 215.3,
+      "lengthKm": 5.2
+     },
+     {
+      "road": "경부고속도로",
+      "section": "판교IC → 서울TG",
+      "level": "지체",
+      "fromKm": 260.9,
+      "toKm": 263.5,
+      "lengthKm": 2.6
+     }
+    ],
+    "unknown": [
+     {
+      "fromKm": 0,
+      "toKm": 6.8,
+      "lengthKm": 6.8
+     },
+     {
+      "fromKm": 283.4,
+      "toKm": 295.2,
+      "lengthKm": 11.8
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "호남선",
+     "text": "(갓길) 승용차 고장 처리중",
+     "onRoute": true,
+     "fromKm": 133,
+     "toKm": 133,
+     "startedAt": "2026-12-27T15:59",
+     "direction": "종점 방향"
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길) 승용차 고장 처리중",
+     "onRoute": true,
+     "fromKm": 257.3,
+     "toKm": 257.3,
+     "startedAt": "2026-12-27T15:58",
+     "direction": "종점 방향"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "\"눈길\"주의",
+     "onRoute": true,
+     "fromKm": 257.8,
+     "toKm": 283.3,
+     "startedAt": "2026-12-27T15:40",
+     "direction": "서울방향",
+     "point": "안성(361K)-기흥(휴)부근(390K)",
+     "fullPoint": "안성(361K)-기흥(휴)부근(390K)"
+    }
+   ],
+   "cameras": {
+    "total": 50
+   },
+   "trafficCoveragePct": 78.6,
+   "departure": "now",
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 242,
+   "items": [],
+   "checkedAt": "2026-12-27T16:02"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "maxSecs": 40,
+  "jam": 2,
+  "slow": 3,
+  "vmsJam": 0,
+  "work": 0,
+  "hazard": 1,
+  "nextCalls": [
+   "highway_compare_routes"
+  ],
+  "absent": [
+   "신갈",
+   "킬로미터 앞"
+  ],
+  "contains": [
+   "익산미륵사지휴게소 전 갓길 고장차",
+   "입장휴게소 지난 곳 갓길 고장차",
+   "수원시청은 눈 섭씨 영하 2도입니다."
+  ],
+  "screenContains": [
+   "| ⚠️ 눈길 | 경부선 안성 → 기흥 휴게소 | 주의 |",
+   "| 🚙 고장차 | 호남선 익산미륵사지휴게소 12km 전 | 갓길 |"
+  ],
+  "screenAbsent": [
+   "신갈",
+   "|  |"
+  ]
+ }
+}

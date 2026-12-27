@@ -11,7 +11,7 @@
 | 모드 | 병렬 호출 | 얻는 정보 |
 |------|-----------|-----------|
 | route | `weather_get_forecast`(출발 좌표) | 1문장 날씨·기온 |
-| | `weather_get_forecast`(목적지 좌표) | 장거리 1문장의 도착지 날씨 |
+| | `weather_get_forecast`(목적지 좌표) | 도착지 날씨(장거리, 그리고 비나 눈이 올 때) |
 | | `highway_plan_route`(출발→목적지, 사용자가 말했거나 차량이 준 잔량이 있을 때만 `soc`) | 소요 시간 N, 경로 위 정체·전광판·사고·눈길·공사, 배터리 판단 |
 | | `highway_get_events`(`limit` 1) | 사고 수집이 정상인지만 본다(`checkedAt`, `dataWarning`) |
 | route 2단계 (조건부) | `highway_get_congestion`(`limit` 50) | 계획에 `tmapJams`가 없거나 30분을 넘었을 때만(`congestion-list.md`) |
@@ -58,7 +58,7 @@
 | `highway_plan_route` | `route.driveMin`(운전 시간, 충전 제외)·`distanceKm`·`tollWon`·`provider`·`smoothPct`·`congestedPct`, `trafficCoveragePct`, `tmapJams`의 `observedAt`·`items[]`(`road`, `section`, `level`, `fromKm`, `toKm`, `lengthKm`)·`unknown[]`, `signJams`의 `collectedAt`·`items[]`(`road`, `section`, `fromKm`, `toKm`, `lengthKm`, `lengthBasis`, `cause`), `events[]`, `chargingStops[]`의 `name`·`km`, `feasible`, `arrivalSoc`, `attribution` | `tmapJams.items`의 `section`은 앞쪽이 마지막으로 지난 분기점이라, 조각이 달라도 같은 이름으로 시작한다(`논산JC → 연무IC`가 두 번). 그래서 이름이 아니라 `fromKm`·`toKm`으로 합친다. `level`은 `정체`와 `지체`뿐이다. `unknown`은 티맵 자료가 없는 구간이다. `signJams`가 비어 있어도 정체가 없다는 뜻이 아니다. `smoothPct`·`congestedPct`는 경로 전체에 대한 비율이고 화면 막대에만 쓴다. `soc`를 넣지 않으면 기본 80%로 계산하므로 `feasible`·`arrivalSoc`·`chargingStops`는 차량 잔량을 넣었을 때만 쓴다. 단속 카메라 목록(`detail`=`full`)은 쓰지 않는다 |
 | `highway_get_congestion` | 맨 위의 `measuredAt`, `total`, `nextOffset`, `items[]`의 `section`, `road`, `direction`, `speedKmh`, `trafficAmount` | 계획에 티맵 정체가 없을 때만 쓴다. 읽는 순서는 `congestion-list.md`. 원천이 멈추면 오는 `substitute`는 전국 목록이라 경로 브리핑에 붙이지 않는다 |
 | `highway_get_vms_messages` | `items[]`의 `road`, `direction`, `text`, `signs`, 맨 위의 `checkedAt` 또는 `dataWarning` | 전광판에 떠 있는 문구다. 항목별 시각과 전광판 위치가 없다. 후속 질문에만 쓴다. 브리핑의 전광판 정체는 `signJams`다 |
-| `plan.events` / `highway_get_events` | `type`(`사고`, `공사`, `고장차량`, `낙하물`, `눈길`, `강풍` 등), `road`, `text`, `point`(`군산(146K)-홍성(224K)`), `blockedLanes`, `startedAt`, `expectedEnd`. `plan.events`에만 `onRoute`(true 지남, false 안 지남, null 모름), `fromKm`·`toKm`(지나는 부분), `atKm`(옆에서 만나는 곳) | `point`는 경로가 지나는 부분만 적혀 있고 원래 구간은 `fullPoint`다. `고장차량`은 고장차, `낙하물`은 낙하물로 말한다(사고라고 하지 않는다). `공사`라도 `text`가 `제설 작업중`이나 `예비살포 작업중`이면 공사가 아니다 |
+| `plan.events` / `highway_get_events` | `type`(`사고`, `공사`, `고장차량`, `낙하물`, `눈길`, `강풍` 등), `road`, `text`, `point`(`군산(146K)-홍성(224K)`), `blockedLanes`, `startedAt`, `expectedEnd`. `plan.events`에만 `onRoute`(true 지남, false 안 지남, null 모름), `fromKm`·`toKm`(지나는 부분), `atKm`(옆에서 만나는 곳) | `point`는 경로가 지나는 부분만 적혀 있고 원래 구간은 `fullPoint`다. `고장차량`은 고장차, `낙하물`은 낙하물로 말한다(사고라고 하지 않는다). `공사`라도 `text`가 `제설 작업중`이나 `예비살포 작업중`이면 공사가 아니다. `point`가 없는 사고·고장차는 `plan.stops`의 가까운 휴게소를 기준으로 위치를 말한다 |
 | `highway_get_local_traffic` | `items[]`의 `road`, `level`(`congested`, `slow`, `smooth`, `unknown`), `sections`, `congestedSections` | 도로마다 한 줄이고 `level`은 가장 나쁜 조각의 값이다. `congestedSections`가 `sections`의 절반이 안 되면 정체가 아니라 서행으로 말한다. `이름 없는 도로`와 `○○번길`은 말하지 않는다. 결과가 없으면 오류가 난다 |
 | `highway_compare_routes` | `alternatives[]`의 `label`, `provider`, `driveMin`, `sameBasisMin`, `distanceKm`, `tollWon`, `congestedPct` | 제공자가 다르면 `sameBasisMin`끼리 견준다. `congestedPct`가 null이면 소통 정보가 없는 것이라 제안하지 않는다(티맵은 null로 오는 일이 많다). 대안의 도로명·사고·공사는 없다 |
 | `highway_get_travel_forecast` | `matched.carMinutes` | 도시 이름(`서울`, `부산`)으로 부른다. 표의 지연보다 클 때만 M에 반영 |
@@ -76,7 +76,7 @@
   `날씨는 흐림 섭씨 6도이고 해운대는 흐림 섭씨 13도입니다.`
   `거리는 약 412킬로미터이고 통행료는 약 24,500원입니다.`
   `출발 잔량 60퍼센트 기준 충전 권장 정류장은 안성 슈퍼차저이고 현재 위치에서 약 68킬로미터입니다.`
-- (정체 1곳이므로 M = N + 8분. 값은 모두 가상이다. 낭독 예산을 넘으면 거리·통행료, 도착지 날씨, 충전 순으로 뺀다.)
+- (정체 1곳이므로 M = N + 8분. 값은 모두 가상이다. 낭독 예산을 넘으면 거리·통행료, 도착지 날씨(비·눈이면 남김), 충전 순으로 뺀다.)
 
 ## 대안 경로 제안에 쓰는 결과 (SKILL.md 7절)
 | 제안 문장·근거 안내 | 사용하는 값 |

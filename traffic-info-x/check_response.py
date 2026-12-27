@@ -58,7 +58,7 @@ CAUSE_NONE2 = "사고 정보는 확인되지 않았습니다."
 BATTERY = re.compile(r"^(?:현재 잔량으로는 목적지까지 갈 수 (?:없어 .+에서 충전이 필요합니다|없습니다)|"
                      r"도착 예상 잔량이 \d+퍼센트로 낮아 .+에서 충전을 권장합니다)\.$")
 CHARGE = re.compile(r"^출발 잔량 \d+퍼센트 기준 충전 권장 정류장은 .+이고 현재 위치에서 약 \d+킬로미터입니다\.$")
-LOC = re.compile(r"나들목|분기점|부근|터널|대교|구간|방향")
+LOC = re.compile(r"휴게소|나들목|분기점|부근|터널|대교|구간|방향")
 PROPOSAL = re.compile(rf"^경로 비교 결과 (.+)로 가면 약 ({DUR}) 빨라(?:지고 통행료는 약 ([\d,]+)원 더 드는데|지는데) 경로를 바꿀까요\?$")
 EV1 = re.compile(r"^근거는 ev planer 경로 비교 결과이고 (?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 기준입니다\.$")
 EV2 = re.compile(rf"^현재 경로는 ({DUR})이고 대안은 ({DUR})이라 ({DUR}) 단축됩니다\.$")
@@ -178,7 +178,7 @@ _REST = ("그 밖의 안전", False, lambda x: bool(HAZARD_REST.match(x)))
 # 티맵 정체 뒤에만 붙는 문장
 _MORE = [("전광판", False, lambda x: x.startswith("전광판에는 ") and bool(VMS.search(x))), ("공사", False, lambda x: x.startswith("공사 구간은 ")),
          ("자료 없음", False, lambda x: bool(GAP.match(x)))]
-SHORT_ORDER = [("날씨", True, _is_weather), _HAZ, _REST, _CHK, ("구간", True, _is_seg), *_MORE, _ACC,
+SHORT_ORDER = [("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))), _HAZ, _REST, _CHK, ("구간", True, _is_seg), *_MORE, _ACC,
                ("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA3.match(x))), _BAT]
 NEARBY_ORDER = [("날씨", True, _is_weather), ("구간", True, _is_seg), ("범위", True, lambda x: x == NEARBY_S3)]
 LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, _REST, _CHK, ("총평", False, lambda x: bool(HEAD.match(x))),
@@ -375,6 +375,12 @@ def check_screen(md: str, decisions: dict = None) -> list:
             errs.append(f"막대는 네모 10개 (현재 {n})")
         if not b.startswith("|") and "\n" in b:
             errs.append("줄 사이에 빈 줄이 없으면 붙어 보임")
+    kinds = [x.split("|")[1] for x in rows[2:]]
+    order = [0 if re.search("사고|고장차|낙하물|통제", k) else 1 if "정체" in k else 2 if "서행" in k else 3 for k in kinds if not re.search("눈길|살얼음|안개|강풍|빗길|침수|제설", k)]
+    if order != sorted(order) and not any(UNSURE_NOTE in x for x in rows):
+        errs.append("표 순서가 다름 (사고·고장차, 정체, 서행, 공사 순)")
+    if any(x.count("|") == 4 and not x.split("|")[3].strip() and not re.search("정체|서행", x.split("|")[1]) for x in rows[2:]):
+        errs.append("내용 칸이 비어 있음")
     if "✅" in md and rows:
         errs.append("표가 있는데 '없습니다' 줄(✅)을 씀")
     jam_rows = [x for x in rows if x.startswith(("| 🔴", "| 🟠"))]

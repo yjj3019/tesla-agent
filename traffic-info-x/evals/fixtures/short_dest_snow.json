@@ -1,0 +1,97 @@
+{
+ "about": "90분 미만 경로. 도착지에 눈이 오면 날씨 문장에서 도착지까지 말한다",
+ "bundle": {
+  "mode": "route",
+  "vehicleSoc": 12,
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "평창역",
+  "weatherOrigin": {
+   "tempC": 5,
+   "sky": "맑음",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 140,
+    "driveMin": 75,
+    "tollWon": 7300,
+    "provider": "kakao",
+    "smoothPct": 70,
+    "congestedPct": 12
+   },
+   "feasible": false,
+   "arrivalSoc": null,
+   "chargingStops": [
+    {
+     "id": "c1",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "km": 82
+    }
+   ],
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 38
+    },
+    {
+     "id": "s2",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 82
+    },
+    {
+     "id": "s3",
+     "name": "칠곡휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 250
+    }
+   ],
+   "events": [],
+   "cameras": {
+    "total": 0
+   },
+   "trafficCoveragePct": 88,
+   "departure": "now"
+  },
+  "planAt": "2026-12-12T14:19",
+  "congestion": {
+   "total": 1,
+   "items": [
+    {
+     "section": "오산IC-안성IC",
+     "road": "경부선",
+     "direction": "부산방향",
+     "speedKmh": 42,
+     "trafficAmount": 900
+    }
+   ],
+   "measuredAt": "2026-12-12T14:15",
+   "checkedAt": "2026-12-12T14:18"
+  },
+  "weatherDest": {
+   "tempC": -3,
+   "sky": "눈",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
+  }
+ },
+ "expect": {
+  "format": "short",
+  "contains": [
+   "이고 평창역은 눈 섭씨 영하 3도입니다."
+  ]
+ },
+ "name": "short_dest_snow"
+}
