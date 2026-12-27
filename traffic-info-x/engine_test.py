@@ -52,6 +52,27 @@ def _unit():
     stops = engine.rest_stops({"stops": [{"name": "대", "km": 99}, {"name": "오수 휴게소", "km": 78.1}, {"name": "안성휴게소 E-pit", "km": 266}]})
     at = lambda km: engine.event_location({"text": "고장", "fromKm": km}, stops)
     cases += [(at(70), "오수휴게소 8킬로미터 전"), (at(99), "오수휴게소 21킬로미터 지난 곳"), (at(265.2), "안성휴게소 부근"), (at(150), "약 150킬로미터 앞 부근")]
+    # 구간 이름이 없는 티맵 정체도 말한다. 이름이 반만 있으면 시작 자리와 길이로, 도로 이름이 없으면 '경로'로 말한다
+    at17 = "2026-12-24T17:00:00+09:00"
+    jam = lambda a, b, sec=None, road="경부고속도로": {"road": road, "section": sec, "level": "정체", "fromKm": a, "toKm": b, "lengthKm": b - a}
+    tm = lambda *items, **kw: engine.tmap_jams({"tmapJams": {"observedAt": at17, "items": list(items)}, "trafficCoveragePct": 90,
+                                                "stops": [{"name": "안성휴게소", "km": 266}], **kw}, now)
+    locs = lambda t: [(x["road"], x["loc"], x["km"], x["named"]) for x in t["jams"]]
+    cases += [(locs(tm(jam(260, 263), jam(264, 266, "안성IC → 오산IC"))), [("경부고속도로", "안성휴게소 6킬로미터 전", 5, False)]),
+              (locs(tm(jam(260, 263, "안성IC → 오산IC"), jam(264, 266))), [("경부고속도로", "안성휴게소 6킬로미터 전", 5, False)]),
+              (locs(tm(jam(0, 2))), [("경부고속도로", "출발지 부근", 2, False)]), (locs(tm(jam(100, 102, road=None))), [("경로", "약 100킬로미터 앞 부근", 2, False)]),
+              ([(t["clear"], t["short"]) for t in (tm(), tm(jam(5, 5.6)), tm(jam(5, 9)), tm({"road": "경부고속도로", "level": "정체"}))],
+               [(True, False), (True, True), (False, False), (False, False)])]
+    # 전광판 정체가 1킬로미터 미만인 조각과만 겹치면 버리지 않는다. 둘 다 빠지면 아무 데서도 말하지 않게 된다
+    sign = {"collectedAt": at17, "items": [{"road": "경부선", "direction": "서울", "section": "안성 → 오산", "fromKm": 4, "toKm": 10, "lengthKm": 6}]}
+    cases += [([len(tm(jam(5, b), signJams=sign)["signs"]) for b in (5.6, 8)], [1, 0])]
+    # 도로공사 목록도 같다. 어디인지 모르는 정체뿐이면 '없습니다'가 아니라 확인하지 못한 것이다
+    clear = json.loads((D / "screen_all_clear.json").read_text(encoding="utf-8"))["bundle"]
+    for res in [r for _, r in engine.congestion_sources(clear)]:
+        road = next(iter(engine.route_roads(clear)[0].values()))
+        res["items"] = (res.get("items") or []) + [{"road": road, "speedKmh": 10, "trafficAmount": 5}]
+    got = engine.brief(clear)
+    cases += [((engine.HEAD_NONE in got["text"], got["decisions"]["segmentsKnown"], "✅" in got["screen"]), (False, False, False))]
     # 서버는 시작 시각 순으로 준다. 줄여 말할 때 가까운 곳이 빠지지 않게 먼저 지나는 순서로 바꾼다. 사고는 고장차보다 앞이다
     ev = lambda t, p, km: {"type": t, "road": "경부선", "text": "처리중", "point": p, "onRoute": True, "fromKm": km}
     order = lambda *es: [e["loc"] for e in engine.event_items(es, now, {}, None)]
@@ -61,6 +82,10 @@ def _unit():
                                                                           ev("눈길", "(5K)-나(49K)", 10)], now, {}, None))], ["진입 지점에서 다 구간", "라에서 마 구간"]),
               (engine.event_location({"point": "안성(361K)-(387K)"}), "안성에서 나가는 지점 구간"),
               (engine.weather_phrase({"tempC": -0.3, "sky": "맑음", "issuedAt": "x"}), "맑음 섭씨 0도")]
+    # 눈길과 겹치는 제설은 한 줄이다. 눈길 밖의 제설은 눈길이라고 하지도, 빠뜨리지도 않는다(앞 작업과 이어져 있어도). 바로 이어진 짧은 작업은 묻는다
+    haz = lambda *es: [(h["kind"], h["loc"], h["work"]) for h in engine.hazard_items(engine.event_items([{**ev("공사" if w else "눈길", p, km), "text": "예비살포 작업중" if w else "눈길 주의"} for w, p, km in es], now, {}, None))]
+    cases += [(haz((1, "나(246K)-다(230K)", 70), (0, "가(314K)-터널(250K)", 2), (1, "가(313K)-나(247K)", 2)), [("눈길", "가에서 터널 구간", True), ("제설", "나에서 다 구간", False)]),
+              (haz((0, "나(10K)-다(0K)", 20), (1, "가(11K)-나(10K)", 19)), [("눈길", "나에서 다 구간", True)])]
     # 막대는 늘 열 칸이고, 정체가 1% 이상이면 보인다
     bar = lambda good, bad, cover: engine.traffic_bar({"route": {"smoothPct": good, "congestedPct": bad}, "trafficCoveragePct": cover})
     cases += [(bar(83, 0, 83.2).split()[0], "🟩" * 8 + "⬜" * 2), (bar(97, 2, 100).split()[0], "🟥" + "🟩" * 9), (bar(None, None, 0), None),

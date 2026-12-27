@@ -27,7 +27,7 @@ NEARBY_S3 = "주변 5킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
 ACCIDENT = re.compile(r"^경로에 (.+)(?:이|가) 있(?:습니다|으나 위치는 확인되지 않았습니다)\.$")      # 사고 문장. 총평(HEAD)과 구별한다
 ACCIDENT_KIND = r"(사고|고장차|낙하물|통제)"
-HAZARD_KIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간은|제설 작업 구간은"
+HAZARD_KIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간은|(?:그 밖의 )?제설 작업 구간은"
 _UKIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수|제설 작업|사고|고장차|낙하물|통제)"
 UNSURE = re.compile(rf"^경로 부근 \S+(?: \S+)?(?: 등 노선 \d+개)?의 {_UKIND}(?:이?나 {_UKIND})*도 확인이 필요합니다\.$")
 HAZARD_REST = re.compile(r"^그 밖에 (?:(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간|제설 작업 구간)(?:, .+)?도 있습니다\.$")
@@ -49,7 +49,8 @@ JAM_UNKNOWN = "정체 정보는 확인되지 않았"      # 정체 목록을 쓸
 VMS = re.compile(r"전광판에는 (.+?) 정체가 안내되어 있(?:고 |습니다\.)")   # 전광판 문구로 확인한 정체
 _TM = r"(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 티맵 "
 TMAP_CLEAR = "자료가 있는 구간에는 정체나 서행이 없습니다."
-TMAP = re.compile(rf"^{_TM}(?:기준 (?:정체|서행) 구간은 .+입니다\.|{re.escape(TMAP_CLEAR)})")      # 티맵 정체. 언제 자료인지 함께 말한다
+TMAP_SHORT = "자료가 있는 구간에는 1킬로미터 이상 이어진 정체나 서행이 없습니다."      # 1킬로미터 미만인 것만 있음
+TMAP = re.compile(rf"^{_TM}(?:기준 (?:정체|서행) 구간은 .+입니다\.|{re.escape(TMAP_CLEAR)}|{re.escape(TMAP_SHORT)})")      # 티맵 정체. 언제 자료인지 함께 말한다
 GAP = re.compile(r"^\S+(?: \S+)?(?:은|는) 정체 자료가 없습니다\.$")
 HEAD_NONE = "고속도로에 확인된 정체나 서행 구간은 없습니다."
 OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
@@ -116,7 +117,7 @@ def _seg_errors(s, mode):
         return errs
     if s in FALLBACK_SEG.values():
         return ["다른 모드의 폴백 문장"]
-    if TMAP.match(s) and TMAP_CLEAR in s:
+    if TMAP.match(s) and (TMAP_CLEAR in s or TMAP_SHORT in s):
         return errs
     if "티맵" in s and not TMAP.match(s):
         errs.append("티맵 정체는 '[시각] 티맵 기준 정체 구간은 …'으로 언제 자료인지 말해야 함")
@@ -274,7 +275,7 @@ def check(text: str, mode: str) -> list:
     if m:
         n_min, mm = to_min(m.group(1)), to_min(m.group(2))
         known = seg != FALLBACK_SEG["route"]
-        need = _need_gap(jam, slow, cons + ("안전" in got), "원활" in seg or seg == HEAD_NONE or TMAP_CLEAR in seg)
+        need = _need_gap(jam, slow, cons + ("안전" in got), "원활" in seg or seg == HEAD_NONE or TMAP_CLEAR in seg or TMAP_SHORT in seg)
         if mm < n_min:
             errs.append("ETA 범위 N > M")
         elif known and mm - n_min < need:
@@ -352,7 +353,7 @@ def _proposal_errors(p, mode, jam, cons, base_text, n_min):
 TIME_BAR = "🟥🟩⬜"
 
 
-SCREEN_JAM = re.compile(r"^🚦 정체·서행: (없음 · )?(?:티맵|도로공사) (?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|시각 미확인) 자료(?: · .+(?:은|는) 자료 없음)?$")
+SCREEN_JAM = re.compile(r"^🚦 정체·서행: ((?:1km 이상은 )?없음 · )?(?:티맵|도로공사) (?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|시각 미확인) 자료(?: · .+(?:은|는) 자료 없음)?$")
 UNSURE_NOTE = "지나는 길인지 확인 필요"
 
 
@@ -371,6 +372,8 @@ def check_screen(md: str, decisions: dict = None) -> list:
     for x in rows[2:]:
         if re.search(r"공사", x.split("|")[1]) and re.search(r"제설|눈길|살얼음", x):
             errs.append("제설·눈길을 공사로 적음")
+        if re.search(r"눈길|살얼음", x.split("|")[1]) and x.split("|")[3:4] and x.split("|")[3].strip() == "작업 중":
+            errs.append("눈길과 겹치지 않는 제설은 눈길이 아니라 제설로 적음")
     for b in blocks:
         n = sum(b.count(c) for c in TIME_BAR)
         if n and n != 10:

@@ -264,7 +264,7 @@
  "expect": {
   "format": "long",
   "jam": 2,
-  "slow": 2,
+  "slow": 3,
   "vmsJam": 0,
   "hazard": 2,
   "unsure": 0,
@@ -285,7 +285,8 @@
    "지나서"
   ],
   "screenContains": [
-   "| 🟠 서행 | 서울양양고속도로 설악 나들목 → 서종 나들목 | 4km |"
+   "| 🟠 서행 | 서울양양고속도로 설악 나들목 → 서종 나들목 | 4km |",
+   "| 🟠 서행 | 경로 156km 앞부터 | 1km |"
   ],
   "screenAbsent": [
    "전광판",

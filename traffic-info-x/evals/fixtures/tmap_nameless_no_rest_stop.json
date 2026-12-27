@@ -1,0 +1,187 @@
+{
+ "name": "tmap_nameless_no_rest_stop",
+ "about": "이름도 없고 30km 안에 휴게소도 없으면 남은 거리로 말한다. 도로 이름까지 없으면 '경로'라고 한다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T08:30",
+  "planAt": "2026-12-28T08:29",
+  "originName": "원주시청",
+  "destName": "포항시청",
+  "weatherOrigin": {
+   "tempC": -2,
+   "sky": "눈",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T09:00",
+   "observed": {
+    "tempC": 0.7,
+    "at": "2026-12-28T08:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T11:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 259.6,
+    "driveMin": 175,
+    "totalMin": 175,
+    "chargingMin": 0,
+    "tollWon": 13000,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 79,
+    "congestedPct": 0
+   },
+   "stops": [
+    {
+     "name": "치악휴게소",
+     "km": 20.9
+    }
+   ],
+   "signJams": {
+    "collectedAt": "2026-12-28T08:28",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T08:20",
+    "items": [
+     {
+      "road": "상주영천고속도로",
+      "level": "정체",
+      "fromKm": 203.3,
+      "toKm": 208.3,
+      "lengthKm": 5
+     },
+     {
+      "level": "지체",
+      "fromKm": 240,
+      "toKm": 243,
+      "lengthKm": 3
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "(차로교대) 제설 작업중",
+     "point": "남안동(179K)-(142K)",
+     "onRoute": true,
+     "fromKm": 137.3,
+     "toKm": 174.6,
+     "direction": "부산방향",
+     "startedAt": "2026-12-28T04:08"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "대구포항선",
+     "text": "(차로교대) 제설 작업중",
+     "point": "화산JC(25K)-포항(69K)",
+     "onRoute": true,
+     "fromKm": 210.6,
+     "toKm": 255.1,
+     "direction": "포항방향",
+     "startedAt": "2026-12-28T01:21"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "대구포항선",
+     "text": "\"눈길\"주의",
+     "point": "화산JC(25K)-포항(69K)",
+     "onRoute": true,
+     "fromKm": 210.6,
+     "toKm": 255.1,
+     "direction": "포항방향",
+     "startedAt": "2026-12-28T01:21"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "청주영덕선",
+     "text": "\"눈길\"주의",
+     "point": "안동분기점(116K)-상주분기점(84K)",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null,
+     "direction": "청주방향",
+     "startedAt": "2026-12-28T01:21"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "\"눈길\"주의",
+     "point": "남안동(179K)-(142K)",
+     "onRoute": true,
+     "fromKm": 137.3,
+     "toKm": 174.6,
+     "direction": "부산방향",
+     "startedAt": "2026-12-27T23:41"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "\"눈길\"주의",
+     "point": "남원주(314K)-단양터널부근(250K)",
+     "onRoute": true,
+     "fromKm": 2.6,
+     "toKm": 66.3,
+     "direction": "부산방향",
+     "startedAt": "2026-12-27T20:01"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "(차로교대)예비살포 작업중",
+     "point": "남원주(313K)-단양(247K)",
+     "onRoute": true,
+     "fromKm": 2.6,
+     "toKm": 69.3,
+     "direction": "부산방향",
+     "startedAt": "2026-12-27T16:11"
+    }
+   ],
+   "trafficCoveragePct": 79.6,
+   "departure": "now"
+  },
+  "events": {
+   "total": 1,
+   "items": [],
+   "checkedAt": "2026-12-28T08:29"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "nextCalls": [],
+  "work": 0,
+  "vmsJam": 0,
+  "unsure": 0,
+  "hazard": 3,
+  "jam": 1,
+  "slow": 1,
+  "contains": [
+   "정체 구간은 상주영천고속도로 약 203킬로미터 앞 부근부터 5킬로미터이고 서행 구간은 경로 약 240킬로미터 앞 부근부터 3킬로미터입니다."
+  ],
+  "absent": [
+   "정체나 서행이 없습니다",
+   "정체 정보는 확인되지"
+  ],
+  "screenContains": [
+   "| 🔴 정체 | 상주영천고속도로 203km 앞부터 | 5km |",
+   "| 🟠 서행 | 경로 240km 앞부터 | 3km |"
+  ],
+  "screenAbsent": [
+   "없음 · 티맵"
+  ]
+ }
+}

@@ -1,0 +1,202 @@
+{
+ "name": "real_wonju_pohang_nameless_jam",
+ "about": "2026-12-28 08:39 실제 결과. 2.7km 정체가 구간 이름 없이 옴. 가까운 휴게소를 기준으로 시작 자리와 길이를 말한다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T08:40",
+  "planAt": "2026-12-28T08:39",
+  "originName": "원주시청",
+  "destName": "포항시청",
+  "weatherOrigin": {
+   "tempC": -2,
+   "sky": "눈",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T09:00",
+   "observed": {
+    "tempC": 0.7,
+    "at": "2026-12-28T08:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 5,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T12:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 259.3,
+    "driveMin": 176,
+    "totalMin": 176,
+    "chargingMin": 0,
+    "tollWon": 13000,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 78,
+    "congestedPct": 1
+   },
+   "stops": [
+    {
+     "name": "치악",
+     "direction": "부산",
+     "km": 17.4
+    },
+    {
+     "name": "군위",
+     "direction": "부산방향",
+     "km": 162.6
+    },
+    {
+     "name": "군위영천휴게소",
+     "direction": "영천",
+     "km": 193.3
+    },
+    {
+     "name": "영천 휴게소",
+     "direction": "포항",
+     "km": 227.2
+    }
+   ],
+   "signJams": {
+    "collectedAt": "2026-12-28T08:39",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T08:30",
+    "items": [
+     {
+      "road": "상주영천고속도로",
+      "level": "정체",
+      "fromKm": 201.4,
+      "toKm": 204,
+      "lengthKm": 2.7
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "(차로교대) 제설 작업중",
+     "point": "남안동(179K)-(142K)",
+     "onRoute": true,
+     "fromKm": 137.3,
+     "toKm": 174.6,
+     "direction": "부산방향",
+     "startedAt": "2026-12-28T04:08",
+     "fullPoint": "남안동(179K)-금호분기점(109K)"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "대구포항선",
+     "text": "(차로교대) 제설 작업중",
+     "point": "화산JC(25K)-포항(69K)",
+     "onRoute": true,
+     "fromKm": 210.6,
+     "toKm": 255.1,
+     "direction": "포항방향",
+     "startedAt": "2026-12-28T01:21",
+     "fullPoint": "팔공산(0K)-포항(69K)"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "대구포항선",
+     "text": "\"눈길\"주의",
+     "point": "화산JC(25K)-포항(69K)",
+     "onRoute": true,
+     "fromKm": 210.6,
+     "toKm": 255.1,
+     "direction": "포항방향",
+     "startedAt": "2026-12-28T01:21",
+     "fullPoint": "팔공산(0K)-포항(69K)"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "청주영덕선",
+     "text": "\"눈길\"주의",
+     "point": "안동분기점(116K)-상주분기점(84K)",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null,
+     "direction": "청주방향",
+     "startedAt": "2026-12-28T01:21"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "\"눈길\"주의",
+     "point": "남안동(179K)-(142K)",
+     "onRoute": true,
+     "fromKm": 137.3,
+     "toKm": 174.6,
+     "direction": "부산방향",
+     "startedAt": "2026-12-27T23:41",
+     "fullPoint": "남안동(179K)-금호분기점(109K)"
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "\"눈길\"주의",
+     "point": "남원주(314K)-단양터널부근(250K)",
+     "onRoute": true,
+     "fromKm": 2.6,
+     "toKm": 66.3,
+     "direction": "부산방향",
+     "startedAt": "2026-12-27T20:01"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "(차로교대)예비살포 작업중",
+     "point": "남원주(313K)-단양(247K)",
+     "onRoute": true,
+     "fromKm": 2.6,
+     "toKm": 69.3,
+     "direction": "부산방향",
+     "startedAt": "2026-12-27T16:11"
+    }
+   ],
+   "trafficCoveragePct": 79.7,
+   "departure": "now"
+  },
+  "events": {
+   "total": 1,
+   "items": [],
+   "checkedAt": "2026-12-28T08:39"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "nextCalls": [],
+  "work": 0,
+  "vmsJam": 0,
+  "unsure": 0,
+  "hazard": 3,
+  "jam": 1,
+  "slow": 0,
+  "contains": [
+   "정체 구간은 상주영천고속도로 군위영천휴게소 8킬로미터 지난 곳부터 3킬로미터입니다."
+  ],
+  "absent": [
+   "정체나 서행이 없습니다",
+   "정체 정보는 확인되지",
+   "금호"
+  ],
+  "screenContains": [
+   "| 🔴 정체 | 상주영천고속도로 군위영천휴게소 8km 지난 곳부터 | 3km |"
+  ],
+  "screenAbsent": [
+   "없음 · 티맵",
+   "금호"
+  ]
+ }
+}
