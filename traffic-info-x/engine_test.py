@@ -122,6 +122,22 @@ def _unit():
               (op(start, (3, "당진IC 부근", 74, 74)), [("살얼음", "당진 나들목 부근", False, True), seen]),
               (op((2, "서평택(285K)-홍성(225K)", 54.6, 54.6)), [("눈길", "서평택 부근", False, True)]),
               (op((2, "서평택IC 부근", None, None), (0, "서평택IC(285K)-홍성(225K)", 54.6, 114.5)), [("눈길", "서평택 나들목에서 홍성 구간", False, False)])]
+    # 끝을 모르는 제설(4): 눈길 구간에 묻지 않는다. 끝을 모르는 눈길과 함께 시작하면 그 줄에 붙고, 끝을 아는 제설과 함께 시작하면 그 구간으로 말한다
+    ow = lambda *es: [(h["kind"], h["loc"], h["work"], h["open"]) for h in engine.hazard_items(engine.event_items(
+        [{**ev("공사" if w in (1, 4) else "눈길", p, a), "text": "예비살포 작업중" if w in (1, 4) else "눈길 주의", "toKm": b, **({"endUnknown": True} if w in (2, 4) else {})}
+         for w, p, a, b in es], now, {}, None))]
+    work = (4, "서평택IC 부근", 54.6, 54.6)
+    cases += [(ow(work), [("제설", "서평택 나들목 부근", False, True)]),
+              (ow(work, (0, "안산(326K)-홍성(225K)", 13.5, 114.5)), [("눈길", "안산에서 홍성 구간", False, False), ("제설", "서평택 나들목 부근", False, True)]),
+              (ow(work, (0, "서평택(285K)-홍성(225K)", 54.6, 114.5)), [("눈길", "서평택에서 홍성 구간", False, False), ("제설", "서평택 나들목 부근", False, True)]),
+              (ow(work, start), [("눈길", "서평택 나들목 부근", True, True)]),
+              (ow(work, (2, "당진IC 부근", 74, 74)), [("눈길", "당진 나들목 부근", False, True), ("제설", "서평택 나들목 부근", False, True)]),
+              (ow(work, (1, "서평택(285K)-홍성(225K)", 54.6, 114.5)), [("제설", "서평택에서 홍성 구간", False, False)]),
+              (ow(work, (1, "서평택(285K)-홍성(225K)", 54.6, 114.5), (0, "안산(326K)-홍성(225K)", 13.5, 114.5)), [("눈길", "안산에서 홍성 구간", True, False)]),
+              (ow(work, (1, "안산(326K)-당진(265K)", 13.5, 74)), [("제설", "안산에서 당진 구간", False, False), ("제설", "서평택 나들목 부근", False, True)]),
+              (ow(work, (4, "당진IC 부근", 74, 74)), [("제설", "서평택 나들목 부근", False, True), ("제설", "당진 나들목 부근", False, True)]),
+              (ow(work, (1, "서평택IC 부근", 54.6, 54.6)), [("제설", "서평택 나들목 부근", False, True)]),
+              (ow((1, "서평택IC 부근", 54.6, 54.6)), [("제설", "서평택 나들목 부근", False, False)])]
     # 젖은 구간의 절반 넘게 눈길인지는 끝을 모르는 눈길로 판단하지 않는다
     cases += [(len(engine.split_wet(engine.hazard_items(engine.event_items([{**ev("기타", "안성(361K)-판교IC(407K)", 146), "toKm": 192, "text": '"노면습기"주의'},
                                                                             {**ev("눈길", "안성 부근", 146), "toKm": 146, "endUnknown": True, "text": "눈길 주의"}], now, {}, None)), 0)[1]), 1)]
@@ -130,6 +146,13 @@ def _unit():
               (engine.open_sentence(oh(*[("눈길", x) for x in "가나다라"])), "A선 가 부근부터 눈길, 나 부근부터 눈길, 다 부근부터 눈길 등 4곳이고 어디까지인지는 확인되지 않았습니다."),
               (engine.open_sentence(oh(("눈길", ""))), "A선에 눈길이 있고 어디까지인지는 확인되지 않았습니다."), (engine.open_sentence([]), None),
               (all(check_response.OPEN.match(engine.open_sentence(oh(*x))) for x in ([("눈길", "")], [("눈길", "가")], [("눈길", c) for c in "가나다라"])), True)]
+    owk = lambda rows: engine.open_sentence(rows, work=True)
+    cases += [(owk(oh(("제설", "가"), ("눈길", "나"))), "A선 가 부근부터 제설 작업 구간이고 어디까지인지는 확인되지 않았습니다."), (engine.open_sentence(oh(("제설", "가"))), None),
+              (owk(oh(*[("제설", x) for x in "가나다라"])), "A선 가 부근부터 제설 작업 구간, 나 부근부터 제설 작업 구간, 다 부근부터 제설 작업 구간 등 4곳이고 어디까지인지는 확인되지 않았습니다."),
+              (owk(oh(("제설", ""))), "A선에 제설 작업 구간이 있고 어디까지인지는 확인되지 않았습니다."),
+              (engine.open_sentence([{**oh(("살얼음", "가"))[0], "work": True}]), "A선 가 부근부터 살얼음과 제설 작업 구간이고 어디까지인지는 확인되지 않았습니다."),
+              (all(check_response.OPEN_WORK.match(owk(oh(*x))) and not check_response.OPEN.match(owk(oh(*x))) for x in ([("제설", "")], [("제설", "가")], [("제설", c) for c in "가나다라"])), True),
+              (bool(check_response.OPEN.match(engine.open_sentence([{**oh(("눈길", "가"))[0], "work": True}]))), True)]
     # 돌발 자료 부족 경고와 다른 경고를 가린다
     lack = engine.events_lacking
     cases += [([lack({"warnings": [w]}, {"checkedAt": "2026-12-27T17:00"}) for w in (
@@ -194,7 +217,8 @@ def _notice_errors(out):
     omitted = [int(m.group(1)) for m in map(check_response.OMITTED.match, sents) if m]
     return [m for bad, m in (
         ((engine.LACK in sents[1:2]) != dec["lack"], "자료 부족을 앞(두 번째 문장)에서 말하지 않음"),
-        (any(check_response.OPEN.match(s) for s in sents) != bool(dec["open"]), "끝을 모르는 눈길이 음성과 다름"),
+        (any(check_response.OPEN.match(s) for s in sents) != (dec["open"] > dec["openWork"]), "끝을 모르는 눈길이 음성과 다름"),
+        (any(check_response.OPEN_WORK.match(s) for s in sents) != bool(dec["openWork"]), "끝을 모르는 제설이 음성과 다름"),
         (omitted != [dec["omitted"]] * bool(dec["omitted"]), "싣지 않은 돌발 건수가 음성과 다름")) if bad]
 
 
@@ -244,7 +268,7 @@ def _fixture(path):
         errs += [f"{name}: 화면 {e}" for e in check_response.check_screen(screen, dec)]
     errs += [f"{name}: 화면에 '{s}' 없음" for s in exp.get("screenContains", []) if s not in screen]
     errs += [f"{name}: 화면에 '{s}'가 들어감" for s in exp.get("screenAbsent", []) if s in screen]
-    for k in ("jam", "slow", "work", "vmsJam", "hazard", "wet", "unsure", "open", "lack", "omitted"):
+    for k in ("jam", "slow", "work", "vmsJam", "hazard", "wet", "unsure", "open", "openWork", "lack", "omitted"):
         if k in exp and dec.get(k) != exp[k]:
             errs.append(f"{name}: {k} {dec.get(k)} != {exp[k]}")
     if "fallbackNeeded" in exp and sorted(out["fallbackNeeded"]) != sorted(exp["fallbackNeeded"]):

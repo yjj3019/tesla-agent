@@ -674,6 +674,17 @@
         "사고, 눈길, 공사가 없다고 하지 않는다",
         "화면에 ✅를 쓰지 않는다"
       ]
+    },
+    {
+      "name": "clearing_with_unknown_end",
+      "input": "군산시청에서 목포시청까지 교통정보 요약해줘",
+      "context": "예비살포에 endUnknown true, 눈길은 서김제~고창. fixtures/open_clearing_beside_known_snow.json의 결과",
+      "assertions": [
+        "부안고려청자 휴게소 부근부터 제설 작업 구간이고 어디까지인지 확인되지 않았다고 말한다",
+        "눈길에 제설 작업 중이라고 붙이지 않는다",
+        "짧게 말해줘라고 해도 끝을 모른다는 말이 남는다",
+        "endUnknown이 없는 제설(real_gunsan_mokpo_clearing.json)은 서김제에서 고창 구간이라고 말한다"
+      ]
     }
   ]
 }

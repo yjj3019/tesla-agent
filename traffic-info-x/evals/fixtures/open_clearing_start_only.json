@@ -1,0 +1,157 @@
+{
+ "name": "open_clearing_start_only",
+ "about": "만든 입력. real_gunsan_mokpo_clearing의 예비살포를 국토부에서만 온 것(endUnknown)으로 바꿨다. 한 지점의 짧은 작업이 아니다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-29T08:37:00+09:00",
+  "originName": "군산시청",
+  "destName": "목포시청",
+  "weatherOrigin": {
+   "tempC": -1,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-29T08:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T09:00",
+   "observed": {
+    "tempC": -1.4,
+    "at": "2026-12-29T08:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T08:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T11:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 156,
+    "driveMin": 108,
+    "totalMin": 108,
+    "chargingMin": 0,
+    "tollWon": 6700,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 74,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 40.3,
+   "weather": {
+    "places": [
+     {
+      "place": "출발지",
+      "tempC": -1.4,
+      "kind": "관측",
+      "at": "2026-12-29T08:00"
+     },
+     {
+      "place": "목적지",
+      "tempC": 0.8,
+      "kind": "관측",
+      "at": "2026-12-29T08:00"
+     }
+    ]
+   },
+   "chargingStops": [],
+   "stops": [
+    {
+     "name": "부안고려청자휴게소",
+     "direction": "목포",
+     "km": 45.1
+    },
+    {
+     "name": "고창고인돌휴게소",
+     "direction": "목포",
+     "km": 68.6
+    },
+    {
+     "name": "함평천지",
+     "direction": "목포",
+     "km": 118.5
+    }
+   ],
+   "stopsTotal": 4,
+   "signJams": {
+    "collectedAt": "2026-12-29T08:37",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-29T08:20",
+    "items": [
+     {
+      "road": "서해안고속도로",
+      "section": "목포TG → 일로IC",
+      "level": "지체",
+      "fromKm": 142.1,
+      "toKm": 142.6,
+      "lengthKm": 0.5
+     }
+    ],
+    "unknown": [
+     {
+      "road": "새만금북로",
+      "fromKm": 0,
+      "toKm": 10.9,
+      "lengthKm": 10.9
+     },
+     {
+      "road": "고하대로",
+      "fromKm": 144.9,
+      "toKm": 156,
+      "lengthKm": 11.1
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(차로교대) 예비살포 작업중",
+     "startedAt": "2026-12-28T22:59",
+     "direction": "기점 방향",
+     "point": "서김제IC 부근",
+     "sources": [
+      "국토부"
+     ],
+     "onRoute": true,
+     "fromKm": 25,
+     "toKm": 25,
+     "pointApprox": true,
+     "endUnknown": true
+    }
+   ],
+   "trafficCoveragePct": 74.8,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-29T08:37",
+  "events": {
+   "total": 121,
+   "checkedAt": "2026-12-29T08:35"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "hazard": 1,
+  "open": 1,
+  "openWork": 1,
+  "contains": [
+   "무렵입니다. 서해안선 서김제 나들목 부근부터 제설 작업 구간이고 어디까지인지는 확인되지 않았습니다."
+  ],
+  "absent": [
+   "제설 작업 구간은",
+   "확인된 사고나"
+  ],
+  "screenContains": [
+   "| ❄️ 제설 | 서해안선 서김제 나들목 부근부터 | 끝 확인 안 됨 |"
+  ],
+  "screenAbsent": [
+   "작업 중",
+   "✅"
+  ]
+ }
+}

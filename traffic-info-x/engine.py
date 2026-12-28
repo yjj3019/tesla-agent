@@ -677,7 +677,7 @@ def _same_start(a, b):
 def hazard_items(events):
     """눈길·살얼음·강풍 등과 제설 작업 → [{key, road, kind, loc, work}]. 같은 도로에서 이어진 구간은 하나로 합친다
     (일로-영광, 영광-군산, 군산-홍성 → 일로에서 홍성). work는 그 구간에서 제설도 하고 있는지."""
-    merged = []
+    merged, known = [], []              # known: 끝을 아는 제설(눈길 줄에 묻은 것도)
     # 눈길을 먼저 합치고, 제설은 작업마다 눈길과 겹치는지 본다. 제설끼리 먼저 합치면 눈길 밖으로 이어진 작업 구간이 눈길 한 줄에 묻혀 사라진다
     for e in sorted(events, key=lambda e: (e["kind"] == "제설", e["open"])):
         if e["kind"] != "제설" and e["kind"] not in dict(HAZARDS) and e["kind"] != WET:
@@ -685,10 +685,12 @@ def hazard_items(events):
         ks = [k for _, k in e["posts"]]
         row = {**{x: e[x] for x in ("key", "road", "kind", "loc", "at", "to")}, "posts": e["posts"], "work": False, "open": e["open"],
                "lo": min(ks) if ks else None, "hi": max(ks) if ks else None}
+        if row["kind"] == "제설" and not row["open"] and _length(row):
+            known.append(dict(row))
         # 눈길과 겹치거나, 눈길에 바로 이어진 짧은 작업(익산장수선 1킬로미터)은 그 눈길 줄에 붙인다
         size = _length(row)
         hit = [(m, _overlap(row, m, 3 if size <= SNOW_WORK_KM else 0)) for m in merged
-               if e["kind"] == "제설" and m["kind"] in ("눈길", "살얼음") and m["key"] == row["key"] and not m["open"]]
+               if e["kind"] == "제설" and m["kind"] in ("눈길", "살얼음") and m["key"] == row["key"] and not m["open"] and not row["open"]]
         hit = [(m, km) for m, km in hit if km is not None]
         for m, _ in hit:
             m["work"] = True
@@ -696,7 +698,12 @@ def hazard_items(events):
         if hit and (size <= SNOW_WORK_KM or 2 * sum(km for _, km in hit) >= size):
             continue
         same = [m for m in merged if (m["key"], m["kind"]) == (row["key"], row["kind"])]
-        if row["open"]:                 # 끝을 모르는 눈길. 같은 곳에서 시작하는 구간이 있으면 그 구간이 끝을 알려 준다. 나머지는 길이를 모르므로 어디에도 묻지 않는다
+        if row["open"]:                 # 끝을 모르는 눈길·제설. 같은 곳에서 시작하는 구간이 있으면 그 구간이 끝을 알려 준다. 나머지는 길이를 모르므로 어디에도 묻지 않는다
+            both = [m for m in merged if row["kind"] == "제설" and m["open"] and m["kind"] in ("눈길", "살얼음") and m["key"] == row["key"] and _same_start(row, m)]
+            if both or any(row["kind"] == "제설" and _same_start(row, k) for k in known if k["key"] == row["key"]):
+                for m in both:          # 같은 곳에서 시작하고 둘 다 끝을 모르면 한 줄이다
+                    m["work"] = True
+                continue
             twin = [m for m in same if _same_start(row, m)]
             if all(not m["open"] and not _length(m) for m in twin):
                 merged = [m for m in merged if m not in twin] + [row]
@@ -741,16 +748,17 @@ def hazard_sentence(hazards, spots=LIMITS["spots"]):
     return text or None
 
 
-def open_sentence(hazards, spots=LIMITS["spots"]):
-    """'서해안선 서평택 부근부터 눈길이고 어디까지인지는 확인되지 않았습니다.' 국토부에서만 온 눈길·살얼음은 시작점만 안다(endUnknown).
-    fromKm과 toKm이 같아도 짧은 구간이 아니다."""
-    every = [h for h in hazards if h["open"]]
+def open_sentence(hazards, spots=LIMITS["spots"], work=False):
+    """'서해안선 서평택 부근부터 눈길이고 어디까지인지는 확인되지 않았습니다.' 국토부에서만 온 눈길·살얼음·제설은 시작점만 안다(endUnknown).
+    fromKm과 toKm이 같아도 짧은 구간이 아니다. work=True면 제설만 말한다(안전 문장 뒤에 둔다). 눈길과 같은 곳에서 시작하는 제설은 눈길에 붙어 있다."""
+    every = [h for h in hazards if h["open"] and (h["kind"] == "제설") == work]
+    name = lambda h: "제설 작업 구간" if work else h["kind"] + (josa(h["kind"], ("과", "와")) + " 제설 작업 구간" if h["work"] else "")
     items = [h for h in every if h["loc"]][:spots]
     if not every:
         return None
     if not items:
-        return f"{every[0]['road']}에 {every[0]['kind']}{josa(every[0]['kind'], ('이', '가'))} 있고 어디까지인지는 확인되지 않았습니다."
-    return (", ".join(spoken_items(items, lambda h: f"부터 {h['kind']}")) + (f" 등 {len(every)}곳" if len(every) > len(items) else "") +
+        return f"{every[0]['road']}에 {name(every[0])}{josa(name(every[0]), ('이', '가'))} 있고 어디까지인지는 확인되지 않았습니다."
+    return (", ".join(spoken_items(items, lambda h: f"부터 {name(h)}")) + (f" 등 {len(every)}곳" if len(every) > len(items) else "") +
             "이고 어디까지인지는 확인되지 않았습니다.")
 
 
@@ -1226,7 +1234,7 @@ def _brief_route(bundle, now, w1, fallback):
                       "routeRoads": sorted(roads), "mainRoad": main,
                       "jam": len(jams), "slow": len(slows), "work": len(works), "accident": len(accidents),
                       "vmsJam": len(signs), "hazard": len(hazards), "wet": len(wet), "unsure": len({x["key"] for x in unsure}),
-                      "open": sum(h["open"] for h in hazards), "lack": lack, "omitted": omitted,
+                      "open": sum(h["open"] for h in hazards), "openWork": sum(h["open"] and h["kind"] == "제설" for h in hazards), "lack": lack, "omitted": omitted,
                       "source": "tmap" if tm else "list", "tmapAt": fmt_clock(tm["at"]) if tm else None, "gaps": tm["gaps"] if tm else [],
                       "hazardRoads": list(dict.fromkeys(h["road"] for h in hazards)), "unsureRoads": list(dict.fromkeys(x["road"] for x in unsure)),
                       "dropped": dropped, "segmentsKnown": seg_known,
@@ -1257,7 +1265,7 @@ def _short(bundle, w1, n_min, m_min, jams, slows, works, accidents, hazards, wet
         segs = [seg or (f"{roads[main]}{josa(roads[main])} 원활합니다." if (seg_known and main) else FALLBACK_SEG["route"])]
     s3 = f"예상 {fmt_dur(n_min)}에서 {fmt_dur(m_min)} 걸립니다." if n_min is not None else FALLBACK_ETA
     acc = accident_sentence(accidents) if not cause else None
-    sents = [x for x in (s1, lack and LACK, open_sentence(hazards), hazard_sentence(hazards), hazard_rest(hazards), wet_sentence(wet), unsure_sentence(unsure),
+    sents = [x for x in (s1, lack and LACK, open_sentence(hazards), hazard_sentence(hazards), open_sentence(hazards, work=True), hazard_rest(hazards), wet_sentence(wet), unsure_sentence(unsure),
                          *segs, acc, omitted_sentence(omitted), s3, battery) if x]
     return sents, (len(j), len(wk))
 
@@ -1280,7 +1288,7 @@ def _core(bundle, now, n_min, m_min, accidents, hazards, wet, unsure, seg_known,
     acc = accident_sentence(accidents) or (None if lack else CAUSE_UNKNOWN if not known else None if hazards or unsure or omitted else CORE_NONE)
 
     def build(spots, full=True):
-        return [x for x in (s1, lack and LACK, open_sentence(hazards, spots), hazard_sentence(hazards, spots), hazard_rest(hazards), wet_sentence(wet, full),
+        return [x for x in (s1, lack and LACK, open_sentence(hazards, spots), hazard_sentence(hazards, spots), open_sentence(hazards, spots, True), hazard_rest(hazards), wet_sentence(wet, full),
                             unsure_sentence(unsure), short_stop(acc or ""), omitted_sentence(omitted),
                             None if seg_known else FALLBACK_SEG["route"], rain and rain + "입니다.", battery) if x]
     # 넘으면 젖은 노면의 위치, 다음으로 셋째 위험 구간의 이름을 뺀다. 있다는 말과 곳 수(등 3곳)는 남는다
@@ -1330,7 +1338,8 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, hazards,
         head = head_sentence(len(jams), len(slows), len(works)) if cut and keep["head"] else None      # 전광판 정체는 곳 수로 세지 않는다
         if cut and not head and 0 < len(s) < len(slows):         # 총평 없이 서행 일부만 말하면 그것뿐인 줄 안다
             s3 = [x and re.sub(r"(서행 구간은 [^.]*?)입니다\.$", rf"\1 등 {len(slows)}곳입니다.", x) for x in s3]
-        return [x for x in (s1, lack and LACK, open_sentence(hazards, keep["spots"]), hazard_sentence(hazards, keep["spots"]), hazard_rest(hazards),
+        return [x for x in (s1, lack and LACK, open_sentence(hazards, keep["spots"]), hazard_sentence(hazards, keep["spots"]), open_sentence(hazards, keep["spots"], True),
+                            hazard_rest(hazards),
                             wet_sentence(wet, keep["wet"]), unsure_sentence(unsure), head, *s3, s4, omitted_sentence(omitted), keep["w2"] or w_one, keep["ov"], keep["tail"]) if x]
     body = build()
     while read_secs(body) > BUDGET_SEC["long"] and order:
@@ -1349,7 +1358,7 @@ def _long(bundle, now, w1, n_min, m_min, jams, slows, works, accidents, hazards,
             signs = top_signs(signs, len(signs) - 1)
         elif keep["head"] and s != slows and len(j) == len(jams) and len(wk) == len(works):
             keep["head"] = False                     # 뺀 것이 서행뿐이면 서행 곳 수도 뺀다. 정체와 공사가 빠졌으면 총평을 남긴다
-        elif keep["spots"] > 2 and any(say(hazards, 2) != say(hazards) for say in (hazard_sentence, open_sentence)):
+        elif keep["spots"] > 2 and any(say(hazards, 2) != say(hazards) for say in (hazard_sentence, open_sentence, lambda *x: open_sentence(*x, work=True))):
             keep["spots"] = 2                        # 마지막으로 셋째 위험 구간의 이름을 줄인다. 곳 수(등 3곳)는 남는다
         else:
             break
@@ -1415,10 +1424,11 @@ def screen_view(bundle, now, n_min, m_min, jams, signs, slows, works, accidents,
     km = lambda x: f"{x['km']}km" if x.get("km") else ""
     jam_row = lambda kind, x: row(kind, x if x.get("named", True) else {**x, "loc": x["loc"] + "부터"}, km(x))
     plain = lambda kind: "작업 중" if kind in ("제설", "공사") else "차로 미확인" if kind in ("사고", "고장차", "낙하물") else "주의"     # 빈 칸은 자료가 빠진 것처럼 보인다
-    since = lambda x: {**x, "loc": x["loc"] + "부터"} if x["open"] and x["loc"] else x        # 끝을 모르는 눈길
-    rows = [row(h["kind"], since(h), OPEN_NOTE if h["open"] else "제설 작업 중" if h["work"] else plain(h["kind"])) for h in hazards]
+    since = lambda x: {**x, "loc": x["loc"] + "부터"} if x["open"] and x["loc"] else x        # 끝을 모르는 눈길·제설
+    note = lambda x: " · ".join(n for n in ("제설 작업 중" if x.get("work") else "", OPEN_NOTE if x["open"] else "") if n)
+    rows = [row(h["kind"], since(h), note(h) or plain(h["kind"])) for h in hazards]
     rows += [row(WET, w, "얼 수 있음") for w in wet]
-    rows += [row(x["kind"], since(x), OPEN_NOTE if x["open"] else "제설 작업 중" if x.get("work") else "", x.get("lane", "").strip(), UNSURE_NOTE) for x in unsure]
+    rows += [row(x["kind"], since(x), note(x), x.get("lane", "").strip(), UNSURE_NOTE) for x in unsure]
     rows += [row(e["kind"], e, e["lane"].strip() or plain(e["kind"])) for e in accidents]       # 사고가 줄 수 제한에 밀리지 않게 정체보다 먼저
     if not core:
         rows += [jam_row("정체", x) for x in jams]
