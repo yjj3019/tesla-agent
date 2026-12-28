@@ -1,0 +1,255 @@
+{
+ "name": "events_omitted",
+ "about": "만든 입력. real_chuncheon_busan_snow에 eventsOmitted 3을 더했다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T12:52:00+09:00",
+  "originName": "춘천시청",
+  "destName": "부산시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T13:00",
+   "observed": {
+    "tempC": 3.6,
+    "at": "2026-12-28T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T18:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 406.3,
+    "driveMin": 297,
+    "totalMin": 326,
+    "chargingMin": 23.8,
+    "tollWon": 20300,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 79,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 21.9,
+   "weather": {
+    "places": [
+     {
+      "place": "출발지",
+      "tempC": 3.6,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     },
+     {
+      "place": "목적지",
+      "tempC": 6.8,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     }
+    ]
+   },
+   "chargingStops": [
+    {
+     "id": "BE241232",
+     "name": "안동",
+     "direction": "부산방향",
+     "km": 203.4,
+     "arrivalSoc": 31.3,
+     "departureSoc": 70
+    }
+   ],
+   "stops": [
+    {
+     "name": "원주휴게소",
+     "direction": "부산방향",
+     "km": 65.9
+    },
+    {
+     "name": "치악휴게소",
+     "direction": "부산방향",
+     "km": 97.8
+    },
+    {
+     "name": "군위영천휴게소",
+     "direction": "하행",
+     "km": 270.3
+    }
+   ],
+   "stopsTotal": 18,
+   "signJams": {
+    "collectedAt": "2026-12-28T12:50",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T12:40",
+    "items": [
+     {
+      "road": "7번국도",
+      "level": "지체",
+      "fromKm": 397.1,
+      "toKm": 397.7,
+      "lengthKm": 0.6
+     }
+    ],
+    "unknown": [
+     {
+      "road": "영서로",
+      "fromKm": 0,
+      "toKm": 6,
+      "lengthKm": 6
+     },
+     {
+      "road": "중앙대로",
+      "fromKm": 397.7,
+      "toKm": 406.3,
+      "lengthKm": 8.6
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "(차로교대) 예비살포 작업중",
+     "startedAt": "2026-12-28T12:02",
+     "direction": "부산방향",
+     "point": "남안동(180K)-군위JC(142K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 213.2,
+     "toKm": 251.5,
+     "fullPoint": "남안동(180K)-금호분기점(109K)"
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "(차로교대) 제설 작업중",
+     "startedAt": "2026-12-28T11:47",
+     "direction": "부산방향",
+     "point": "단양(246K)-풍기(230K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 147.2,
+     "toKm": 163.2
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-28T11:46",
+     "direction": "부산방향",
+     "point": "단양(246K)-풍기(230K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 147.2,
+     "toKm": 163.2
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도5호선",
+     "startedAt": "2026-12-28T00:00",
+     "direction": "종점 방향",
+     "sources": [
+      "국토부"
+     ],
+     "onRoute": null,
+     "fromKm": null,
+     "toKm": null,
+     "atKm": 58.1
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-27T20:01",
+     "direction": "부산방향",
+     "point": "제천(282K)-단양터널부근(250K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 111.2,
+     "toKm": 143.2
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "(차로교대)예비살포 작업중",
+     "startedAt": "2026-12-27T16:11",
+     "direction": "부산방향",
+     "point": "남원주(313K)-단양(247K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 80.3,
+     "toKm": 146.2
+    },
+    {
+     "type": "기타",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "\"노면습기\"주의",
+     "startedAt": "2026-12-28T10:44",
+     "direction": "부산방향",
+     "point": "중앙선종점(387K)-남원주(313.5K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 6.2,
+     "toKm": 79.8
+    }
+   ],
+   "trafficCoveragePct": 79.7,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)",
+   "eventsOmitted": 3
+  },
+  "planAt": "2026-12-28T12:52",
+  "events": {
+   "total": 216,
+   "checkedAt": "2026-12-28T12:50"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "hazard": 4,
+  "omitted": 3,
+  "contains": [
+   "그 밖에 돌발 정보 3건이 더 있습니다."
+  ],
+  "screenContains": [
+   "➕ 그 밖에 돌발 정보 3건 (내용은 받지 못함)"
+  ],
+  "screenAbsent": [
+   "그 밖에 3곳",
+   "그 밖에 7곳"
+  ]
+ }
+}

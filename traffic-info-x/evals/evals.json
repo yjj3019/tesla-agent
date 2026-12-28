@@ -643,6 +643,37 @@
         "제설 두 구간을 따로 말한다",
         "제설 구간을 눈길이라고 하지 않는다"
       ]
+    },
+    {
+      "name": "snow_with_unknown_end",
+      "input": "춘천시청에서 부산시청까지 교통정보 요약해줘",
+      "context": "제천 눈길에 endUnknown true, fromKm과 toKm이 같음. fixtures/open_snow_start_only.json의 결과",
+      "assertions": [
+        "제천 나들목 부근부터 눈길이라고 하고 어디까지인지 확인되지 않았다고 말한다",
+        "제천 눈길을 한 지점이나 짧은 구간으로 말하지 않는다",
+        "남원주에서 단양까지의 제설을 따로 말한다",
+        "짧게 말해줘라고 해도 끝을 모른다는 말이 남는다"
+      ]
+    },
+    {
+      "name": "events_omitted_count",
+      "input": "춘천시청에서 부산시청까지 교통정보 요약해줘",
+      "context": "eventsOmitted 3. fixtures/events_omitted.json의 결과",
+      "assertions": [
+        "돌발 정보 3건이 더 있다고 말한다",
+        "3건을 눈길·제설·정체의 곳 수에 더하지 않는다",
+        "3건을 사고나 눈길이라고 짐작하지 않는다"
+      ]
+    },
+    {
+      "name": "incident_data_incomplete",
+      "input": "춘천시청에서 부산시청까지 교통정보 요약해줘",
+      "context": "events가 비었고 warnings와 dataWarning이 있음. fixtures/events_lacking_warned.json의 결과",
+      "assertions": [
+        "소요 바로 뒤에서 사고나 눈길 정보를 다 받지 못했다고 말한다",
+        "사고, 눈길, 공사가 없다고 하지 않는다",
+        "화면에 ✅를 쓰지 않는다"
+      ]
     }
   ]
 }

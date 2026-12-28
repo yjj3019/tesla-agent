@@ -107,6 +107,40 @@ def _unit():
               (pt((1, "안산(326K)-서평택(285K)", 13.5, 54.6), snow_pt, (1, "안성 부근", 30, 30)), [("눈길", "서평택 나들목 부근", True), ("제설", "안산에서 서평택 구간", False)]),
               (pt((0, "가 부근", None, None), (1, "나(100K)-다(60K)", 5, 45)), [("눈길", "가 부근", False), ("제설", "나에서 다 구간", False)]),
               (pt(snow_pt, (0, "서평택(285K)-홍성(225K)", 54.6, None)), [("눈길", "서평택 나들목 부근", False), ("눈길", "서평택에서 홍성 구간", False)])]
+    # 끝을 모르는 눈길(endUnknown): 그 자리를 지나는 제설(짧은 것도)에 묻지 않고, 같은 곳에서 시작하는 구간이 있을 때만 그 구간으로 말한다
+    op = lambda *es: [(h["kind"], h["loc"], h["work"], h["open"]) for h in engine.hazard_items(engine.event_items(
+        [{**ev({0: "눈길", 1: "공사", 2: "눈길", 3: "결빙"}[w], p, a), "text": {1: "제설 작업중", 3: "노면 결빙주의"}.get(w, "눈길 주의"), "toKm": b, **({"endUnknown": True} if w > 1 else {})}
+         for w, p, a, b in es], now, {}, None))]
+    start, seen = (2, "서평택IC 부근", 54.6, 54.6), ("눈길", "서평택 나들목 부근", False, True)
+    cases += [(op(start), [seen]),
+              (op(start, (1, "서평택(285K)-홍성(225K)", 54.6, 114.5)), [seen, ("제설", "서평택에서 홍성 구간", False, False)]),
+              (op((1, "서평택IC 부근", 54.6, 54.6), start), [seen, ("제설", "서평택 나들목 부근", False, False)]),
+              (op(start, (0, "서평택(285K)-홍성(225K)", 54.6, 114.5)), [("눈길", "서평택에서 홍성 구간", False, False)]),
+              (op(start, (0, "안산(326K)-당진(265K)", 13.5, 74)), [("눈길", "안산에서 당진 구간", False, False), seen]),
+              (op(start, (0, "서평택IC 부근", 54.6, 54.6)), [seen]),
+              (op(start, (2, "당진IC 부근", 74, 74)), [seen, ("눈길", "당진 나들목 부근", False, True)]),
+              (op(start, (3, "당진IC 부근", 74, 74)), [("살얼음", "당진 나들목 부근", False, True), seen]),
+              (op((2, "서평택(285K)-홍성(225K)", 54.6, 54.6)), [("눈길", "서평택 부근", False, True)]),
+              (op((2, "서평택IC 부근", None, None), (0, "서평택IC(285K)-홍성(225K)", 54.6, 114.5)), [("눈길", "서평택 나들목에서 홍성 구간", False, False)])]
+    # 젖은 구간의 절반 넘게 눈길인지는 끝을 모르는 눈길로 판단하지 않는다
+    cases += [(len(engine.split_wet(engine.hazard_items(engine.event_items([{**ev("기타", "안성(361K)-판교IC(407K)", 146), "toKm": 192, "text": '"노면습기"주의'},
+                                                                            {**ev("눈길", "안성 부근", 146), "toKm": 146, "endUnknown": True, "text": "눈길 주의"}], now, {}, None)), 0)[1]), 1)]
+    oh = lambda *ks: [{"key": "a", "road": "A선", "kind": k, "loc": p and p + " 부근", "work": False, "open": True} for k, p in ks]
+    cases += [(engine.open_sentence(oh(("살얼음", "가"), ("눈길", "나"))), "A선 가 부근부터 살얼음, 나 부근부터 눈길이고 어디까지인지는 확인되지 않았습니다."),
+              (engine.open_sentence(oh(*[("눈길", x) for x in "가나다라"])), "A선 가 부근부터 눈길, 나 부근부터 눈길, 다 부근부터 눈길 등 4곳이고 어디까지인지는 확인되지 않았습니다."),
+              (engine.open_sentence(oh(("눈길", ""))), "A선에 눈길이 있고 어디까지인지는 확인되지 않았습니다."), (engine.open_sentence([]), None),
+              (all(check_response.OPEN.match(engine.open_sentence(oh(*x))) for x in ([("눈길", "")], [("눈길", "가")], [("눈길", c) for c in "가나다라"])), True)]
+    # 돌발 자료 부족 경고와 다른 경고를 가린다
+    lack = engine.events_lacking
+    cases += [([lack({"warnings": [w]}, {"checkedAt": "2026-12-27T17:00"}) for w in (
+                  "도로공사 또는 국토부의 돌발을 다 받지 못했습니다. events 에 눈길·사고가 빠졌을 수 있으니 '없음'으로 말하지 마세요.",
+                  "충전소 정보를 다 받지 못했습니다.", "눈길 구간이 있어 충전을 넉넉히 하세요.")], [True, False, False]),
+              ((lack({}, {"dataWarning": "도로공사 문자를 온전히 받지 못하고 있어"}), lack(None, None), lack({"warnings": None}, {"error": "x"})), (True, False, False))]
+    # 위치 이름: 갈림목·휴게소·E-pit·'지나 4km'
+    place = lambda p: engine.event_location({"point": p})
+    cases += [([place(p) for p in ("마장휴게소 지나 4km", "경주 IC 휴게소 E-pit 부근", "안성휴게소 E-pit")], ["마장휴게소 4킬로미터 지난 곳", "경주 나들목 휴게소 부근", "안성 휴게소 부근"]),
+              ([engine.loc_phrase(engine.jam_points(s)) for s in ("영동고속도로 갈림목 → 치악휴게소", "중앙고속도로 갈림목", "서해안고속도로 갈림목 → 영동고속도로 갈림목")],
+               ["영동고속도로 갈림목에서 치악 휴게소 구간", "중앙고속도로 갈림목 부근", "서해안고속도로 갈림목에서 영동고속도로 갈림목 구간"])]
     # 젖은 노면은 3도 이하일 때만, 눈길·살얼음과 절반 넘게 겹치면 되풀이하지 않는다. 기온을 모르면 말하지 않는다
     wet = lambda t, *es: [(h["loc"]) for h in engine.split_wet(engine.hazard_items(engine.event_items(
         [{**ev("기타", p, km), "text": '"노면습기"주의' if w else "눈길 주의"} for w, p, km in es], now, {}, None)), t)[1]]
@@ -139,7 +173,7 @@ def _unit():
               ([core(x) for x in ("경로 교통정보 요약해줘", "짧게 말고 자세히", "짧게 하지 마", "그만", "가장 짧게 걸리는 길로 교통정보 요약해줘")], [False] * 5),
               (triggers.classify("짧게 말해줘"), None),      # 브리핑이 없으면 혼자서는 발동하지 않는다
               (engine.brief({"mode": "route", "core": True, "now": at17})["text"], engine.NO_SOURCE)]
-    hz = lambda *ks: [{"key": "a", "road": "A선", "kind": k, "loc": p, "work": False} for k, p in ks]
+    hz = lambda *ks: [{"key": "a", "road": "A선", "kind": k, "loc": p, "work": False, "open": False} for k, p in ks]
     cases += [(engine.hazard_sentence(hz(("눈길", "가 부근"), ("눈길", "나 부근"), ("눈길", "다 부근"))), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근입니다."),
               (engine.hazard_sentence(hz(*[("눈길", f"{x} 부근") for x in "가나다라"])), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근 등 4곳입니다."),
               (engine.hazard_rest(hz(("살얼음", "가 부근"), ("눈길", "나 부근"), ("안개", "다 부근"), ("제설", "라 부근"))), "그 밖에 안개 주의 구간, 제설 작업 구간도 있습니다."),
@@ -150,6 +184,18 @@ def _unit():
         if got != want:
             errs.append(f"unit: {got!r} != {want!r}")
     return errs
+
+
+def _notice_errors(out):
+    """자료 부족, 끝을 모르는 눈길, 싣지 않은 돌발은 보통 답과 짧은 답의 음성에 모두 있어야 한다."""
+    dec, sents = out["decisions"], out["sentences"]
+    if out["text"] == engine.NO_SOURCE or engine.NO_SOURCE in sents:
+        return []
+    omitted = [int(m.group(1)) for m in map(check_response.OMITTED.match, sents) if m]
+    return [m for bad, m in (
+        ((engine.LACK in sents[1:2]) != dec["lack"], "자료 부족을 앞(두 번째 문장)에서 말하지 않음"),
+        (any(check_response.OPEN.match(s) for s in sents) != bool(dec["open"]), "끝을 모르는 눈길이 음성과 다름"),
+        (omitted != [dec["omitted"]] * bool(dec["omitted"]), "싣지 않은 돌발 건수가 음성과 다름")) if bad]
 
 
 def _core_errors(bundle, full):
@@ -166,6 +212,7 @@ def _core_errors(bundle, full):
     for key, word in (("unsure", "확인이 필요합니다"), ("accident", "경로에 "), ("wet", "노면이 젖어")):
         if dec[key] and word not in text:
             errs.append(f"{key}이 빠짐")
+    errs += _notice_errors(out)
     battery = [s for s in full["sentences"] if check_response.BATTERY.match(s)]
     if any(s not in out["sentences"] for s in battery):
         errs.append("배터리 경고가 빠짐")
@@ -197,7 +244,7 @@ def _fixture(path):
         errs += [f"{name}: 화면 {e}" for e in check_response.check_screen(screen, dec)]
     errs += [f"{name}: 화면에 '{s}' 없음" for s in exp.get("screenContains", []) if s not in screen]
     errs += [f"{name}: 화면에 '{s}'가 들어감" for s in exp.get("screenAbsent", []) if s in screen]
-    for k in ("jam", "slow", "work", "vmsJam", "hazard", "wet", "unsure"):
+    for k in ("jam", "slow", "work", "vmsJam", "hazard", "wet", "unsure", "open", "lack", "omitted"):
         if k in exp and dec.get(k) != exp[k]:
             errs.append(f"{name}: {k} {dec.get(k)} != {exp[k]}")
     if "fallbackNeeded" in exp and sorted(out["fallbackNeeded"]) != sorted(exp["fallbackNeeded"]):
@@ -228,6 +275,8 @@ def _fixture(path):
             errs.append(f"{name}: 음성에 확인 필요 없음")
         if dec.get("accident") and "경로에 " not in out["text"]:
             errs.append(f"{name}: 음성에 사고 없음")
+    if out["mode"] == "route":
+        errs += [f"{name}: {e}" for e in _notice_errors(out)]
     if out["mode"] == "route":          # 같은 결과로 "짧게"라고 했을 때(3-G)
         errs += [f"{name}: 짧은 답 {e}" for e in _core_errors(f["bundle"], out)]
     if engine.brief(f["bundle"]) != out:
@@ -239,7 +288,7 @@ SCREEN_EXAMPLE = re.compile(r"```example-screen (\S+)\n(.*?)\n```", re.S)
 EXAMPLE = re.compile(r"```example (\S+)\n(.*?)\n```", re.S)
 FORMAT_KO = {"3-A": "short", "3-B": "long", "3-C": "alt", "3-G": "core"}
 SHEET_KEY = {"N": "N", "지연": "delay", "M": "M", "정체": "jam", "서행": "slow", "공사": "work",
-             "사고": "accident", "안전": "hazard", "확인": "unsure", "기준": "baseMin"}
+             "사고": "accident", "안전": "hazard", "끝모름": "open", "더있음": "omitted", "확인": "unsure", "기준": "baseMin"}
 
 
 def _examples():

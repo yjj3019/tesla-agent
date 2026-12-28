@@ -35,6 +35,9 @@ UNSURE = re.compile(rf"^경로 부근 \S+(?: \S+)?(?: 등 노선 \d+개)?의 {_U
 HAZARD_REST = re.compile(r"^그 밖에 (?:(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간|제설 작업 구간)(?:, .+)?도 있습니다\.$")
 WET = re.compile(r"^노면이 젖어 얼 수 있는 구간(?:은 .*(?:구간|부근|곳)입니다|도 있습니다)\.$")      # 얼었다고 단정하지 않는다
 HAZARD = re.compile(rf"^(?:{HAZARD_KIND}) .+입니다\.$")      # 안전 문장. 공사와 섞지 않는다
+LACK = "사고나 눈길 정보를 다 받지 못해 빠진 것이 있을 수 있습니다."      # 돌발 자료가 모자랄 때 답 앞에서 말한다
+OPEN = re.compile(r"^.+(?:부터 (?:눈길|살얼음|안개|강풍|빗길|침수)(?: 등 \d+곳)?이|에 (?:눈길|살얼음)이 있)고 어디까지인지는 확인되지 않았습니다\.$")      # 시작점만 아는 눈길
+OMITTED = re.compile(r"^그 밖에 돌발 정보 (\d+)건이 더 있습니다\.$")
 ALT_NONE = "경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
 ALT_UNKNOWN = "더 빠른 대안 경로는 확인되지 않았습니다."
 MARKUP = re.compile(r"[*#`•\U0001F300-\U0001FAFF☀-➿]|^\s*(-|\d+[.)])\s", re.M)
@@ -180,22 +183,25 @@ _HAZ = ("안전", False, lambda x: bool(HAZARD.match(x)))
 _ACC = ("사고", False, _is_accident)
 _BAT = ("배터리", False, lambda x: bool(BATTERY.match(x)))
 _CHK = ("확인 필요", False, lambda x: bool(UNSURE.match(x)))
+_LACK = ("자료 부족", False, lambda x: x == LACK)
+_OPEN = ("끝 모름", False, lambda x: bool(OPEN.match(x)))
+_LEFT = ("더 있음", False, lambda x: bool(OMITTED.match(x)))
 _REST = ("그 밖의 안전", False, lambda x: bool(HAZARD_REST.match(x)))
 _WET = ("젖은 노면", False, lambda x: bool(WET.match(x)))
 # 티맵 정체 뒤에만 붙는 문장
 _MORE = [("전광판", False, lambda x: x.startswith("전광판에는 ") and bool(VMS.search(x))), ("공사", False, lambda x: x.startswith("공사 구간은 ")),
          ("자료 없음", False, lambda x: bool(GAP.match(x)))]
-SHORT_ORDER = [("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))), _HAZ, _REST, _WET, _CHK, ("구간", True, _is_seg), *_MORE, _ACC,
+SHORT_ORDER = [("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))), _LACK, _OPEN, _HAZ, _REST, _WET, _CHK, ("구간", True, _is_seg), *_MORE, _ACC, _LEFT,
                ("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA3.match(x))), _BAT]
 NEARBY_ORDER = [("날씨", True, _is_weather), ("구간", True, _is_seg), ("범위", True, lambda x: x == NEARBY_S3)]
-LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _HAZ, _REST, _WET, _CHK, ("총평", False, lambda x: bool(HEAD.match(x))),
-              ("구간", True, _is_seg), *_MORE, _ACC, ("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))),
+LONG_ORDER = [("소요", True, lambda x: bool(ETA5.match(x) or ETA3.match(x))), _LACK, _OPEN, _HAZ, _REST, _WET, _CHK, ("총평", False, lambda x: bool(HEAD.match(x))),
+              ("구간", True, _is_seg), *_MORE, _ACC, _LEFT, ("날씨", True, lambda x: _is_weather(x) or bool(WEATHER2.match(x))),
               ("개요", False, lambda x: x == OVERVIEW_NONE or bool(OVERVIEW.match(x) and re.search(r"킬로미터|원", x))),
               ("충전", False, lambda x: bool(CHARGE.match(x) or BATTERY.match(x)))]
 
 
-CORE_ORDER = [("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA5.match(x) or ETA3.match(x))), _HAZ, _REST, _WET, _CHK,
-              ("사고", False, lambda x: x in (CORE_NONE, CAUSE_NONE2) or (not HEAD.match(x) and bool(ACCIDENT.match(x)))),
+CORE_ORDER = [("소요", True, lambda x: x == FALLBACK_ETA or bool(ETA5.match(x) or ETA3.match(x))), _LACK, _OPEN, _HAZ, _REST, _WET, _CHK,
+              ("사고", False, lambda x: x in (CORE_NONE, CAUSE_NONE2) or (not HEAD.match(x) and bool(ACCIDENT.match(x)))), _LEFT,
               ("정체 미확인", False, lambda x: x == FALLBACK_SEG["route"]), ("도착지 비·눈", False, lambda x: bool(ARRIVAL_WET.match(x))), _BAT]
 
 
@@ -273,8 +279,9 @@ def check(text: str, mode: str) -> list:
             errs.append("총평이 구간 문장을 되풀이함 (빠진 항목이 있을 때만 말함)")
         # 지연과 대안 제안 조건 A는 말에서 줄인 개수가 아니라 총평의 전체 개수로 본다(SKILL.md 3-D)
         jam, slow, cons = max(jam, cnt["정체"]), max(slow, cnt["서행"]), max(cons, cnt["공사"])
-    if got.get("사고") == NO_CAUSE and (cons or "안전" in got or "확인 필요" in got):
+    if got.get("사고") == NO_CAUSE and (cons or any(k in got for k in ("안전", "끝 모름", "확인 필요"))):
         errs.append("공사나 안전 정보를 말한 뒤에 '확인된 사고나 공사는 없습니다'라고 함")
+    errs += _none_errors(got)
 
     n_min = None
     arrive = re.search(r"도착은 (?:오전|오후) (\d{1,2})시(?: (\d{1,2})분)? 무렵", got.get("소요", ""))
@@ -284,7 +291,7 @@ def check(text: str, mode: str) -> list:
     if m:
         n_min, mm = to_min(m.group(1)), to_min(m.group(2))
         known = seg != FALLBACK_SEG["route"]
-        need = _need_gap(jam, slow, cons + ("안전" in got), "원활" in seg or seg == HEAD_NONE or TMAP_CLEAR in seg or TMAP_SHORT in seg)
+        need = _need_gap(jam, slow, cons + ("안전" in got or "끝 모름" in got), "원활" in seg or seg == HEAD_NONE or TMAP_CLEAR in seg or TMAP_SHORT in seg)
         if mm < n_min:
             errs.append("ETA 범위 N > M")
         elif known and mm - n_min < need:
@@ -293,12 +300,22 @@ def check(text: str, mode: str) -> list:
             errs.append("ETA 지연 30분 초과")
         if long_form and n_min < LONG_MIN:
             errs.append(f"장거리 형식은 예상 {LONG_MIN}분 이상일 때만 사용")
-        if not long_form and n_min >= LONG_MIN and (known or "안전" in got or "확인 필요" in got or "사고" in got):
+        if not long_form and n_min >= LONG_MIN and (known or any(k in got for k in ("안전", "끝 모름", "확인 필요", "사고"))):
             errs.append(f"예상 {LONG_MIN}분 이상이고 구간 정보가 있으면 장거리 형식(소요 먼저) 필요")
     base_text = " ".join(sents)
 
     if proposal is not None:
         errs += _proposal_errors(proposal, mode, jam, cons, base_text, n_min)
+    return errs
+
+
+def _none_errors(got):
+    """자료가 모자라거나 싣지 않은 돌발이 있으면 '없습니다'라고 하지 않는다."""
+    acc, errs = got.get("사고"), []
+    if acc in (NO_CAUSE, CORE_NONE) and ("자료 부족" in got or "더 있음" in got):
+        errs.append("자료가 모자라거나 돌발이 더 있는데 '없습니다'라고 함")
+    if acc == CAUSE_NONE2 and "자료 부족" in got:
+        errs.append("자료 부족을 말했으면 '사고 정보는 확인되지 않았습니다'를 되풀이하지 않음")
     return errs
 
 
@@ -313,9 +330,10 @@ def check_core(text: str) -> list:
         errs.append(f"짧은 답에 없는 문장이나 순서 위반: {extra[:30]} (순서: {', '.join(x[0] for x in CORE_ORDER)})")
     if "소요" not in got:
         errs.append("짧은 답의 첫 문장은 예상 소요")
-    if got.get("사고") == CORE_NONE and ("안전" in got or "확인 필요" in got):
+    errs += _none_errors(got)
+    if got.get("사고") == CORE_NONE and any(k in got for k in ("안전", "끝 모름", "확인 필요")):
         errs.append("안전 정보를 말한 뒤에 '확인된 사고나 눈길은 없습니다'라고 함")
-    if not extra and not any(k in got for k in ("안전", "확인 필요", "사고")):
+    if not extra and not any(k in got for k in ("안전", "끝 모름", "확인 필요", "사고", "자료 부족", "더 있음")):
         errs.append("안전 정보가 없으면 없다거나 확인하지 못했다고 말해야 함")
     m = ETA5.match(got.get("소요", "")) or ETA3.match(got.get("소요", ""))
     if m and not 2 <= to_min(m.group(2)) - to_min(m.group(1)) <= 30:
@@ -385,6 +403,8 @@ TIME_BAR = "🟥🟩⬜"
 
 SCREEN_JAM = re.compile(r"^🚦 정체·서행: ((?:1km 이상은 )?없음 · )?(?:티맵|도로공사) (?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|시각 미확인) 자료(?: · .+(?:은|는) 자료 없음)?$")
 UNSURE_NOTE = "지나는 길인지 확인 필요"
+OPEN_NOTE = "끝 확인 안 됨"
+SCREEN_OMITTED = re.compile(r"^➕ 그 밖에 돌발 정보 (\d+)건 \(내용은 받지 못함\)$")
 
 
 CORE_LEFT = re.compile(r"^➕ 그 밖에 (?:정체|서행|공사) \d+곳(?: · (?:서행|공사) \d+곳)*$")
@@ -424,6 +444,18 @@ def check_screen(md: str, decisions: dict = None) -> list:
         errs.append("젖은 노면의 내용은 '얼 수 있음' (얼었다고 하지 않음)")
     if decisions and any("젖은 노면" in k for k in kinds) != bool(decisions.get("wet")):
         errs.append("젖은 노면은 얼 만큼 추울 때만, 눈길과 겹치지 않을 때만 적음")
+    opens = [x for x in rows[2:] if OPEN_NOTE in x]
+    if any(not x.split("|")[2].strip().endswith("부터") for x in opens):
+        errs.append("끝을 모르는 눈길의 위치는 '○○ 부근부터'")
+    if any(re.search("눈길|살얼음", x.split("|")[1]) and x.split("|")[2].strip().endswith("부터") and x not in opens for x in rows[2:]):
+        errs.append(f"'부터'라고 적은 눈길의 내용은 '{OPEN_NOTE}'")
+    more = next((m for m in map(SCREEN_OMITTED.match, blocks) if m), None)
+    if "✅" in md and (LACK in md or more):
+        errs.append("자료가 모자라거나 돌발이 더 있는데 '없습니다' 줄(✅)을 씀")
+    if LACK in md and blocks[1] != "⚠️ " + LACK:
+        errs.append("자료 부족은 첫 줄 바로 아래에 적음")
+    if LACK in md and CAUSE_NONE2 in md:
+        errs.append("자료 부족을 적었으면 '사고 정보는 확인되지 않았습니다'를 되풀이하지 않음")
     if any(x.count("|") == 4 and not x.split("|")[3].strip() and not re.search("정체|서행", x.split("|")[1]) for x in rows[2:]):
         errs.append("내용 칸이 비어 있음")
     if re.search(r"°C · 도착 (?!무렵)", md):
@@ -451,11 +483,18 @@ def check_screen(md: str, decisions: dict = None) -> list:
             errs.append(f"표에 빠진 안전 정보: {want}곳 가운데 {safe}곳만 있음")
         if safe and not want:
             errs.append("결과에 없는 눈길·살얼음 등을 적음")
+        if (LACK in md) != bool(decisions.get("lack")):
+            errs.append("돌발 자료가 모자라다는 말이 없음" if decisions.get("lack") else "경고가 없는데 자료가 모자라다고 함")
+        if int(more.group(1) if more else 0) != decisions.get("omitted", 0):
+            errs.append("싣지 않은 돌발 건수(eventsOmitted)가 다름")
+        told = sum(UNSURE_NOTE not in x for x in opens)
+        if told > decisions.get("open", 0) or (told < decisions.get("open", 0) and len(rows) < 10):
+            errs.append(f"끝을 모르는 눈길: {decisions.get('open', 0)}곳 가운데 {told}곳만 '{OPEN_NOTE}'")
         if any(UNSURE_NOTE in x for x in rows) and not decisions.get("unsureRoads"):
             errs.append("확인 필요 항목이 없는데 씀")
         known, want = decisions.get("segmentsKnown"), decisions.get("jam", 0) + decisions.get("slow", 0) + decisions.get("vmsJam", 0)
         if decisions.get("core"):         # 짧은 답(3-G): 소요와 안전만, 뺀 것은 곳 수로 밝힌다
-            left = next((b for b in blocks if b.startswith("➕")), None)
+            left = next((b for b in blocks if b.startswith("➕") and not SCREEN_OMITTED.match(b)), None)
             if jam_rows or line or any(c in md for c in TIME_BAR) or any("공사" in k for k in kinds):
                 errs.append("짧은 답에 정체·서행·공사 줄이나 막대를 씀")
             if (left is not None) != bool(want + decisions.get("work", 0)) or (left and not CORE_LEFT.match(left)):

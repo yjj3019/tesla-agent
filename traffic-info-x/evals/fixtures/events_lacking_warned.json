@@ -1,0 +1,148 @@
+{
+ "name": "events_lacking_warned",
+ "about": "만든 입력. real_chuncheon_busan_snow에서 돌발을 비우고 plan.warnings와 events.dataWarning에 서버의 경고 문구를 넣었다. 빈 목록을 없다고 하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T12:52:00+09:00",
+  "originName": "춘천시청",
+  "destName": "부산시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T13:00",
+   "observed": {
+    "tempC": 3.6,
+    "at": "2026-12-28T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T18:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [
+    "도로공사 또는 국토부의 돌발을 다 받지 못했습니다. events 에 눈길·사고가 빠졌을 수 있으니 '없음'으로 말하지 마세요."
+   ],
+   "route": {
+    "distanceKm": 406.3,
+    "driveMin": 297,
+    "totalMin": 326,
+    "chargingMin": 23.8,
+    "tollWon": 20300,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 79,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 21.9,
+   "weather": {
+    "places": [
+     {
+      "place": "출발지",
+      "tempC": 3.6,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     },
+     {
+      "place": "목적지",
+      "tempC": 6.8,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     }
+    ]
+   },
+   "chargingStops": [
+    {
+     "id": "BE241232",
+     "name": "안동",
+     "direction": "부산방향",
+     "km": 203.4,
+     "arrivalSoc": 31.3,
+     "departureSoc": 70
+    }
+   ],
+   "stops": [
+    {
+     "name": "원주휴게소",
+     "direction": "부산방향",
+     "km": 65.9
+    },
+    {
+     "name": "치악휴게소",
+     "direction": "부산방향",
+     "km": 97.8
+    },
+    {
+     "name": "군위영천휴게소",
+     "direction": "하행",
+     "km": 270.3
+    }
+   ],
+   "stopsTotal": 18,
+   "signJams": {
+    "collectedAt": "2026-12-28T12:50",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T12:40",
+    "items": [
+     {
+      "road": "7번국도",
+      "level": "지체",
+      "fromKm": 397.1,
+      "toKm": 397.7,
+      "lengthKm": 0.6
+     }
+    ],
+    "unknown": [
+     {
+      "road": "영서로",
+      "fromKm": 0,
+      "toKm": 6,
+      "lengthKm": 6
+     },
+     {
+      "road": "중앙대로",
+      "fromKm": 397.7,
+      "toKm": 406.3,
+      "lengthKm": 8.6
+     }
+    ]
+   },
+   "events": [],
+   "trafficCoveragePct": 79.7,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-28T12:52",
+  "events": {
+   "total": 60,
+   "dataWarning": "도로공사 문자를 온전히 받지 못하고 있어 눈길·사고가 빠졌을 수 있습니다. 목록에 없다고 '없음'으로 말하지 마세요."
+  }
+ },
+ "expect": {
+  "format": "long",
+  "hazard": 0,
+  "lack": true,
+  "contains": [
+   "무렵입니다. 사고나 눈길 정보를 다 받지 못해 빠진 것이 있을 수 있습니다."
+  ],
+  "absent": [
+   "확인된 사고나",
+   "사고 정보는 확인되지"
+  ],
+  "screenContains": [
+   "도착**\n\n⚠️ 사고나 눈길 정보를 다 받지 못해"
+  ],
+  "screenAbsent": [
+   "✅",
+   "❔"
+  ]
+ }
+}

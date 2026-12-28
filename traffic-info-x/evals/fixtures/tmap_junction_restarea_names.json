@@ -1,0 +1,145 @@
+{
+ "name": "tmap_junction_restarea_names",
+ "about": "만든 입력. tmapJams의 section이 휴게소 이름이나 '○○고속도로 갈림목'으로 온다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T12:52:00+09:00",
+  "originName": "춘천시청",
+  "destName": "부산시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T13:00",
+   "observed": {
+    "tempC": 3.6,
+    "at": "2026-12-28T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T18:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 406.3,
+    "driveMin": 297,
+    "totalMin": 326,
+    "chargingMin": 23.8,
+    "tollWon": 20300,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 79,
+    "congestedPct": 3
+   },
+   "feasible": true,
+   "arrivalSoc": 21.9,
+   "weather": {
+    "places": [
+     {
+      "place": "출발지",
+      "tempC": 3.6,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     },
+     {
+      "place": "목적지",
+      "tempC": 6.8,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     }
+    ]
+   },
+   "chargingStops": [
+    {
+     "id": "BE241232",
+     "name": "안동",
+     "direction": "부산방향",
+     "km": 203.4,
+     "arrivalSoc": 31.3,
+     "departureSoc": 70
+    }
+   ],
+   "stops": [
+    {
+     "name": "원주휴게소",
+     "direction": "부산방향",
+     "km": 65.9
+    },
+    {
+     "name": "치악휴게소",
+     "direction": "부산방향",
+     "km": 97.8
+    },
+    {
+     "name": "군위영천휴게소",
+     "direction": "하행",
+     "km": 270.3
+    }
+   ],
+   "stopsTotal": 18,
+   "signJams": {
+    "collectedAt": "2026-12-28T12:50",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T12:40",
+    "items": [
+     {
+      "road": "중앙선",
+      "level": "정체",
+      "section": "영동고속도로 갈림목 → 치악휴게소",
+      "fromKm": 72,
+      "toKm": 97.8,
+      "lengthKm": 5.2
+     },
+     {
+      "road": "중앙선",
+      "level": "지체",
+      "section": "군위영천휴게소",
+      "fromKm": 268,
+      "toKm": 271,
+      "lengthKm": 3
+     },
+     {
+      "road": "경부선",
+      "level": "지체",
+      "section": "중앙고속도로 갈림목 → 경주휴게소 E-pit",
+      "fromKm": 330,
+      "toKm": 339,
+      "lengthKm": 4.1
+     }
+    ],
+    "unknown": []
+   },
+   "events": [],
+   "trafficCoveragePct": 79.7,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-28T12:52",
+  "events": {
+   "total": 216,
+   "checkedAt": "2026-12-28T12:50"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "jam": 1,
+  "slow": 2,
+  "contains": [
+   "중앙선 영동고속도로 갈림목에서 치악 휴게소 구간 5킬로미터이고 서행 구간은 군위영천 휴게소 부근 3킬로미터, 경부선 중앙고속도로 갈림목에서 경주 휴게소 구간 4킬로미터입니다."
+  ],
+  "absent": [
+   "pit"
+  ],
+  "screenContains": [
+   "| 🔴 정체 | 중앙선 영동고속도로 갈림목 → 치악 휴게소 | 5km |"
+  ]
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "name": "open_ice_all_notices",
+ "about": "만든 입력. 시작점만 아는 살얼음, 지나는 길인지 모르는 시작점만 아는 눈길, 자료 부족 경고(plan.warnings만), eventsOmitted 1이 함께 온다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T12:52:00+09:00",
+  "originName": "춘천시청",
+  "destName": "부산시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T13:00",
+   "observed": {
+    "tempC": 3.6,
+    "at": "2026-12-28T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-28T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-28T18:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [
+    "도로공사 또는 국토부의 돌발을 다 받지 못했습니다. events 에 눈길·사고가 빠졌을 수 있으니 '없음'으로 말하지 마세요."
+   ],
+   "route": {
+    "distanceKm": 406.3,
+    "driveMin": 297,
+    "totalMin": 326,
+    "chargingMin": 23.8,
+    "tollWon": 20300,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 79,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 21.9,
+   "weather": {
+    "places": [
+     {
+      "place": "출발지",
+      "tempC": 3.6,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     },
+     {
+      "place": "목적지",
+      "tempC": 6.8,
+      "kind": "관측",
+      "at": "2026-12-28T12:00"
+     }
+    ]
+   },
+   "chargingStops": [
+    {
+     "id": "BE241232",
+     "name": "안동",
+     "direction": "부산방향",
+     "km": 203.4,
+     "arrivalSoc": 31.3,
+     "departureSoc": 70
+    }
+   ],
+   "stops": [
+    {
+     "name": "원주휴게소",
+     "direction": "부산방향",
+     "km": 65.9
+    },
+    {
+     "name": "치악휴게소",
+     "direction": "부산방향",
+     "km": 97.8
+    },
+    {
+     "name": "군위영천휴게소",
+     "direction": "하행",
+     "km": 270.3
+    }
+   ],
+   "stopsTotal": 18,
+   "signJams": {
+    "collectedAt": "2026-12-28T12:50",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T12:40",
+    "items": [
+     {
+      "road": "7번국도",
+      "level": "지체",
+      "fromKm": 397.1,
+      "toKm": 397.7,
+      "lengthKm": 0.6
+     }
+    ],
+    "unknown": [
+     {
+      "road": "영서로",
+      "fromKm": 0,
+      "toKm": 6,
+      "lengthKm": 6
+     },
+     {
+      "road": "중앙대로",
+      "fromKm": 397.7,
+      "toKm": 406.3,
+      "lengthKm": 8.6
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "결빙",
+     "severity": "WARNING",
+     "road": "중앙선",
+     "text": "노면 결빙주의",
+     "startedAt": null,
+     "direction": "기점 방향",
+     "point": "마장휴게소 지나 4km",
+     "sources": [
+      "국토부"
+     ],
+     "onRoute": true,
+     "fromKm": 41.8,
+     "toKm": 41.8,
+     "pointApprox": true,
+     "endUnknown": true
+    },
+    {
+     "type": "눈길",
+     "severity": "WARNING",
+     "road": "논산천안선",
+     "text": "\"눈길\"주의",
+     "startedAt": null,
+     "direction": "기점 방향",
+     "point": "논산JC 부근",
+     "sources": [
+      "국토부"
+     ],
+     "onRoute": null,
+     "fromKm": null,
+     "toKm": null,
+     "endUnknown": true,
+     "atKm": 120
+    }
+   ],
+   "trafficCoveragePct": 79.7,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)",
+   "eventsOmitted": 1
+  },
+  "planAt": "2026-12-28T12:52",
+  "events": {
+   "total": 216,
+   "checkedAt": "2026-12-28T12:50"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "hazard": 1,
+  "open": 1,
+  "lack": true,
+  "omitted": 1,
+  "unsure": 1,
+  "maxSecs": 38,
+  "contains": [
+   "중앙선 마장휴게소 4킬로미터 지난 곳부터 살얼음이고 어디까지인지는 확인되지 않았습니다. 경로 부근 논산천안선의 눈길도 확인이 필요합니다."
+  ],
+  "absent": [
+   "지나 4km"
+  ],
+  "screenContains": [
+   "| ⚠️ 살얼음 | 중앙선 마장휴게소 4km 지난 곳부터 | 끝 확인 안 됨 |",
+   "논산 분기점 부근부터 | 끝 확인 안 됨 · 지나는 길인지 확인 필요 |"
+  ]
+ }
+}
