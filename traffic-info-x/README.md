@@ -97,6 +97,7 @@ python3 engine.py evals/fixtures/long_jam_accident_proposal.json --json
 - The road-corporation congestion list is used only when the plan has no TMAP jams or they are older than 30 minutes ([`references/congestion-list.md`](references/congestion-list.md)). When neither is usable the briefing says `정체 정보는 확인되지 않았습니다.`
 - Snow clearing arrives from the tool as roadwork but is never called roadwork. It is spoken first as a safety sentence together with snow, black ice, fog and strong wind.
 - A wet-surface notice (`노면습기 주의`) is spoken as `노면이 젖어 얼 수 있는 구간은 …` ("wet and may freeze") only when the start temperature or the arrival forecast is 3 °C or lower. The value follows the domestic pre-salting guideline (air 4 °C, surface 2 °C) and the fact that a surface can freeze with air near 3 °C. It never claims the road is already icy.
+- A facility notice such as `화장실 이용불가 (배관결빙)` ("restroom closed, frozen pipes") is not spoken as black ice. A notice that also mentions the road is kept.
 - Whether an accident, snow or roadwork is on the route follows the server verdict (`onRoute`): true is used, false is dropped, and unknown snow, snow clearing or accidents are reported as `지나는 길인지 확인 필요` (check whether you pass it).
 - Charging stops and battery warnings appear only when you state the charge or the car provides it.
 - The time on the screen format is when the data was fetched, not when the answer was written; reused results keep it.

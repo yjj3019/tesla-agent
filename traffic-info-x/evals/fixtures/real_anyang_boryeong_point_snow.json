@@ -1,0 +1,262 @@
+{
+ "name": "real_anyang_boryeong_point_snow",
+ "about": "2026-12-28 09:18 실제 결과. 눈길이 이정 없이 '서평택IC 부근' 한 지점으로 와서 같은 도로의 긴 제설 두 구간(41km, 26km)이 모두 묻혔다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T09:18:00+09:00",
+  "planAt": "2026-12-28T09:18:00+09:00",
+  "originName": "안양시청",
+  "destName": "보령시청",
+  "plan": {
+   "route": {
+    "distanceKm": 152.5,
+    "driveMin": 115,
+    "tollWon": 7600,
+    "provider": "tmap",
+    "smoothPct": 84,
+    "congestedPct": 4
+   },
+   "trafficCoveragePct": 88.5,
+   "weather": {
+    "places": [
+     {
+      "place": "출발지",
+      "tempC": -0.1,
+      "kind": "관측",
+      "at": "2026-12-28T09:00"
+     },
+     {
+      "place": "목적지",
+      "tempC": 4,
+      "kind": "관측",
+      "at": "2026-12-28T09:00"
+     }
+    ]
+   },
+   "stops": [
+    {
+     "name": "매송",
+     "km": 24.1
+    },
+    {
+     "name": "화성휴게소",
+     "km": 37.5
+    },
+    {
+     "name": "화성휴게소 E-pit",
+     "km": 37.5
+    },
+    {
+     "name": "행담도",
+     "km": 64.2
+    },
+    {
+     "name": "행담도휴게소",
+     "km": 64.2
+    },
+    {
+     "name": "서산",
+     "km": 98.1
+    },
+    {
+     "name": "홍성휴게소",
+     "km": 120.1
+    },
+    {
+     "name": "대천 휴게소",
+     "km": 141
+    }
+   ],
+   "chargingStops": [],
+   "signJams": {
+    "collectedAt": "2026-12-28T09:12",
+    "items": [
+     {
+      "road": "서해안선",
+      "direction": "기점 방향",
+      "section": "팔탄분기점 → 화성휴게소",
+      "fromKm": 32.5,
+      "toKm": 37.7,
+      "lengthKm": 5.2,
+      "lengthBasis": "구간 거리",
+      "cause": null,
+      "signs": 2,
+      "text": "팔탄분기점-화성휴게소 정체, 추돌조심"
+     }
+    ]
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T09:10",
+    "items": [
+     {
+      "road": "서해안고속도로",
+      "section": "비봉IC → 발안IC",
+      "level": "정체",
+      "fromKm": 29.9,
+      "toKm": 36.2,
+      "lengthKm": 6.3
+     }
+    ],
+    "unknown": [
+     {
+      "road": "대해로",
+      "fromKm": 145.9,
+      "toKm": 152.5,
+      "lengthKm": 6.5
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "서해안선",
+     "text": "(차로교대)제설 작업중",
+     "startedAt": "2026-12-28T09:01",
+     "direction": "목포방향",
+     "point": "홍성(224K)-대천(휴)(198K)",
+     "onRoute": true,
+     "fromKm": 115.5,
+     "toKm": 141.5
+    },
+    {
+     "type": "고장차량",
+     "road": "서해안선",
+     "text": "(갓길) 대형화물 고장차 처리중",
+     "startedAt": "2026-12-28T08:44",
+     "direction": "목포방향",
+     "point": "당진분기점부근(252K)",
+     "onRoute": true,
+     "fromKm": 87.5,
+     "toKm": 87.5
+    },
+    {
+     "type": "공사",
+     "road": "수도권제1순환선",
+     "text": "(갓길) 이동 청소 작업중",
+     "startedAt": "2026-12-28T07:15",
+     "direction": "판교-일산방향",
+     "point": "안양터널부근(114K)-(107K)",
+     "fullPoint": "안양터널부근(114K)-시흥(95K)",
+     "onRoute": true,
+     "fromKm": 3.1,
+     "toKm": 10.2
+    },
+    {
+     "type": "공사",
+     "road": "서해안선",
+     "text": "예비살포 작업중",
+     "startedAt": "2026-12-27T14:23",
+     "direction": "기점 방향",
+     "point": "서평택IC 부근",
+     "pointApprox": true,
+     "onRoute": true,
+     "fromKm": 54.6,
+     "toKm": 54.6
+    },
+    {
+     "type": "공사",
+     "road": "서해안선",
+     "text": "(차로교대) 제설 작업중",
+     "startedAt": "2026-12-27T14:19",
+     "direction": "목포방향",
+     "point": "안산분기점(326K)-서평택(285K)",
+     "onRoute": true,
+     "fromKm": 13.5,
+     "toKm": 54.6
+    },
+    {
+     "type": "공사",
+     "road": "평택제천선",
+     "text": "(차로교대) 예비살포 작업중",
+     "startedAt": "2026-12-27T13:34",
+     "direction": "종점 방향",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null,
+     "atKm": 47.9
+    },
+    {
+     "type": "기타",
+     "road": "수도권제1순환선",
+     "text": "\"노면습기\"주의",
+     "startedAt": "2026-12-27T23:35",
+     "direction": "기점 방향",
+     "point": "산본IC 앞 2km",
+     "pointApprox": true,
+     "onRoute": true,
+     "fromKm": 3.1,
+     "toKm": 3.1
+    },
+    {
+     "type": "기타",
+     "road": "평택제천선",
+     "text": "\"노면습기\"주의",
+     "direction": "종점 방향",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null,
+     "atKm": 47.9
+    },
+    {
+     "type": "기타",
+     "road": "서해안선",
+     "text": "\"노면습기\"주의",
+     "startedAt": "2026-12-27T14:57",
+     "direction": "목포방향",
+     "point": "조남JC(329K)-서평택(286K)",
+     "fullPoint": "금천(340K)-서평택(286K)",
+     "onRoute": true,
+     "fromKm": 10.2,
+     "toKm": 53.6
+    },
+    {
+     "type": "기타",
+     "road": "서해안선",
+     "text": "\"눈길\"주의",
+     "startedAt": "2026-12-27T14:43",
+     "direction": "기점 방향",
+     "point": "서평택IC 부근",
+     "pointApprox": true,
+     "onRoute": true,
+     "fromKm": 54.6,
+     "toKm": 54.6
+    }
+   ],
+   "attribution": "TMAP; 한국도로공사 고속도로; 국토교통부 국가; 한국환경공단 전기; 기상청 단기예보"
+  },
+  "events": {
+   "total": 300,
+   "items": [],
+   "checkedAt": "2026-12-28T09:16"
+  },
+  "weatherOrigin": {
+   "tempC": -1,
+   "sky": "맑음",
+   "forecastFor": "2026-12-28T09:00",
+   "issuedAt": "2026-12-28T08:00",
+   "observed": {
+    "tempC": 0.1,
+    "at": "2026-12-28T09:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T11:00"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "maxSecs": 42,
+  "hazard": 3,
+  "wet": 2,
+  "contains": [
+   "눈길 주의 구간은 서해안선 서평택 나들목 부근이고 제설 작업 중이며 그 밖의 제설 작업 구간은 안산 분기점에서 서평택 구간, 홍성에서 대천 휴게소 구간입니다."
+  ],
+  "screenContains": [
+   "| ⚠️ 눈길 | 서해안선 서평택 나들목 부근 | 제설 작업 중 |\n| ❄️ 제설 | 서해안선 안산 분기점 → 서평택 | 작업 중 |\n| ❄️ 제설 | 서해안선 홍성 → 대천 휴게소 | 작업 중 |"
+  ]
+ }
+}

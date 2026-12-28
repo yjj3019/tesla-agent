@@ -1,0 +1,159 @@
+{
+ "name": "pipe_notice_with_icy_road",
+ "about": "위 결과의 안내에 도로 결빙을 함께 적은 가상 문구. 시설 안내를 빼다가 도로 살얼음을 놓치면 안 된다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T09:50:00+09:00",
+  "planAt": "2026-12-28T09:50:00+09:00",
+  "originName": "순천시청",
+  "destName": "부산시청",
+  "plan": {
+   "route": {
+    "distanceKm": 179.5,
+    "driveMin": 136,
+    "tollWon": 10100,
+    "provider": "tmap",
+    "smoothPct": 73,
+    "congestedPct": 0
+   },
+   "trafficCoveragePct": 73.9,
+   "weather": {
+    "places": [
+     {
+      "place": "출발지",
+      "tempC": 0.5,
+      "kind": "관측",
+      "at": "2026-12-28T09:00"
+     },
+     {
+      "place": "목적지",
+      "tempC": 3,
+      "kind": "관측",
+      "at": "2026-12-28T09:00"
+     }
+    ]
+   },
+   "stops": [
+    {
+     "name": "섬진강휴게소",
+     "km": 34.7
+    },
+    {
+     "name": "사천",
+     "km": 60.6
+    },
+    {
+     "name": "진주 휴게소",
+     "km": 75.7
+    },
+    {
+     "name": "함안휴게소 E-pit",
+     "km": 104
+    },
+    {
+     "name": "진영휴게소",
+     "km": 139.2
+    }
+   ],
+   "chargingStops": [],
+   "signJams": {
+    "collectedAt": "2026-12-28T09:48",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T09:40",
+    "items": [],
+    "unknown": [
+     {
+      "road": "봉화로",
+      "fromKm": 0,
+      "toKm": 6.8,
+      "lengthKm": 6.8
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "road": "남해선(순천-부산)",
+     "text": "(갓길)시설물 조사 작업중",
+     "startedAt": "2026-12-28T08:58",
+     "direction": "부산방향",
+     "point": "하동터널부근(33K)-진교(45K)",
+     "onRoute": true,
+     "fromKm": 36.8,
+     "toKm": 48.8
+    },
+    {
+     "type": "공사",
+     "road": "남해선(순천-부산)",
+     "text": "(차로교대) 영업소 입구 축중차로 프레임 교체 작업중",
+     "startedAt": "2026-12-28T08:56",
+     "direction": "부산방향",
+     "point": "군북영업소(97K)",
+     "onRoute": true,
+     "fromKm": 100.7,
+     "toKm": 100.7
+    },
+    {
+     "type": "공사",
+     "road": "남해선(순천-부산)",
+     "text": "(1차로) 중분대 복구 작업중",
+     "startedAt": "2026-12-28T08:24",
+     "direction": "부산방향",
+     "point": "문산(76K)-진성(82K)",
+     "blockedLanes": [
+      1
+     ],
+     "onRoute": true,
+     "fromKm": 79.8,
+     "toKm": 85.8
+    },
+    {
+     "type": "기타",
+     "road": "남해선(순천-부산)",
+     "text": "노면 결빙주의 / 화장실 이용불가 (배관결빙)",
+     "startedAt": "2026-12-27T11:25",
+     "direction": "종점 방향",
+     "point": "북창원IC 부근",
+     "pointApprox": true,
+     "onRoute": true,
+     "fromKm": 129.7,
+     "toKm": 129.7
+    }
+   ],
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "events": {
+   "total": 300,
+   "items": [],
+   "checkedAt": "2026-12-28T09:48"
+  },
+  "weatherOrigin": {
+   "tempC": 3,
+   "sky": "맑음",
+   "forecastFor": "2026-12-28T10:00",
+   "issuedAt": "2026-12-28T08:00",
+   "observed": {
+    "tempC": 0.5,
+    "at": "2026-12-28T09:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 6,
+   "sky": "구름많음",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T12:00"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "hazard": 1,
+  "contains": [
+   "살얼음 주의 구간은 남해선 북창원 나들목 부근입니다."
+  ],
+  "screenContains": [
+   "| ⚠️ 살얼음 | 남해선 북창원 나들목 부근 | 주의 |"
+  ]
+ }
+}

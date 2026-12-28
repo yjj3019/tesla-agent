@@ -38,7 +38,7 @@
 | 날씨 | `weather_get_forecast`의 현재(또는 가장 가까운 시각) 날씨 상태·기온 | 정수 반올림, 영하는 `영하 N도` |
 | 구간 (route) | `plan.tmapJams`를 합친 것, 겹치지 않는 `plan.signJams` | 지나는 순서, 정체 먼저. 티맵 시각을 밝힌다. 3문장은 최대 3개, 장거리는 정체 5·서행 3 |
 | 구간 (nearby) | `highway_get_local_traffic` 구간 | 같은 규칙 |
-| 안전 | `plan.events` 중 `onRoute` true인 제설 작업·눈길·살얼음·안개·강풍·빗길·침수 | 공사와 섞지 않는다. 이어진 구간은 합친다. `노면습기`는 3도 이하일 때만 `젖은 노면`으로 말한다(SKILL.md 2-5b) |
+| 안전 | `plan.events` 중 `onRoute` true인 제설 작업·눈길·살얼음·안개·강풍·빗길·침수 | 공사와 섞지 않는다. 이어진 구간은 합친다. 시설 안내(`화장실 이용불가 (배관결빙)`)는 버린다. `노면습기`는 3도 이하일 때만 `젖은 노면`으로 말한다(SKILL.md 2-5b) |
 | 확인 필요 | `plan.events` 중 `onRoute` null인 눈길·제설·사고 | 화면은 표에 넣고 `지나는 길인지 확인 필요`를 붙인다. 음성은 이름 둘까지와 전체 수 |
 | 사고 | `plan.events` 중 `onRoute` true인 사고·고장차량·낙하물. 수집 상태는 `highway_get_events`의 `checkedAt`·`dataWarning` | 진행 중인 것만, 장거리는 최대 3개 |
 | 배터리 경고 | `highway_plan_route`의 `feasible`, `arrivalSoc`, `chargingStops[0].name` | SKILL.md 3절 배터리 경고 |

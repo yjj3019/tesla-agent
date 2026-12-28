@@ -51,6 +51,11 @@ HAZARDS = (("살얼음", r"살얼음|결빙|빙판|블랙\s*아이스"), ("눈�
 WET = "젖은 노면"              # '노면습기 주의'. 기온이 WET_MAX_C 이하라 얼 수 있을 때만 말한다
 WET_RX = r"노면\s*(?:습기|젖)|젖은\s*노면"
 WET_MAX_C = 3                 # 도로제설업무 수행요령의 예비살포 기준은 대기 4도 이하·노면 2도 이하. 기온 3도에서도 노면은 얼 수 있다
+# 도로가 아니라 시설 안내인 문구. '화장실 이용불가 (배관결빙)'의 결빙은 살얼음이 아니다. 도로 이야기가 조금이라도 섞이면 위험으로 남긴다
+PIPE_RX = r"(?:배관|수도관|급수관|배수관|상수도|하수도|물탱크)\s*[이의]?\s*(?:결빙|동결|침수)"
+FACILITY_RX = r"화장실|주유소|충전소|충전기|편의점|매장|식당|샤워실|수유실|라운지"
+CLOSED_RX = r"(?:이용|사용)\s*(?:불가|중지)|중단|폐쇄|단수|휴업|고장"
+ROAD_RX = r"노면|도로|본선|차로|갓길|진입|진출|램프|터널|교량|구간|주의|감속|서행|운행|주행|통행"
 SNOW_WORK_KM = 5              # 눈길에 바로 이어진 제설이 이보다 짧으면 따로 적지 않는다
 SNOW_WORK = r"제설|예비\s*살포|제빙|염화칼슘"      # type은 공사로 오지만 도로 공사가 아니다
 WORK_TYPE = "공사"
@@ -599,6 +604,12 @@ def km_location(km, stops=()):
     return f"{name} " + (f"{gap}킬로미터 " + ("전" if at > km else "지난 곳") if gap else "부근")
 
 
+def road_text(text):
+    """안내 문구에서 시설 이야기를 뺀 나머지. 배관 결빙은 어디서든 빼고, '/'나 '::'로 나뉜 조각 가운데 시설을 못 쓴다는 말만 있는 것을 버린다."""
+    parts = re.split(r"/|::", re.sub(PIPE_RX, "", text))
+    return " / ".join(p for p in parts if not (re.search(FACILITY_RX, p) and re.search(CLOSED_RX, p) and not re.search(ROAD_RX, p)))
+
+
 def event_kind(e):
     """이벤트 → 말할 종류. 제설 작업은 type이 공사로 오고, 눈길·강풍은 기타나 기상 이름으로 온다. 모르면 None."""
     etype, text = e.get("type"), f"{e.get('type') or ''} {e.get('text') or ''}"
@@ -606,6 +617,7 @@ def event_kind(e):
         return ACCIDENT_KO[etype]
     if etype == WORK_TYPE:
         return "제설" if re.search(SNOW_WORK, text) else WORK_TYPE
+    text = f"{etype or ''} {road_text(e.get('text') or '')}"      # type이 눈길·강풍이면 문구가 무엇이든 도로 위험이다
     return next((name for name, rx in HAZARDS + ((WET, WET_RX),) if re.search(rx, text)), None)
 
 
@@ -622,6 +634,30 @@ def km_posts(point):
     return [(_place(n), float(k)) for n, k in re.findall(r"([^()\-~]+)\((\d+(?:\.\d+)?)K\)", str(point or ""))][:2]
 
 
+def _length(row):
+    """그 줄의 길이(km). 이정이 없으면 경로 위 길이, 그것도 모르면 0."""
+    return row["hi"] - row["lo"] if row["lo"] is not None else row["to"] - row["at"] if row["to"] is not None else 0
+
+
+def _overlap(a, b, slack=0):
+    """같은 도로의 두 줄이 겹치는 길이(km). 떨어져 있으면 None. 둘 다 이정이 있으면 이정으로, 하나라도 없으면('서평택IC 부근') 경로 위 km로 견준다.
+    둘 다 안 되면 위치 이름이 같거나 짧은 제설일 때만 겹친 것으로 본다. 모른다고 겹쳤다고 하면 긴 제설 구간이 눈길 한 점에 묻힌다."""
+    if None not in (a["lo"], b["lo"]):
+        x, y, z, w = a["lo"], a["hi"], b["lo"], b["hi"]
+    elif None not in (a["to"], b["to"]):
+        x, y, z, w = a["at"], a["to"], b["at"], b["to"]
+    else:
+        return float("inf") if a["loc"] == b["loc"] or (a["kind"] == "제설" and _length(a) <= SNOW_WORK_KM) else None
+    point = x == y or z == w            # 한 지점은 구간의 끝에 닿아도 그 구간 안이다
+    near = x <= w + slack and z <= y + slack if point else x < w + slack and z < y + slack
+    return max(0, min(y, w) - max(x, z)) if near else None
+
+
+def _within(a, b):
+    """이정이 없는 줄이 끼어 있을 때, 경로 위 km로 a가 b 안에 있는지. 이정이 둘 다 있으면 이어 붙이는 쪽에서 다룬다."""
+    return None in (a["lo"], b["lo"]) and None not in (a["to"], b["to"]) and b["at"] <= a["at"] and a["to"] <= b["to"]
+
+
 def hazard_items(events):
     """눈길·살얼음·강풍 등과 제설 작업 → [{key, road, kind, loc, work}]. 같은 도로에서 이어진 구간은 하나로 합친다
     (일로-영광, 영광-군산, 군산-홍성 → 일로에서 홍성). work는 그 구간에서 제설도 하고 있는지."""
@@ -631,26 +667,29 @@ def hazard_items(events):
         if e["kind"] != "제설" and e["kind"] not in dict(HAZARDS) and e["kind"] != WET:
             continue
         ks = [k for _, k in e["posts"]]
-        row = {**{x: e[x] for x in ("key", "road", "kind", "loc", "at")}, "posts": e["posts"], "work": False,
+        row = {**{x: e[x] for x in ("key", "road", "kind", "loc", "at", "to")}, "posts": e["posts"], "work": False,
                "lo": min(ks) if ks else None, "hi": max(ks) if ks else None}
         # 눈길과 겹치거나, 눈길에 바로 이어진 짧은 작업(익산장수선 1킬로미터)은 그 눈길 줄에 붙인다
-        slack = 3 if None not in (row["lo"], row["hi"]) and row["hi"] - row["lo"] <= SNOW_WORK_KM else 0
-        hit = [m for m in merged if e["kind"] == "제설" and m["kind"] in ("눈길", "살얼음") and m["key"] == row["key"] and
-               (None in (m["lo"], row["lo"]) or (row["lo"] < m["hi"] + slack and m["lo"] < row["hi"] + slack))]
-        for m in hit:
+        size = _length(row)
+        hit = [(m, _overlap(row, m, 3 if size <= SNOW_WORK_KM else 0)) for m in merged
+               if e["kind"] == "제설" and m["kind"] in ("눈길", "살얼음") and m["key"] == row["key"]]
+        hit = [(m, km) for m, km in hit if km is not None]
+        for m, _ in hit:
             m["work"] = True
         # 작업 구간의 절반 넘게 눈길 밖이면 따로도 적는다. 1킬로미터 겹친다고 묻으면 나머지 14킬로미터가 사라진다(괴산-연풍)
-        size = 0 if None in (row["lo"], *(m["lo"] for m in hit)) else row["hi"] - row["lo"]
-        if hit and (size <= SNOW_WORK_KM or 2 * sum(max(0, min(row["hi"], m["hi"]) - max(row["lo"], m["lo"])) for m in hit) >= size):
+        if hit and (size <= SNOW_WORK_KM or 2 * sum(km for _, km in hit) >= size):
             continue
         same = [m for m in merged if (m["key"], m["kind"]) == (row["key"], row["kind"])]
-        if any(m["loc"] == row["loc"] for m in same) or not (row["loc"] or row["kind"] != "제설"):
+        if any(m["loc"] == row["loc"] or _within(row, m) for m in same) or not (row["loc"] or row["kind"] != "제설"):
             continue
+        for m in [m for m in same if _within(m, row)]:      # 앞에 적은 한 지점이 이 구간 안이면 구간만 남긴다
+            merged.remove(m)
+            same.remove(m)
         near = [m for m in same if None not in (m["lo"], row["lo"]) and row["lo"] <= m["hi"] + 3 and m["lo"] <= row["hi"] + 3]
         for m in near:                  # 3킬로미터 안에서 이어지면 합친다
             merged.remove(m)
             row["posts"], row["lo"], row["hi"] = row["posts"] + m["posts"], min(row["lo"], m["lo"]), max(row["hi"], m["hi"])
-            row["at"] = min(row["at"], m["at"])
+            row["at"], row["to"] = min(row["at"], m["at"]), None if None in (row["to"], m["to"]) else max(row["to"], m["to"])
         if near:
             down = e["posts"][0][1] > e["posts"][-1][1]        # 이정이 줄어드는 방향으로 가는지
             ends = sorted(row["posts"], key=lambda x: x[1], reverse=down)
@@ -697,10 +736,9 @@ def split_wet(rows, temp):
         return rest, []
 
     def told(w):
-        near = [r for r in rest if r["kind"] in ("눈길", "살얼음", "빗길", "침수") and r["key"] == w["key"]]
-        if None in (w["lo"], *(r["lo"] for r in near)):
-            return any(r["loc"] == w["loc"] for r in near)
-        return 2 * sum(max(0, min(w["hi"], r["hi"]) - max(w["lo"], r["lo"])) for r in near) >= w["hi"] - w["lo"] and bool(near)
+        near = [_overlap(w, r) for r in rest if r["kind"] in ("눈길", "살얼음", "빗길", "침수") and r["key"] == w["key"]]
+        near = [km for km in near if km is not None]
+        return bool(near) and 2 * sum(near) >= _length(w)
     return rest, [w for w in rows if w["kind"] == WET and not told(w)]
 
 
@@ -753,7 +791,7 @@ def event_items(events, now, roads, observed_at, dirs=None, unsure=False, stops=
         return []
     out = []
     for e in events or []:
-        kind = event_kind(e)
+        kind, posts = event_kind(e), km_posts(clip_names(e.get("point") or e.get("location")))
         if not kind:
             continue
         end, _ = parse_time(e.get("expectedEnd"))
@@ -772,8 +810,10 @@ def event_items(events, now, roads, observed_at, dirs=None, unsure=False, stops=
         if e.get("onRoute") is None and got and want and got != want:
             continue                    # 반대 차로
         out.append({"key": k, "road": roads.get(k) or spoken(e.get("road")), "kind": kind, "loc": event_location(e, stops), "lane": _lane(e),
-                    "posts": km_posts(clip_names(e.get("point") or e.get("location"))),
-                    "at": next((e[x] for x in ("fromKm", "atKm") if e.get(x) is not None), float("inf")), "highway": _expressway(e.get("road"))})
+                    "posts": posts,
+                    "at": next((e[x] for x in ("fromKm", "atKm") if e.get(x) is not None), float("inf")),
+                    # 두 지점 사이인데 toKm이 없으면 어디까지인지 모른다. 한 지점으로 보면 긴 구간이 사라진다
+                    "to": next((e[x] for x in (("toKm",) if len(posts) > 1 else ("toKm", "fromKm", "atKm")) if e.get(x) is not None), None), "highway": _expressway(e.get("road"))})
     # 원인은 앞에서부터 고른다. 갓길 고장차가 실제 사고를 밀어내지 않게 고장차·낙하물을 뒤로 보낸다
     # 그 안에서는 먼저 지나는 순서다. 서버는 시작 시각 순으로 주므로 그대로 쓰면 줄여 말할 때 가장 가까운 곳이 빠진다
     return sorted(out, key=lambda e: (e["kind"] in ("고장차", "낙하물"), e["at"]))

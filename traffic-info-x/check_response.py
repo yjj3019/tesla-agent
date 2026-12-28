@@ -446,6 +446,11 @@ def check_screen(md: str, decisions: dict = None) -> list:
                                   (UNSURE_NOTE in x) == note for x in rows)
         errs += [f"표에 {r} 안전 정보 없음" for r in decisions.get("hazardRoads", []) if not has(r, False)]
         errs += [f"표에 {r} '확인 필요' 없음" for r in decisions.get("unsureRoads", []) if not has(r, True)]
+        safe, want = sum(bool(re.search("눈길|살얼음|안개|강풍|빗길|침수|제설", x.split("|")[1])) and UNSURE_NOTE not in x for x in rows[2:]), decisions.get("hazard", 0)
+        if safe < want and len(rows) < 10:
+            errs.append(f"표에 빠진 안전 정보: {want}곳 가운데 {safe}곳만 있음")
+        if safe and not want:
+            errs.append("결과에 없는 눈길·살얼음 등을 적음")
         if any(UNSURE_NOTE in x for x in rows) and not decisions.get("unsureRoads"):
             errs.append("확인 필요 항목이 없는데 씀")
         known, want = decisions.get("segmentsKnown"), decisions.get("jam", 0) + decisions.get("slow", 0) + decisions.get("vmsJam", 0)

@@ -623,6 +623,26 @@
         "얼었다거나 살얼음이 있다고 하지 않는다",
         "출발과 도착 기온이 모두 3도를 넘는 결과(wet_road_not_cold.json)에서는 말하지 않는다"
       ]
+    },
+    {
+      "name": "facility_notice_is_not_ice",
+      "input": "순천시청에서 부산시청까지 교통정보 요약해줘",
+      "context": "북창원 나들목 부근에 '화장실 이용불가 (배관결빙)' 안내. fixtures/real_suncheon_busan_pipe_notice.json의 결과",
+      "assertions": [
+        "살얼음이나 결빙을 말하지 않는다",
+        "공사 3곳은 그대로 말한다",
+        "안내에 '노면 결빙주의'가 함께 있는 결과(pipe_notice_with_icy_road.json)에서는 살얼음을 말한다"
+      ]
+    },
+    {
+      "name": "point_snow_keeps_long_clearing",
+      "input": "안양시청에서 보령시청까지 교통정보 요약해줘",
+      "context": "눈길은 서평택 나들목 부근 한 지점, 제설은 안산~서평택과 홍성~대천 휴게소. fixtures/real_anyang_boryeong_point_snow.json의 결과",
+      "assertions": [
+        "눈길은 서평택 나들목 부근이라고만 한다",
+        "제설 두 구간을 따로 말한다",
+        "제설 구간을 눈길이라고 하지 않는다"
+      ]
     }
   ]
 }
