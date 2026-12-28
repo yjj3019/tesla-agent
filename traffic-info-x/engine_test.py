@@ -88,6 +88,18 @@ def _unit():
               (haz((0, "나(10K)-다(0K)", 20), (1, "가(11K)-나(10K)", 19)), [("눈길", "나에서 다 구간", True)]),
               (haz((0, "나(40K)-라(0K)", 12), (1, "가(50K)-라(0K)", 2)), [("눈길", "나에서 라 구간", True)]),
               (haz((0, "괴산IC(210K)-괴산(209K)", 1), (1, "괴산IC(210K)-연풍(195K)", 1)), [("눈길", "괴산 나들목 부근", True), ("제설", "괴산 나들목에서 연풍 구간", False)])]
+    # 젖은 노면은 3도 이하일 때만, 눈길·살얼음과 절반 넘게 겹치면 되풀이하지 않는다. 기온을 모르면 말하지 않는다
+    wet = lambda t, *es: [(h["loc"]) for h in engine.split_wet(engine.hazard_items(engine.event_items(
+        [{**ev("기타", p, km), "text": '"노면습기"주의' if w else "눈길 주의"} for w, p, km in es], now, {}, None)), t)[1]]
+    one = (1, "안성(361K)-판교IC(407K)", 146)
+    cases += [([wet(t, one) for t in (3, 3.1, -8, None)], [["안성에서 판교 나들목 구간"], [], ["안성에서 판교 나들목 구간"], []]),
+              (wet(0, one, (0, "안성(361K)-오산(390K)", 146)), []), (wet(0, one, (0, "안성(361K)-오산(370K)", 146)), ["안성에서 판교 나들목 구간"]),
+              (wet(0, (1, "가(10K)-나(20K)", 1), (1, "나(20K)-다(30K)", 11)), ["가에서 다 구간"]),
+              (engine.road_temp({"weatherOrigin": {"tempC": 5, "observed": {"tempC": 2.4}}, "weatherDest": {"tempC": 6}}), 2.4),
+              (engine.road_temp({"plan": {"weather": {"places": [{"tempC": 4}, {"tempC": -1.5}]}}}), -1.5), (engine.road_temp({}), None),
+              (engine.wet_sentence([{"key": "a", "road": "A선", "loc": f"{x} 부근"} for x in "가나다"]), "노면이 젖어 얼 수 있는 구간은 A선 가 부근, 나 부근 등 3곳입니다."),
+              (bool(check_response.WET.match(engine.WET_BRIEF)), True), (engine.event_kind({"type": "기타", "text": '"노면습기"주의'}), engine.WET),
+              (len(engine.event_items([{"type": "기타", "road": "경부선", "text": '"노면습기"주의', "onRoute": False}], now, {}, None)), 0)]
     # 지나는지 모르는 것(onRoute null)이라도 방향이 반대로 적혀 있으면 반대 차로다
     null = lambda d: len(engine.event_items([{"type": "고장차량", "road": "경부선", "text": "고장", "direction": d, "onRoute": None, "atKm": 9}], now, {}, None, dirs={"경부": "기점"}, unsure=True))
     cases += [((null("서울방향"), null("부산방향"), null(None)), (0, 1, 1))]
@@ -132,7 +144,7 @@ def _core_errors(bundle, full):
         errs.append(f"M {dec['M']} != {full['decisions']['M']}")
     if dec["hazard"] and not set(re.findall(r"^\| (?:⚠️|❄️) (\S+) \|", full["screen"] or "", re.M)) <= set(re.findall(r"눈길|살얼음|안개|강풍|빗길|침수|제설", text)):
         errs.append("안전 정보가 빠짐")
-    for key, word in (("unsure", "확인이 필요합니다"), ("accident", "경로에 ")):
+    for key, word in (("unsure", "확인이 필요합니다"), ("accident", "경로에 "), ("wet", "노면이 젖어")):
         if dec[key] and word not in text:
             errs.append(f"{key}이 빠짐")
     battery = [s for s in full["sentences"] if check_response.BATTERY.match(s)]
@@ -166,7 +178,7 @@ def _fixture(path):
         errs += [f"{name}: 화면 {e}" for e in check_response.check_screen(screen, dec)]
     errs += [f"{name}: 화면에 '{s}' 없음" for s in exp.get("screenContains", []) if s not in screen]
     errs += [f"{name}: 화면에 '{s}'가 들어감" for s in exp.get("screenAbsent", []) if s in screen]
-    for k in ("jam", "slow", "work", "vmsJam", "hazard", "unsure"):
+    for k in ("jam", "slow", "work", "vmsJam", "hazard", "wet", "unsure"):
         if k in exp and dec.get(k) != exp[k]:
             errs.append(f"{name}: {k} {dec.get(k)} != {exp[k]}")
     if "fallbackNeeded" in exp and sorted(out["fallbackNeeded"]) != sorted(exp["fallbackNeeded"]):
@@ -191,6 +203,8 @@ def _fixture(path):
     if out["mode"] == "route":          # 차에서는 음성이 전부다. 화면에 있는 안전 정보는 음성에도 있어야 한다
         kinds = set(re.findall(r"^\| (?:⚠️|❄️) (\S+) \|", screen, re.M))
         errs += [f"{name}: 음성에 {k} 없음" for k in kinds if k not in out["text"]]
+        if bool(dec.get("wet")) != ("노면이 젖어" in out["text"]):
+            errs.append(f"{name}: 음성의 젖은 노면이 판단과 다름")
         if dec.get("unsure") and "확인이 필요합니다" not in out["text"]:
             errs.append(f"{name}: 음성에 확인 필요 없음")
         if dec.get("accident") and "경로에 " not in out["text"]:

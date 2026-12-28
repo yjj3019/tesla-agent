@@ -1,0 +1,171 @@
+{
+ "name": "real_jeonju_seongnam_wet_road",
+ "about": "2026-12-28 09:07 실제 결과. 경부선 안성~판교에 '노면습기 주의'(기타)가 있는데 규칙이 없어 말하지 않았다. 출발 0.1도, 도착 무렵 2도",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-28T09:07:00+09:00",
+  "planAt": "2026-12-28T09:07:00+09:00",
+  "originName": "전주시청",
+  "destName": "성남시청",
+  "plan": {
+   "route": {
+    "distanceKm": 198.8,
+    "driveMin": 147,
+    "tollWon": 11300,
+    "provider": "tmap",
+    "smoothPct": 82,
+    "congestedPct": 0
+   },
+   "trafficCoveragePct": 82.5,
+   "stops": [
+    {
+     "name": "익산미륵사지휴게소",
+     "km": 32.9
+    },
+    {
+     "name": "이인휴게소",
+     "km": 68.2
+    },
+    {
+     "name": "정안휴게소",
+     "km": 93.6
+    },
+    {
+     "name": "입장휴게소",
+     "km": 138.6
+    },
+    {
+     "name": "죽전휴게소",
+     "km": 184.7
+    }
+   ],
+   "chargingStops": [],
+   "signJams": {
+    "collectedAt": "2026-12-28T09:06",
+    "items": [],
+    "withoutPlace": 1
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-28T09:00",
+    "items": [],
+    "unknown": [
+     {
+      "road": "전진로",
+      "fromKm": 0,
+      "toKm": 4.9,
+      "lengthKm": 4.9
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "눈길",
+     "road": "호남지선",
+     "text": "\"눈길\"주의",
+     "point": "논산분기점(0K)-서대전분기점(34K)",
+     "onRoute": false,
+     "fromKm": null,
+     "toKm": null,
+     "atKm": 36.8
+    },
+    {
+     "type": "눈길",
+     "road": "익산장수선",
+     "text": "\"눈길\"주의",
+     "point": "완주분기점(10K)-익산분기점(0K)",
+     "onRoute": true,
+     "fromKm": 10.6,
+     "toKm": 20,
+     "direction": "익산방향"
+    },
+    {
+     "type": "눈길",
+     "road": "호남선",
+     "text": "\"눈길\"주의",
+     "point": "익산JC(178K)-논산분기점(194K)",
+     "onRoute": true,
+     "fromKm": 20,
+     "toKm": 35.9,
+     "direction": "천안방향"
+    },
+    {
+     "type": "눈길",
+     "road": "경부선",
+     "text": "\"눈길\"주의",
+     "point": "(333K)-안성(360K)",
+     "onRoute": true,
+     "fromKm": 118.1,
+     "toKm": 145.2,
+     "direction": "서울방향"
+    },
+    {
+     "type": "눈길",
+     "road": "수도권제1순환선",
+     "text": "\"눈길\"주의",
+     "point": "판교분기점(0K)-(4K)",
+     "onRoute": true,
+     "fromKm": 193,
+     "toKm": 196.8,
+     "direction": "판교-구리방향"
+    },
+    {
+     "type": "눈길",
+     "road": "수도권제1순환선",
+     "text": "\"눈길\"주의",
+     "point": "판교JC(128K)-판교분기점(128K)",
+     "onRoute": true,
+     "fromKm": 192.6,
+     "toKm": 193,
+     "direction": "판교-구리방향"
+    },
+    {
+     "type": "기타",
+     "road": "경부선",
+     "text": "\"노면습기\"주의",
+     "point": "안성(361K)-판교IC(407K)",
+     "onRoute": true,
+     "fromKm": 146.2,
+     "toKm": 192.6,
+     "direction": "서울방향"
+    }
+   ],
+   "attribution": "TMAP; 한국도로공사 고속도로; 국토교통부 국가; 한국환경공단 전기; 기상청 단기예보"
+  },
+  "events": {
+   "total": 325,
+   "items": [],
+   "checkedAt": "2026-12-28T09:07"
+  },
+  "weatherOrigin": {
+   "tempC": 1,
+   "sky": "흐림",
+   "forecastFor": "2026-12-28T09:00",
+   "issuedAt": "2026-12-28T08:00",
+   "observed": {
+    "tempC": 0.1,
+    "at": "2026-12-28T08:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 2,
+   "sky": "맑음",
+   "issuedAt": "2026-12-28T08:00",
+   "forecastFor": "2026-12-28T12:00"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "contains": [
+   "노면이 젖어 얼 수 있는 구간은 경부선 안성에서 판교 나들목 구간입니다."
+  ],
+  "absent": [
+   "살얼음",
+   "노면습기"
+  ],
+  "screenContains": [
+   "| ⚠️ 젖은 노면 | 경부선 안성 → 판교 나들목 | 얼 수 있음 |"
+  ],
+  "hazard": 5,
+  "wet": 1
+ }
+}

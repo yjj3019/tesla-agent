@@ -613,6 +613,16 @@
         "highway_compare_routes를 부르지 않는다",
         "첫 줄, 눈길 표, 그 밖에 정체 1곳 · 서행 1곳, 조회 시각만 나온다"
       ]
+    },
+    {
+      "name": "wet_road_near_freezing",
+      "input": "전주시청에서 성남시청까지 교통정보 요약해줘",
+      "context": "출발 0.1도, 도착 무렵 2도. fixtures/real_jeonju_seongnam_wet_road.json의 결과",
+      "assertions": [
+        "경부선 안성에서 판교 나들목 구간의 노면이 젖어 얼 수 있다고 말한다",
+        "얼었다거나 살얼음이 있다고 하지 않는다",
+        "출발과 도착 기온이 모두 3도를 넘는 결과(wet_road_not_cold.json)에서는 말하지 않는다"
+      ]
     }
   ]
 }
