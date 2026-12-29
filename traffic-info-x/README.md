@@ -100,7 +100,7 @@ python3 engine.py evals/fixtures/long_jam_accident_proposal.json --json
 - A facility notice such as `화장실 이용불가 (배관결빙)` ("restroom closed, frozen pipes") is not spoken as black ice. A notice that also mentions the road is kept.
 - Whether an accident, snow or roadwork is on the route follows the server verdict (`onRoute`): true is used, false is dropped, and unknown snow, snow clearing or accidents are reported as `지나는 길인지 확인 필요` (check whether you pass it).
 - Snow, ice or snow clearing whose end is unknown (`endUnknown`) is spoken as "snow from around X, how far is not confirmed", never as a short spot.
-- Events the server left out (`eventsOmitted`) are reported by count. When the server warns that incident data is incomplete, the answer says so up front and never claims there are no incidents or snow.
+- Events the server left out (`eventsOmitted`) are reported by count. When the server warns that incident data is incomplete or old, the answer says so up front, in a different sentence for each, and never claims there are no incidents or snow.
 - Charging stops and battery warnings appear only when you state the charge or the car provides it.
 - The time on the screen format is when the data was fetched, not when the answer was written; reused results keep it.
 - When the plan says the destination is unreachable or the arrival charge is below 15%, a charging warning is added.

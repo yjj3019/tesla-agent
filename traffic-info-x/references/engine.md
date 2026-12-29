@@ -36,7 +36,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 - `fallbackNeeded`: `weather`, `segments`, `eta` 중 엔진이 폴백 문장을 쓴 항목. 이 항목만 SKILL.md 2-4절로 보완해 같은 문장 자리를 바꾼다. `segments`를 공개 사이트·X(2-4a)로 채워 정체·서행·공사가 생기면 소요 문장의 M도 3-D 지연표대로 다시 맞춘다.
 - `nextCalls`: 더 불러야 할 도구와 인수(route). 계획에 티맵 정체가 없거나 30분을 넘었을 때와 그 목록이 잘렸을 때 `highway_get_congestion`, 조건 A가 성립했는데 비교 결과가 없을 때 `highway_compare_routes`. 불러서 번들에 넣고 엔진을 한 번 더 돌린다. 빈 목록이면 그대로 말한다.
 - `proposal`, `evidence`: 대안 제안의 이름·단축 분·통행료 차이와 근거 안내 4문장(7-4).
-- `decisions`: alt는 비교 기준 소요(`baseMin`), 비교 사용 여부(`compared`), 모든 대안이 느린지(`onlySlower`)와 대안 판단 사유. route는 N, M, 지연과 그 출처, 합친 뒤의 정체·서행·공사·사고 수, 티맵과 겹치지 않아 더한 전광판 정체 수(`vmsJam`), 정체 출처(`source`: `tmap`, `list`)와 티맵 시각(`tmapAt`), 자료 없는 도로(`gaps`), 안전 정보 수(`hazard`)와 그 가운데 끝을 모르는 수(`open`, 그중 제설은 `openWork`), 돌발 자료가 모자란지(`lack`), 싣지 않은 돌발 수(`omitted`), 말하는 젖은 노면 수(`wet`), 지나는지 모르는 도로 수(`unsure`)와 도로 이름(`hazardRoads`, `unsureRoads`. 화면 답변 검사에 쓴다), 도로공사 목록에서 버린 항목 수, 대안 판단 사유, 낭독 시간.
+- `decisions`: alt는 비교 기준 소요(`baseMin`), 비교 사용 여부(`compared`), 모든 대안이 느린지(`onlySlower`)와 대안 판단 사유. route는 N, M, 지연과 그 출처, 합친 뒤의 정체·서행·공사·사고 수, 티맵과 겹치지 않아 더한 전광판 정체 수(`vmsJam`), 정체 출처(`source`: `tmap`, `list`)와 티맵 시각(`tmapAt`), 자료 없는 도로(`gaps`), 안전 정보 수(`hazard`)와 그 가운데 끝을 모르는 수(`open`, 그중 제설은 `openWork`), 돌발 자료가 모자란지(`lack`)와 오래됐는지(`old`), 그래서 말한 문장(`notice`), 화면에 적을 공사의 위치와 차로(`workRows`, 지나는 순서), 싣지 않은 돌발 수(`omitted`), 말하는 젖은 노면 수(`wet`), 지나는지 모르는 도로 수(`unsure`)와 도로 이름(`hazardRoads`, `unsureRoads`. 화면 답변 검사에 쓴다), 도로공사 목록에서 버린 항목 수, 대안 판단 사유, 낭독 시간.
 
 ## 음성 길이 줄이기
 같은 도로의 구간이 여러 개면 처음 나온 자리에 모으고 두 번째부터 도로명을 뺀다.

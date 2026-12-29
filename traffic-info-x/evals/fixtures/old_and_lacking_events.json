@@ -1,0 +1,211 @@
+{
+ "name": "old_and_lacking_events",
+ "about": "만든 입력. 오래된 자료 경고와 빠진 자료 경고가 함께 왔다. 한 문장으로 말한다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-29T11:28:00+09:00",
+  "originName": "대전시청",
+  "destName": "통영시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T12:00",
+   "observed": {
+    "tempC": 2.3,
+    "at": "2026-12-29T11:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 7,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T14:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [
+    "도로공사 또는 국토부의 돌발을 다 받지 못했습니다. events 에 눈길·사고가 빠졌을 수 있으니 '없음'으로 말하지 마세요."
+   ],
+   "route": {
+    "distanceKm": 228.3,
+    "driveMin": 167,
+    "totalMin": 167,
+    "chargingMin": 0,
+    "tollWon": 10600,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 77,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 26,
+   "chargingStops": [],
+   "stops": [
+    {
+     "name": "금산인삼랜드휴게소",
+     "direction": "통영",
+     "km": 35
+    },
+    {
+     "name": "덕유산휴게소",
+     "direction": "통영",
+     "km": 80.3
+    },
+    {
+     "name": "함양휴게소",
+     "direction": "통영방향",
+     "km": 119.1
+    },
+    {
+     "name": "산청",
+     "direction": "통영방향",
+     "km": 150.3
+    },
+    {
+     "name": "고성공룡나라휴게소",
+     "direction": "통영",
+     "km": 197.1
+    }
+   ],
+   "stopsTotal": 5,
+   "signJams": {
+    "collectedAt": "2026-12-29T11:28",
+    "items": [],
+    "withoutPlace": 1
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-29T11:20",
+    "items": [],
+    "unknown": [
+     {
+      "road": "한밭대로",
+      "fromKm": 0,
+      "toKm": 7.1,
+      "lengthKm": 7.1
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "통영대전선",
+     "text": "(1차로) 가드레일 사고복구 작업중",
+     "startedAt": "2026-12-29T09:55",
+     "direction": "통영방향",
+     "point": "함양터널부근(117K)-지곡부근(113.2K)",
+     "blockedLanes": [
+      1
+     ],
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 109.5,
+     "toKm": 113.2
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "통영대전선",
+     "text": "(갓길) 시설물 보수 작업중",
+     "startedAt": "2026-12-29T08:39",
+     "direction": "통영방향",
+     "point": "서상(125K)-산청3터널부근(66K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 101.5,
+     "toKm": 160.5
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "통영대전선",
+     "text": "(갓길)  시설물 보수 작업중",
+     "startedAt": "2026-12-29T08:27",
+     "direction": "통영방향",
+     "point": "진주분기점(47K)-통영(0K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 179.5,
+     "toKm": 226.1
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "통영대전선",
+     "text": "(갓길) 비탈면 정비 작업중",
+     "startedAt": "2026-12-29T08:22",
+     "direction": "통영방향",
+     "point": "산청(89K)-산청부근(88K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 137.4,
+     "toKm": 138.4
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "국도24호선",
+     "startedAt": "2026-12-29T00:00",
+     "direction": "기점 방향",
+     "sources": [
+      "국토부"
+     ],
+     "onRoute": null,
+     "fromKm": null,
+     "toKm": null,
+     "atKm": 114.7
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "통영대전선",
+     "text": "(차로교대) 이동 예비살포작업중",
+     "startedAt": "2026-12-28T15:49",
+     "direction": "통영방향",
+     "point": "산내분기점(207K)-무주(166K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 19.4,
+     "toKm": 60.4
+    }
+   ],
+   "trafficCoveragePct": 77.2,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-29T11:28",
+  "events": {
+   "total": 240,
+   "dataWarning": "도로 이벤트 자료가 126분 전 것입니다. 지금 상황으로 말하지 마세요."
+  }
+ },
+ "expect": {
+  "format": "long",
+  "maxSecs": 36,
+  "lack": true,
+  "old": true,
+  "contains": [
+   "사고와 눈길 정보가 약 2시간 전 자료라 지금과 다르거나 빠진 것이 있을 수 있습니다."
+  ],
+  "absent": [
+   "다 받지 못해"
+  ]
+ }
+}

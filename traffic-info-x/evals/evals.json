@@ -685,6 +685,28 @@
         "짧게 말해줘라고 해도 끝을 모른다는 말이 남는다",
         "endUnknown이 없는 제설(real_gunsan_mokpo_clearing.json)은 서김제에서 고창 구간이라고 말한다"
       ]
+    },
+    {
+      "name": "work_order_and_lanes",
+      "input": "대전시청에서 통영시청까지 교통정보 요약해줘",
+      "context": "공사 네 곳이 함양터널 109.5, 서상 101.5, 진주분기점 179.5, 산청 137.4 순서로 옴. fixtures/real_daejeon_tongyeong_work_order.json의 결과. 화면",
+      "assertions": [
+        "공사 줄이 서상, 함양 터널, 산청, 진주 분기점 순서다",
+        "서상, 산청, 진주 분기점 줄은 갓길 작업 중, 함양 터널 줄은 1차로 작업 중이다",
+        "오전 11시 28분 조회 줄이 답의 마지막 글이고 그 뒤에 요약이나 설명이 없다"
+      ]
+    },
+    {
+      "name": "old_event_data_warning",
+      "input": "대전시청에서 통영시청까지 교통정보 요약해줘",
+      "context": "highway_get_events의 dataWarning이 '도로 이벤트 자료가 126분 전 것입니다. 지금 상황으로 말하지 마세요.' fixtures/old_events_warned.json의 결과",
+      "assertions": [
+        "소요 바로 뒤에서 사고와 눈길 정보가 약 2시간 전 자료라 지금과 다를 수 있다고 말한다",
+        "다 받지 못했다고 하지 않는다",
+        "제설과 공사는 버리지 않고 말한다",
+        "사고나 눈길이 없다고 하지 않는다",
+        "짧게 말해줘라고 해도 오래된 자료라는 말이 남는다"
+      ]
     }
   ]
 }

@@ -36,6 +36,7 @@ HAZARD_REST = re.compile(r"^그 밖에 (?:(?:눈길|살얼음|안개|강풍|빗�
 WET = re.compile(r"^노면이 젖어 얼 수 있는 구간(?:은 .*(?:구간|부근|곳)입니다|도 있습니다)\.$")      # 얼었다고 단정하지 않는다
 HAZARD = re.compile(rf"^(?:{HAZARD_KIND}) .+입니다\.$")      # 안전 문장. 공사와 섞지 않는다
 LACK = "사고나 눈길 정보를 다 받지 못해 빠진 것이 있을 수 있습니다."      # 돌발 자료가 모자랄 때 답 앞에서 말한다
+OLD = re.compile(rf"^사고와 눈길 정보가 (?:약 (?:\d+시간(?: 30분)?|[1-5]0분) 전|오래된) 자료라 지금과 (?:다를|다르거나 빠진 것이 있을) 수 있습니다\.$")      # 자료가 오래됐을 때
 OPEN = re.compile(r"^.+(?:부터 (?:눈길|살얼음|안개|강풍|빗길|침수)(?:[과와] 제설 작업 구간)?(?: 등 \d+곳)?이|에 (?:눈길|살얼음)(?:과 제설 작업 구간)?이 있)고 어디까지인지는 확인되지 않았습니다\.$")      # 시작점만 아는 눈길
 OPEN_WORK = re.compile(r"^.+(?:부터 제설 작업 구간(?: 등 \d+곳)?이|에 제설 작업 구간이 있)고 어디까지인지는 확인되지 않았습니다\.$")      # 시작점만 아는 제설
 OMITTED = re.compile(r"^그 밖에 돌발 정보 (\d+)건이 더 있습니다\.$")
@@ -184,7 +185,7 @@ _HAZ = ("안전", False, lambda x: bool(HAZARD.match(x)))
 _ACC = ("사고", False, _is_accident)
 _BAT = ("배터리", False, lambda x: bool(BATTERY.match(x)))
 _CHK = ("확인 필요", False, lambda x: bool(UNSURE.match(x)))
-_LACK = ("자료 부족", False, lambda x: x == LACK)
+_LACK = ("자료 부족", False, lambda x: x == LACK or bool(OLD.match(x)))      # 모자라거나 오래됨
 _OPEN = ("끝 모름", False, lambda x: bool(OPEN.match(x)))
 _OPENW = ("끝 모르는 제설", False, lambda x: bool(OPEN_WORK.match(x)))
 _LEFT = ("더 있음", False, lambda x: bool(OMITTED.match(x)))
@@ -315,7 +316,7 @@ def _none_errors(got):
     """자료가 모자라거나 싣지 않은 돌발이 있으면 '없습니다'라고 하지 않는다."""
     acc, errs = got.get("사고"), []
     if acc in (NO_CAUSE, CORE_NONE) and ("자료 부족" in got or "더 있음" in got):
-        errs.append("자료가 모자라거나 돌발이 더 있는데 '없습니다'라고 함")
+        errs.append("자료가 모자라거나 오래됐거나 돌발이 더 있는데 '없습니다'라고 함")
     if acc == CAUSE_NONE2 and "자료 부족" in got:
         errs.append("자료 부족을 말했으면 '사고 정보는 확인되지 않았습니다'를 되풀이하지 않음")
     return errs
@@ -452,11 +453,14 @@ def check_screen(md: str, decisions: dict = None) -> list:
     if any(re.search("눈길|살얼음|제설", x.split("|")[1]) and x.split("|")[2].strip().endswith("부터") and x not in opens for x in rows[2:]):
         errs.append(f"'부터'라고 적은 눈길·제설의 내용은 '{OPEN_NOTE}'")
     more = next((m for m in map(SCREEN_OMITTED.match, blocks) if m), None)
-    if "✅" in md and (LACK in md or more):
-        errs.append("자료가 모자라거나 돌발이 더 있는데 '없습니다' 줄(✅)을 씀")
-    if LACK in md and blocks[1] != "⚠️ " + LACK:
+    told = [b[3:] for b in blocks if b.startswith("⚠️ ")]       # 자료가 모자라거나 오래됐다는 줄
+    if any(x != LACK and not OLD.match(x) for x in told):
+        errs.append("⚠️ 줄은 정해진 자료 부족·오래된 자료 문장만")
+    if "✅" in md and (told or more):
+        errs.append("자료가 모자라거나 오래됐거나 돌발이 더 있는데 '없습니다' 줄(✅)을 씀")
+    if told and (len(told) > 1 or not blocks[1].startswith("⚠️ ")):
         errs.append("자료 부족은 첫 줄 바로 아래에 적음")
-    if LACK in md and CAUSE_NONE2 in md:
+    if told and CAUSE_NONE2 in md:
         errs.append("자료 부족을 적었으면 '사고 정보는 확인되지 않았습니다'를 되풀이하지 않음")
     if any(x.count("|") == 4 and not x.split("|")[3].strip() and not re.search("정체|서행", x.split("|")[1]) for x in rows[2:]):
         errs.append("내용 칸이 비어 있음")
@@ -485,8 +489,17 @@ def check_screen(md: str, decisions: dict = None) -> list:
             errs.append(f"표에 빠진 안전 정보: {want}곳 가운데 {safe}곳만 있음")
         if safe and not want:
             errs.append("결과에 없는 눈길·살얼음 등을 적음")
-        if (LACK in md) != bool(decisions.get("lack")):
-            errs.append("돌발 자료가 모자라다는 말이 없음" if decisions.get("lack") else "경고가 없는데 자료가 모자라다고 함")
+        if (told or [None])[0] != decisions.get("notice"):
+            errs.append("경고가 없는데 자료가 모자라거나 오래됐다고 함" if told and not decisions.get("notice") else
+                        f"돌발 자료 경고와 다름: '{decisions['notice']}'이어야 함" if told else "돌발 자료가 모자라거나 오래됐다는 말이 없음")
+        # 공사는 먼저 지나는 순서로, 알고 있는 차로와 함께. '부근'을 붙이고 안 붙인 것은 같은 곳으로 본다
+        flat = lambda t: re.sub(r"부근|\s", "", t)
+        want_work = [flat(loc) for loc, _ in decisions.get("workRows", [])]
+        got_work = [(want_work.index(flat(x.split("|")[2])), x) for x in rows[2:] if "공사" in x.split("|")[1] and flat(x.split("|")[2]) in want_work]
+        if [i for i, _ in got_work] != sorted(i for i, _ in got_work):
+            errs.append("공사가 먼저 지나는 순서(fromKm)가 아님")
+        if any(decisions["workRows"][i][1].removesuffix("작업 중").strip() not in x.split("|")[3] for i, x in got_work if x.count("|") > 3):
+            errs.append("공사의 차로(갓길, 1차로)가 빠짐")
         if int(more.group(1) if more else 0) != decisions.get("omitted", 0):
             errs.append("싣지 않은 돌발 건수(eventsOmitted)가 다름")
         told = sum(UNSURE_NOTE not in x for x in opens)
@@ -513,7 +526,7 @@ def check_screen(md: str, decisions: dict = None) -> list:
     if re.search(r"^#|<[a-z]", md, re.M):
         errs.append("제목(#)이나 HTML 사용")
     if not re.match(r"(?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 조회|조회 시각 미확인)", blocks[-1]):
-        errs.append("마지막 줄에 자료를 조회한 시각 없음")
+        errs.append("조회 시각 줄 뒤에 글이 더 있음" if any(re.match(r"(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 조회", b) for b in blocks) else "마지막 줄에 자료를 조회한 시각 없음")
     return errs + [f"금지 표현: {f}" for f in FORBIDDEN if f in md]
 
 

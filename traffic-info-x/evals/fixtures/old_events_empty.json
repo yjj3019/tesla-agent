@@ -1,0 +1,119 @@
+{
+ "name": "old_events_empty",
+ "about": "만든 입력. 오래된 자료 경고가 있고 받은 돌발이 없다. 없다고 하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-29T11:28:00+09:00",
+  "originName": "대전시청",
+  "destName": "통영시청",
+  "weatherOrigin": {
+   "tempC": 2,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T12:00",
+   "observed": {
+    "tempC": 2.3,
+    "at": "2026-12-29T11:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 7,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T14:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 228.3,
+    "driveMin": 167,
+    "totalMin": 167,
+    "chargingMin": 0,
+    "tollWon": 10600,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 77,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 26,
+   "chargingStops": [],
+   "stops": [
+    {
+     "name": "금산인삼랜드휴게소",
+     "direction": "통영",
+     "km": 35
+    },
+    {
+     "name": "덕유산휴게소",
+     "direction": "통영",
+     "km": 80.3
+    },
+    {
+     "name": "함양휴게소",
+     "direction": "통영방향",
+     "km": 119.1
+    },
+    {
+     "name": "산청",
+     "direction": "통영방향",
+     "km": 150.3
+    },
+    {
+     "name": "고성공룡나라휴게소",
+     "direction": "통영",
+     "km": 197.1
+    }
+   ],
+   "stopsTotal": 5,
+   "signJams": {
+    "collectedAt": "2026-12-29T11:28",
+    "items": [],
+    "withoutPlace": 1
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-29T11:20",
+    "items": [],
+    "unknown": [
+     {
+      "road": "한밭대로",
+      "fromKm": 0,
+      "toKm": 7.1,
+      "lengthKm": 7.1
+     }
+    ]
+   },
+   "events": [],
+   "trafficCoveragePct": 77.2,
+   "attribution": "TMAP; 한국도로공사 고속도로 공공데이터 포털(data.ex.co.kr); 국토교통부 국가교통정보센터(its.go.kr); 기상청 단기예보(공공누리 제1유형)"
+  },
+  "planAt": "2026-12-29T11:28",
+  "events": {
+   "total": 0,
+   "items": [],
+   "dataWarning": "도로 이벤트 자료가 126분 전 것입니다. 지금 상황으로 말하지 마세요."
+  }
+ },
+ "expect": {
+  "format": "long",
+  "lack": false,
+  "old": true,
+  "contains": [
+   "사고와 눈길 정보가 약 2시간 전 자료라 지금과 다를 수 있습니다."
+  ],
+  "absent": [
+   "확인된 사고",
+   "사고 정보는"
+  ],
+  "screenContains": [
+   "⚠️ 사고와 눈길 정보가 약 2시간 전 자료라 지금과 다를 수 있습니다."
+  ],
+  "screenAbsent": [
+   "✅",
+   "사고 정보는"
+  ]
+ }
+}

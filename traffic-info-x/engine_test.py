@@ -154,11 +154,33 @@ def _unit():
               (all(check_response.OPEN_WORK.match(owk(oh(*x))) and not check_response.OPEN.match(owk(oh(*x))) for x in ([("제설", "")], [("제설", "가")], [("제설", c) for c in "가나다라"])), True),
               (bool(check_response.OPEN.match(engine.open_sentence([{**oh(("눈길", "가"))[0], "work": True}]))), True)]
     # 돌발 자료 부족 경고와 다른 경고를 가린다
-    lack = engine.events_lacking
+    lack = lambda *x: engine.events_warning(*x)[0]
     cases += [([lack({"warnings": [w]}, {"checkedAt": "2026-12-27T17:00"}) for w in (
                   "도로공사 또는 국토부의 돌발을 다 받지 못했습니다. events 에 눈길·사고가 빠졌을 수 있으니 '없음'으로 말하지 마세요.",
                   "충전소 정보를 다 받지 못했습니다.", "눈길 구간이 있어 충전을 넉넉히 하세요.")], [True, False, False]),
               ((lack({}, {"dataWarning": "도로공사 문자를 온전히 받지 못하고 있어"}), lack(None, None), lack({"warnings": None}, {"error": "x"})), (True, False, False))]
+    # 오래된 자료는 모자란 자료와 다르게 말한다
+    OLD126 = "도로 이벤트 자료가 126분 전 것입니다. 지금 상황으로 말하지 마세요."
+    note = lambda ws=(), w=None: engine.events_notice(*engine.events_warning({"warnings": list(ws)}, {"dataWarning": w} if w else {"checkedAt": "x"}))
+    age = lambda n: engine.events_notice(False, True, n)[len("사고와 눈길 정보가 "):-len(" 자료라 지금과 다를 수 있습니다.")]
+    miss = "도로공사 또는 국토부의 돌발을 다 받지 못했습니다."
+    old2, both2 = "사고와 눈길 정보가 약 2시간 전 자료라 지금과 다를 수 있습니다.", "사고와 눈길 정보가 약 2시간 전 자료라 지금과 다르거나 빠진 것이 있을 수 있습니다."
+    cases += [([note(w=OLD126), note([OLD126]), note([miss], OLD126), note([OLD126], "도로공사 문자를 온전히 받지 못하고 있어"), note([miss]), note(w="모르는 경고"), note()],
+               [old2, old2, both2, both2, engine.LACK, engine.LACK, None]),
+              ([note(["정체 구간 원천이 멈춰 96분 전 자료입니다."]), note(["출발 30분 전 자료로 만든 충전 계획입니다."])], [None, None]),
+              (note(w="사고 자료 수집에 실패했습니다. 마지막 성공 2026-12-12T11:00."), engine.LACK), (note(w="돌발 자료가 2시간 10분 전 자료입니다."), old2),
+              (note(w="오래된 자료입니다."), "사고와 눈길 정보가 오래된 자료라 지금과 다를 수 있습니다."),
+              ([age(n) for n in (3, 24, 47, 55, 59, 60, 74, 75, 96, 126, 135)],
+               ["약 10분 전", "약 20분 전", "약 50분 전", "약 1시간 전", "약 1시간 전", "약 1시간 전", "약 1시간 전", "약 1시간 30분 전", "약 1시간 30분 전", "약 2시간 전", "약 2시간 30분 전"]),
+              (all(check_response.OLD.match(engine.events_notice(k, True, n)) for k in (False, True) for n in (None, *range(1, 400))), True)]
+    # 공사의 차로
+    wk = lambda *ls: [{"road": "A선", "key": "A", "loc": f"{c} 부근", "lane": l} for c, l in zip("가나다", ls)]
+    cases += [(engine.work_items(wk("갓길 ", "1차로 ", "")), ["A선 가 부근 갓길", "나 부근 1차로", "다 부근"]), (engine.work_items(wk("갓길 "), False), ["A선 가 부근"]),
+              ([engine.work_note(w) for w in wk("갓길 ", "1차로와 2차로 ", "")], ["갓길 작업 중", "1차로와 2차로 작업 중", "작업 중"])]
+    for n, want in (("short_work_kept_for_proposal", "천안 나들목 부근 갓길입니다."), ("long_jam_accident_proposal", "칠곡물류 나들목 부근 갓길입니다.")):      # 도로공사 목록으로 말할 때
+        b = json.loads((D / f"{n}.json").read_text(encoding="utf-8"))["bundle"]
+        b["plan"]["events"] = [{**e, "text": "(갓길) 보수 작업중"} if e.get("type") == "공사" else e for e in b["plan"]["events"]]
+        cases.append((want in engine.brief(b)["text"], True))
     # 위치 이름: 갈림목·휴게소·E-pit·'지나 4km'
     place = lambda p: engine.event_location({"point": p})
     cases += [([place(p) for p in ("마장휴게소 지나 4km", "경주 IC 휴게소 E-pit 부근", "안성휴게소 E-pit")], ["마장휴게소 4킬로미터 지난 곳", "경주 나들목 휴게소 부근", "안성 휴게소 부근"]),
@@ -216,7 +238,7 @@ def _notice_errors(out):
         return []
     omitted = [int(m.group(1)) for m in map(check_response.OMITTED.match, sents) if m]
     return [m for bad, m in (
-        ((engine.LACK in sents[1:2]) != dec["lack"], "자료 부족을 앞(두 번째 문장)에서 말하지 않음"),
+        (([s for s in sents if s == engine.LACK or check_response.OLD.match(s)] or [None]) != [dec["notice"]] or (dec["notice"] and sents[1] != dec["notice"]), "자료 부족·오래됨을 앞(두 번째 문장)에서 말하지 않음"),
         (any(check_response.OPEN.match(s) for s in sents) != (dec["open"] > dec["openWork"]), "끝을 모르는 눈길이 음성과 다름"),
         (any(check_response.OPEN_WORK.match(s) for s in sents) != bool(dec["openWork"]), "끝을 모르는 제설이 음성과 다름"),
         (omitted != [dec["omitted"]] * bool(dec["omitted"]), "싣지 않은 돌발 건수가 음성과 다름")) if bad]
@@ -268,7 +290,7 @@ def _fixture(path):
         errs += [f"{name}: 화면 {e}" for e in check_response.check_screen(screen, dec)]
     errs += [f"{name}: 화면에 '{s}' 없음" for s in exp.get("screenContains", []) if s not in screen]
     errs += [f"{name}: 화면에 '{s}'가 들어감" for s in exp.get("screenAbsent", []) if s in screen]
-    for k in ("jam", "slow", "work", "vmsJam", "hazard", "wet", "unsure", "open", "openWork", "lack", "omitted"):
+    for k in ("jam", "slow", "work", "vmsJam", "hazard", "wet", "unsure", "open", "openWork", "lack", "old", "omitted"):
         if k in exp and dec.get(k) != exp[k]:
             errs.append(f"{name}: {k} {dec.get(k)} != {exp[k]}")
     if "fallbackNeeded" in exp and sorted(out["fallbackNeeded"]) != sorted(exp["fallbackNeeded"]):
