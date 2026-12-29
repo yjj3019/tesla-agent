@@ -102,6 +102,7 @@ python3 engine.py evals/fixtures/long_jam_accident_proposal.json --json
 - Whether an accident, snow or roadwork is on the route follows the server verdict (`onRoute`): true is used, false is dropped, and unknown snow, snow clearing or accidents are reported as `지나는 길인지 확인 필요` (check whether you pass it).
 - Snow, ice or snow clearing whose end is unknown (`endUnknown`) is spoken as "snow from around X, how far is not confirmed", never as a short spot.
 - Events the server left out (`eventsOmitted`) are reported by count. When the server warns that incident data is incomplete or old, the answer says so up front, in a different sentence for each, and never claims there are no incidents or snow.
+- The recommended route is always used. It changes only when you say so (`고속도로로 …`, `무료도로로 …`, `통행료 없이 …`), and only for that destination. No other route is proposed unasked on a route you picked.
 - Charging stops and battery warnings appear only when you state the charge or the car provides it.
 - The time on the screen format is when the data was fetched, not when the answer was written; reused results keep it.
 - When the plan says the destination is unreachable or the arrival charge is below 15%, a charging warning is added.
@@ -166,7 +167,7 @@ The same values at a glance. The bar shows how much of the route is flowing, and
 오후 3시 33분 조회 · 출처: TMAP, 한국도로공사, 국토교통부, 기상청
 
 ### Short answer
-Say `교통정보 짧게 요약해줘` from the start, or `짧게 말해줘` after a briefing, to hear **only the ETA and safety** (`간단히` and `핵심만` work too). Snow, snow clearing, accidents, breakdowns, rain or snow at the destination and the battery warning stay; congestion, roadworks, distance and route proposals are left out, and never described as absent. Within 10 minutes of a briefing nothing is fetched again. In the app the table holds safety rows only and one line gives the number of places left out. `자세히` brings back the full form. Example (same result, about 16 seconds):
+Say `교통정보 짧게 요약해줘` from the start, or `짧게 말해줘` after a briefing, to hear **only the ETA and safety** (`간단히` and `핵심만` work too). Snow, snow clearing, accidents, breakdowns, rain or snow at the destination and the battery warning stay; congestion, roadworks, distance and route proposals are left out, and never described as absent. Within 10 minutes of a briefing nothing is fetched again. In the app the table holds safety rows only and one line gives the number of places left out; with nothing to report, `✅ 확인된 사고나 눈길이 없습니다.` takes the place of the table. `자세히` brings back the full form. Example (same result, about 16 seconds):
 > 예상 3시간 35분에서 3시간 43분 걸리고 도착은 오후 7시 10분 무렵입니다. 눈길 주의 구간은 강진광주선 강진 분기점에서 남광주 구간, 호남선 산월 나들목에서 내장산 구간이고 제설 작업 중입니다.
 
 Interrupting Grok while it is speaking is a Grok feature, not something this skill controls.

@@ -25,6 +25,7 @@ python3 engine.py bundle.json --json   # 판단 근거 포함
 | `compare`, `compareAt` | `highway_compare_routes` 결과와 받은 시각 |
 | `travelForecast` | `highway_get_travel_forecast` 결과 |
 | `congestionByRoad` | `{노선명: highway_get_congestion(road=노선명) 결과}`. 전국 목록이 잘렸을 때(`nextOffset`) 다시 받은 노선별 결과 |
+| `priority` | 사용자가 길 종류를 말해서 `highway_plan_route`에 넣은 값(`HIGHWAY`, `FREE`). 말하지 않았으면 넣지 않는다(추천 경로). 있으면 대안을 먼저 권하지 않는다 |
 | `vehicleSoc` | 사용자가 이 대화에서 말했거나 차량이 준 잔량(%)으로, `highway_plan_route`의 `soc`에 넣은 값. 모르면 넣지 않는다. 80 같은 도구 기본값을 넣지 않는다. 없으면 충전·배터리 줄을 만들지 않는다 |
 | `navEtaMin` | 계획 소요가 없을 때 쓸 네비 ETA(분) |
 | `routeRoads` | 네비 경로가 지나는 도로명 목록(선택). 계획의 정류장 노선에 더해진다 |

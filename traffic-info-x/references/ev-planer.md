@@ -11,7 +11,7 @@
 | 모드 | 병렬 호출 | 얻는 정보 |
 |------|-----------|-----------|
 | route | `weather_get_forecast`(출발 좌표) | 1문장 날씨·기온 |
-| | `highway_plan_route`(출발→목적지, 사용자가 말했거나 차량이 준 잔량이 있을 때만 `soc`) | 소요 시간 N, 경로 위 정체·전광판·사고·눈길·공사, 배터리 판단 |
+| | `highway_plan_route`(출발→목적지, 사용자가 말했거나 차량이 준 잔량이 있을 때만 `soc`, 길 종류를 말했을 때만 `priority`) | 소요 시간 N, 경로 위 정체·전광판·사고·눈길·공사, 배터리 판단 |
 | | `highway_get_events`(`limit` 1) | 사고 수집이 정상인지만 본다(`checkedAt`, `dataWarning`) |
 | route 2단계 (조건부) | `highway_get_congestion`(`limit` 50) | 계획에 `tmapJams`가 없거나 30분을 넘었을 때만(`congestion-list.md`) |
 | route 2단계 (조건부) | `highway_compare_routes`(출발→목적지) | 조건 A 성립 시에만. 7절 대안 경로 제안의 근거(대안 label·제공자·소요·거리·통행료·정체 비율) |
@@ -23,7 +23,8 @@
 - 출발지·목적지가 발화에 이름으로만 있으면(`김포에서 해운대까지`) `place_search`로 좌표를 먼저 얻는다. 이때만 2회 왕복이다.
 - 발화에 없으면 현재 위치와 네비 목적지 좌표를 쓴다. 네비 목적지가 이름만 있어도 `place_search`를 먼저 부른다.
 - 도착 무렵 날씨는 90분 이상이면 말하고, 90분 미만이면 비나 눈일 때만 말한다. 도착 시각 예보를 받지 못하면 다른 값으로 채우지 않는다.
-- `highway_compare_routes`는 1단계 결과가 SKILL.md 7-1의 필요성 조건 A를 충족할 때만 2단계로 부른다. 같은 시각 기준(조건 E)을 위해 `highway_plan_route`와 시각 차이가 크지 않아야 하며, 결과 시각이 30분을 넘으면 쓰지 않는다.
+- `highway_plan_route`의 `priority` 기본값은 `RECOMMEND`(추천)이고 `highway_compare_routes`의 `최적 우선`과 같은 길이다. `HIGHWAY`(고속도로 우선)는 비교 결과에 없는 다른 길이라 거리와 통행료가 다르다. 사용자가 말하지 않았으면 넣지 않는다(SKILL.md 2-2).
+- `highway_compare_routes`는 1단계 결과가 SKILL.md 7-1의 필요성 조건 A를 충족할 때만 2단계로 부른다. 사용자가 길 종류를 골랐으면 직접 물을 때(alt)만 부른다. 같은 시각 기준(조건 E)을 위해 `highway_plan_route`와 시각 차이가 크지 않아야 하며, 결과 시각이 30분을 넘으면 쓰지 않는다.
 - 보조 도구는 위 호출이 끝나고 시간이 남을 때만 부른다. 말에 새 문장을 더하지 않는다.
   - `highway_get_traffic_summary`: nearby 구간 결과가 빌 때 수집 상태(원활·서행·정체 링크 수)를 확인한다. 상태가 불완전하면 원활이라고 말하지 않는다.
   - `highway_get_travel_forecast`: 소요 N이 90분 이상일 때 지연 예측이 확인되면 M에 반영한다(표의 지연보다 클 때만, 최대 30분).

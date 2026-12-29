@@ -1,0 +1,124 @@
+{
+ "name": "alt_request_chosen_highway_faster",
+ "about": "만든 입력: 고른 길(티맵 440km, 300분)이 비교 결과에 없다. 같은 티맵 대안(280분)과만 견준다. 카카오 대안(262분)이 더 빨라 보여도 시간 기준이 달라 권하지 않는다",
+ "bundle": {
+  "mode": "alt",
+  "now": "2026-12-12T14:20:00+09:00",
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 440,
+    "driveMin": 300,
+    "tollWon": 21400,
+    "provider": "tmap",
+    "smoothPct": 70,
+    "congestedPct": 12
+   },
+   "feasible": true,
+   "arrivalSoc": 34,
+   "chargingStops": [
+    {
+     "id": "c1",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "km": 82
+    }
+   ],
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 38
+    },
+    {
+     "id": "s2",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 82
+    },
+    {
+     "id": "s3",
+     "name": "칠곡휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 250
+    }
+   ],
+   "events": [
+    {
+     "type": "사고",
+     "severity": "high",
+     "road": "경부고속도로",
+     "text": "2차로 사고 처리 중",
+     "location": "신탄진IC",
+     "startedAt": "2026-12-12T13:50",
+     "expectedEnd": "2026-12-12T15:30"
+    },
+    {
+     "type": "공사",
+     "severity": "medium",
+     "road": "경부고속도로",
+     "text": "차로 축소 공사",
+     "location": "칠곡물류IC",
+     "startedAt": "2026-11-30T09:00",
+     "expectedEnd": "2026-12-20T18:00"
+    }
+   ],
+   "cameras": {
+    "total": 0
+   },
+   "trafficCoveragePct": 88,
+   "departure": "now"
+  },
+  "planAt": "2026-12-12T14:19",
+  "compare": {
+   "departure": "now",
+   "alternatives": [
+    {
+     "provider": "kakao",
+     "label": "최적 우선",
+     "distanceKm": 395,
+     "driveMin": 262,
+     "sameBasisMin": 262,
+     "tollWon": 21400,
+     "smoothPct": 70,
+     "congestedPct": 12
+    },
+    {
+     "provider": "kakao",
+     "label": "최단 거리",
+     "distanceKm": 381,
+     "driveMin": 268,
+     "sameBasisMin": 268,
+     "tollWon": 20800,
+     "smoothPct": 70,
+     "congestedPct": 14
+    },
+    {
+     "provider": "tmap",
+     "label": "최적 우선",
+     "distanceKm": 402,
+     "driveMin": 280,
+     "sameBasisMin": 280,
+     "tollWon": 22900,
+     "smoothPct": 70,
+     "congestedPct": 9
+    }
+   ]
+  },
+  "compareAt": "2026-12-12T14:19:30+09:00",
+  "priority": "HIGHWAY"
+ },
+ "expect": {
+  "format": "alt",
+  "proposal": true,
+  "saveMin": 20,
+  "altName": "티맵 최적 우선 경로",
+  "contains": [
+   "지금 경로로는 약 5시간 걸립니다."
+  ]
+ }
+}

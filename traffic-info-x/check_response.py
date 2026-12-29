@@ -482,7 +482,7 @@ def check_screen(md: str, decisions: dict = None) -> list:
     line = next((b for b in blocks if b.startswith("🚦")), None)
     if line and not SCREEN_JAM.match(line):
         errs.append("🚦 줄 형식이 다름 (어디 자료이고 몇 시 것인지)")
-    if line and ("없음 ·" in line) == bool(jam_rows):
+    if line and bool(re.match(r"🚦 정체·서행: (?:1km 이상은 )?없음 ·", line)) == bool(jam_rows):
         errs.append("🚦 줄이 표의 정체·서행과 어긋남")
     if line and line.startswith(SCREEN_VMS) and not any("전광판" in x for x in jam_rows):
         errs.append("🚦 줄에 전광판이라고 했는데 표에 전광판 정체가 없음")
@@ -526,6 +526,11 @@ def check_screen(md: str, decisions: dict = None) -> list:
         if any(UNSURE_NOTE in x for x in rows) and not decisions.get("unsureRoads"):
             errs.append("확인 필요 항목이 없는데 씀")
         known, want = decisions.get("segmentsKnown"), decisions.get("jam", 0) + decisions.get("slow", 0) + decisions.get("vmsJam", 0)
+        if decisions.get("clear") and "✅" not in md:
+            errs.append("표에 옮길 것이 없는데 '✅ 확인된 … 없습니다' 줄이 없음 (➕ 줄은 이 줄을 대신하지 않음)")
+        km, dist = next((re.search(r"(?:^| · )(\d+)km(?: · |$)", b) for b in blocks[1:3] if "→" in b and "|" not in b or "까지" in b), None), decisions.get("distanceKm")
+        if km and dist and abs(int(km.group(1)) - dist) > max(3, dist * 0.03):
+            errs.append(f"거리가 계획과 다름: {dist}km여야 함 (다른 길로 조회했는지, 사용자가 말하지 않은 priority를 넣었는지 볼 것)")
         if decisions.get("core"):         # 짧은 답(3-G): 소요와 안전만, 뺀 것은 곳 수로 밝힌다
             left = next((b for b in blocks if b.startswith("➕") and not SCREEN_OMITTED.match(b)), None)
             if jam_rows or line or any(c in md for c in TIME_BAR) or any("공사" in k for k in kinds):

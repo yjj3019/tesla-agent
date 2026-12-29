@@ -23,6 +23,7 @@ def load_rules(text=None, block="triggers"):
 RULES = load_rules()
 OUTPUT = dict(load_rules(block="output"))
 CORE = dict(load_rules(block="length"))["core"]
+PRIORITY = load_rules(block="priority")
 
 
 def classify(text: str):
@@ -41,6 +42,13 @@ def is_core(text: str) -> bool:
     """짧은 답(3-G)을 달라는 말인지. 부정과 취소는 classify와 같다('짧게 말고 자세히', '짧게 하지 마')."""
     t = NEGATE_PREFIX.sub("", re.sub(r"\s+", "", text))
     return not CANCEL_SUFFIX.search(t) and bool(CORE.search(t))
+
+
+def choose_priority(text: str):
+    """highway_plan_route의 priority에 넣을 값(SKILL.md 2-2). 사용자가 길 종류를 말하지 않았으면 None(넣지 않는다 = 추천 경로).
+    '경부고속도로로'처럼 노선 이름에 붙은 것과 가려야 해서 띄어쓰기를 지우지 않는다."""
+    t = NEGATE_PREFIX.sub("", text)
+    return next((k for k, rx in PRIORITY if rx.search(t)), None)
 
 
 def choose_output(text: str, context: str = None, last: str = None) -> str:

@@ -227,6 +227,12 @@ def _unit():
               ([core(x) for x in ("경로 교통정보 요약해줘", "짧게 말고 자세히", "짧게 하지 마", "그만", "가장 짧게 걸리는 길로 교통정보 요약해줘")], [False] * 5),
               (triggers.classify("짧게 말해줘"), None),      # 브리핑이 없으면 혼자서는 발동하지 않는다
               (engine.brief({"mode": "route", "core": True, "now": at17})["text"], engine.NO_SOURCE)]
+    # 길 종류: 사용자가 말했을 때만 priority를 넣는다(2-2). 노선 이름에 붙은 '고속도로로'는 고른 것이 아니다
+    pick = triggers.choose_priority
+    cases += [([pick(x) for x in ("고속도로로 B시청까지 교통정보 요약해줘", "B시청까지 고속도로 우선으로 교통정보 요약해줘", "고속도로 타고 B시청까지 교통정보 요약", "무료도로 말고 고속도로로 알려줘")], ["HIGHWAY"] * 4),
+              ([pick(x) for x in ("무료도로로 B시청까지 교통정보 요약해줘", "무료 도로로 다시 알려줘", "통행료 없이 B시청까지 교통정보 요약해줘", "톨비 안 내고 B시청까지 교통정보", "고속도로 말고 무료도로로")], ["FREE"] * 5),
+              ([pick(x) for x in ("서현역에서 세종시청까지 교통정보 요약해줘", "고속도로 교통정보 요약해줘", "경부고속도로로 B시청까지 교통정보 요약해줘", "고속도로로 가지 말고 B시청까지 교통정보 요약해줘", "짧게 말해줘", "통행료 얼마야")], [None] * 6),
+              (triggers.classify("고속도로로 B시청까지 교통정보 요약해줘"), "route"), (triggers.classify("고속도로로 알려줘"), None)]
     hz = lambda *ks: [{"key": "a", "road": "A선", "kind": k, "loc": p, "work": False, "open": False} for k, p in ks]
     cases += [(engine.hazard_sentence(hz(("눈길", "가 부근"), ("눈길", "나 부근"), ("눈길", "다 부근"))), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근입니다."),
               (engine.hazard_sentence(hz(*[("눈길", f"{x} 부근") for x in "가나다라"])), "눈길 주의 구간은 A선 가 부근, 나 부근, 다 부근 등 4곳입니다."),

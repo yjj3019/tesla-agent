@@ -1,0 +1,166 @@
+{
+ "name": "real_seohyeon_sejong_highway",
+ "about": "실제 응답(2026-12-29 12:54, 서현역→세종시청, 일부 생략). 사용자가 '고속도로로'라고 했을 때의 결과(priority HIGHWAY). 공사가 있어도 다른 길을 권하지 않고 비교도 부르지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-29T12:54:00+09:00",
+  "originName": "서현역",
+  "destName": "세종시청",
+  "weatherOrigin": {
+   "tempC": 3,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "forecastFor": "2026-12-29T13:00",
+   "kind": "예보",
+   "observed": {
+    "tempC": 1.7,
+    "at": "2026-12-29T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 3,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "forecastFor": "2026-12-29T15:00",
+   "kind": "예보",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 141.1,
+    "driveMin": 115,
+    "tollWon": 8400,
+    "provider": "tmap",
+    "smoothPct": 82,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "chargingStops": [],
+   "stops": [
+    {
+     "name": "기흥",
+     "direction": "부산",
+     "km": 20.6
+    },
+    {
+     "name": "안성휴게소 E-pit",
+     "direction": "부산방향",
+     "km": 47.2
+    },
+    {
+     "name": "망향휴게소",
+     "direction": "부산",
+     "km": 66
+    },
+    {
+     "name": "정안휴게소",
+     "direction": "순천방향",
+     "km": 100.6
+    },
+    {
+     "name": "공주",
+     "direction": "대전",
+     "km": 115.3
+    }
+   ],
+   "signJams": {
+    "collectedAt": "2026-12-29T12:49",
+    "items": [
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "section": "신갈(분) → 기흥",
+      "fromKm": 14.7,
+      "toKm": 22.2,
+      "lengthKm": 7.5,
+      "lengthBasis": "구간 거리",
+      "cause": null
+     }
+    ]
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-29T12:40",
+    "items": [],
+    "unknown": [
+     {
+      "road": "세종로",
+      "fromKm": 130.8,
+      "toKm": 141.1,
+      "lengthKm": 10.3
+     }
+    ]
+   },
+   "events": [
+    {
+     "type": "공사",
+     "road": "경부선",
+     "text": "(진출로 갓길)시설물 설치 작업 중",
+     "startedAt": "2026-12-29T10:03",
+     "direction": "부산방향",
+     "point": "판교(407K)",
+     "onRoute": true,
+     "fromKm": 2.4,
+     "toKm": 2.4
+    },
+    {
+     "type": "공사",
+     "road": "경부선",
+     "text": "(갓길)방음벽 설치 작업중",
+     "startedAt": "2026-12-29T09:04",
+     "direction": "부산방향",
+     "point": "천안(340.2K)-천안부근(338.4K)",
+     "onRoute": true,
+     "fromKm": 69.2,
+     "toKm": 71
+    },
+    {
+     "type": "공사",
+     "road": "경부선",
+     "text": "(5차로)이동 청소 작업 중",
+     "startedAt": "2026-12-29T08:43",
+     "direction": "부산방향",
+     "point": "수원(392K)-안성(361K)",
+     "onRoute": true,
+     "fromKm": 17.4,
+     "toKm": 48.4,
+     "blockedLanes": [
+      5
+     ]
+    },
+    {
+     "type": "차량증가/정체",
+     "road": "논산천안선",
+     "text": "3km 정체",
+     "startedAt": "2026-12-29T12:14",
+     "direction": "논산방향",
+     "point": "차령터널 신흥교(267.0K)-차령터널 관리소(264.0K)",
+     "onRoute": true,
+     "fromKm": 81.9,
+     "toKm": 84.9
+    }
+   ],
+   "trafficCoveragePct": 82.1,
+   "attribution": "TMAP; 한국도로공사; 국토교통부; 기상청"
+  },
+  "planAt": "2026-12-29T12:54",
+  "events": {
+   "total": 219,
+   "checkedAt": "2026-12-29T12:54"
+  },
+  "priority": "HIGHWAY"
+ },
+ "expect": {
+  "format": "long",
+  "work": 3,
+  "vmsJam": 1,
+  "proposal": false,
+  "nextCalls": [],
+  "contains": [
+   "예상 1시간 55분에서 2시간 3분"
+  ],
+  "screenContains": [
+   "서현역 → 세종시청 · 141km · 통행료 8,400원"
+  ]
+ }
+}

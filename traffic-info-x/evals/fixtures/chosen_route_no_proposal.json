@@ -1,0 +1,203 @@
+{
+ "name": "chosen_route_no_proposal",
+ "about": "만든 입력: long_jam_accident_proposal과 같은 결과인데 사용자가 무료도로를 골랐다(priority FREE). 21분 빠른 대안이 있어도 먼저 권하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-12T14:20:00+09:00",
+  "destName": "부산역",
+  "weatherOrigin": {
+   "tempC": 6.4,
+   "sky": "맑음",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00"
+  },
+  "weatherDest": {
+   "tempC": 11,
+   "sky": "흐림",
+   "humidityPct": 40,
+   "windMs": 2.1,
+   "evRangePct": null,
+   "issuedAt": "2026-12-12T14:00",
+   "forecastFor": "2026-12-12T19:00"
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 395,
+    "driveMin": 262,
+    "tollWon": 21400,
+    "provider": "kakao",
+    "smoothPct": 70,
+    "congestedPct": 12
+   },
+   "feasible": true,
+   "arrivalSoc": 34,
+   "chargingStops": [
+    {
+     "id": "c1",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "km": 82
+    }
+   ],
+   "stops": [
+    {
+     "id": "s1",
+     "name": "기흥휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 38
+    },
+    {
+     "id": "s2",
+     "name": "천안삼거리휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 82
+    },
+    {
+     "id": "s3",
+     "name": "칠곡휴게소(부산방향)",
+     "route": "경부선",
+     "direction": "부산",
+     "km": 250
+    }
+   ],
+   "events": [
+    {
+     "type": "사고",
+     "severity": "high",
+     "road": "경부고속도로",
+     "text": "2차로 사고 처리 중",
+     "location": "신탄진IC",
+     "startedAt": "2026-12-12T13:50",
+     "expectedEnd": "2026-12-12T15:30"
+    },
+    {
+     "type": "공사",
+     "severity": "medium",
+     "road": "경부고속도로",
+     "text": "차로 축소 공사",
+     "location": "칠곡물류IC",
+     "startedAt": "2026-11-30T09:00",
+     "expectedEnd": "2026-12-20T18:00"
+    }
+   ],
+   "cameras": {
+    "total": 0
+   },
+   "trafficCoveragePct": 88,
+   "departure": "now"
+  },
+  "planAt": "2026-12-12T14:19",
+  "congestion": {
+   "total": 6,
+   "items": [
+    {
+     "section": "마성IC-용인IC",
+     "road": "영동선",
+     "direction": "부산방향",
+     "speedKmh": 12,
+     "trafficAmount": 900
+    },
+    {
+     "section": "회덕JC-신탄진IC",
+     "road": "경부선",
+     "direction": "부산방향",
+     "speedKmh": 18,
+     "trafficAmount": 900
+    },
+    {
+     "section": "남청주IC-신탄진IC",
+     "road": "경부선",
+     "direction": "서울방향",
+     "speedKmh": 21,
+     "trafficAmount": 900
+    },
+    {
+     "section": "신탄진IC-남청주IC",
+     "road": "경부선",
+     "direction": "부산방향",
+     "speedKmh": 22,
+     "trafficAmount": 900
+    },
+    {
+     "section": "구미IC-칠곡물류IC",
+     "road": "경부선",
+     "direction": "부산방향",
+     "speedKmh": 26,
+     "trafficAmount": 900
+    },
+    {
+     "section": "오산IC-안성IC",
+     "road": "경부선",
+     "direction": "부산방향",
+     "speedKmh": 48,
+     "trafficAmount": 900
+    }
+   ],
+   "measuredAt": "2026-12-12T14:15",
+   "checkedAt": "2026-12-12T14:18"
+  },
+  "compare": {
+   "departure": "now",
+   "alternatives": [
+    {
+     "provider": "kakao",
+     "label": "최적 우선",
+     "distanceKm": 395,
+     "driveMin": 262,
+     "sameBasisMin": 262,
+     "tollWon": 21400,
+     "smoothPct": 70,
+     "congestedPct": 12
+    },
+    {
+     "provider": "kakao",
+     "label": "최단 거리",
+     "distanceKm": 381,
+     "driveMin": 268,
+     "sameBasisMin": 268,
+     "tollWon": 20800,
+     "smoothPct": 70,
+     "congestedPct": 14
+    },
+    {
+     "provider": "tmap",
+     "label": "최적 우선",
+     "distanceKm": 402,
+     "driveMin": 241,
+     "sameBasisMin": 241,
+     "tollWon": 22900,
+     "smoothPct": 70,
+     "congestedPct": 9
+    },
+    {
+     "provider": "osrm",
+     "label": "최단 거리",
+     "distanceKm": 380,
+     "driveMin": 210,
+     "sameBasisMin": 210,
+     "tollWon": null,
+     "smoothPct": null,
+     "congestedPct": null
+    }
+   ]
+  },
+  "compareAt": "2026-12-12T14:19:30+09:00",
+  "priority": "FREE"
+ },
+ "expect": {
+  "format": "long",
+  "proposal": false,
+  "nextCalls": [],
+  "absent": [
+   "경로를 바꿀까요"
+  ],
+  "screenAbsent": [
+   "🔀"
+  ]
+ }
+}

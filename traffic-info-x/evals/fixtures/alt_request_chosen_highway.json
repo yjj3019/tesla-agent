@@ -1,0 +1,54 @@
+{
+ "name": "alt_request_chosen_highway",
+ "about": "실제 응답(2026-12-29 12:54, 서현역→세종시청, 일부 생략). 고속도로 우선으로 안내한 뒤 '다른 길 없어?'. 비교 결과에 이 길(141.1km)이 없으므로 124km 대안을 현재 경로로 잡지 않고 계획의 115분을 말한다",
+ "bundle": {
+  "mode": "alt",
+  "now": "2026-12-29T12:54:00+09:00",
+  "priority": "HIGHWAY",
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 141.1,
+    "driveMin": 115,
+    "tollWon": 8400,
+    "provider": "tmap",
+    "smoothPct": 82,
+    "congestedPct": 0
+   }
+  },
+  "planAt": "2026-12-29T12:54",
+  "compare": {
+   "departure": "now",
+   "alternatives": [
+    {
+     "provider": "tmap",
+     "label": "최적 우선",
+     "distanceKm": 124,
+     "driveMin": 108,
+     "sameBasisMin": 108,
+     "tollWon": 6800,
+     "smoothPct": 67,
+     "congestedPct": 0,
+     "trafficCoveragePct": 68
+    },
+    {
+     "provider": "tmap",
+     "label": "무료 우선",
+     "distanceKm": 150.5,
+     "driveMin": 151,
+     "sameBasisMin": 151,
+     "tollWon": 0,
+     "smoothPct": 6,
+     "congestedPct": 0,
+     "trafficCoveragePct": 7
+    }
+   ]
+  },
+  "compareAt": "2026-12-29T12:54"
+ },
+ "expect": {
+  "format": "alt",
+  "proposal": false,
+  "text": "지금 경로로는 약 1시간 55분 걸립니다. 경로 비교 결과 10분 이상 빨라지는 길은 없습니다."
+ }
+}

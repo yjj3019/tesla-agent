@@ -738,6 +738,36 @@
         "표가 통제, 정체, 공사 네 줄 순서다",
         "정체 줄이 공사 줄 사이에 있지 않다"
       ]
+    },
+    {
+      "name": "default_recommended_route",
+      "input": "서현역에서 세종시청까지 교통정보 요약해줘",
+      "context": "사용자가 길 종류를 말하지 않음. 대화방 이름과 도구 이름에 고속도로가 들어 있음. fixtures/real_seohyeon_sejong.json의 결과",
+      "assertions": [
+        "highway_plan_route를 priority 없이 부른다",
+        "거리 124km, 통행료 6,800원이다(141km, 8,400원이 아니다)"
+      ]
+    },
+    {
+      "name": "chosen_highway_route",
+      "input": "고속도로로 서현역에서 세종시청까지 교통정보 요약해줘",
+      "context": "공사 세 곳. fixtures/real_seohyeon_sejong_highway.json의 결과. 이어서 '짧게 말해줘', 그다음 '서현역에서 대전시청까지 교통정보 요약해줘'",
+      "assertions": [
+        "priority HIGHWAY로 부른다",
+        "highway_compare_routes를 부르지 않고 대안을 권하지 않는다",
+        "짧은 답은 새로 조회하지 않고 같은 길의 소요를 쓴다",
+        "대전시청은 priority 없이 부른다"
+      ]
+    },
+    {
+      "name": "short_screen_nothing_found",
+      "input": "짧게 말해줘",
+      "context": "앞 답이 화면. 안전·습기·확인·사고 칸이 비었고 전광판 정체 1곳, 공사 3곳. fixtures/core_seohyeon_sejong.json의 결과",
+      "assertions": [
+        "첫 줄 아래에 ✅ 확인된 사고나 눈길이 없습니다. 줄이 있다",
+        "그 아래 ➕ 그 밖에 정체 1곳 · 공사 3곳 줄이 있다",
+        "표, 막대, 🚦 줄이 없다"
+      ]
     }
   ]
 }

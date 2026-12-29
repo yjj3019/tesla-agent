@@ -983,9 +983,14 @@ def compare_routes(bundle, now, n_min):
         res["reasons"] = ["B 비교할 대안이 2개 미만"]
         return res
     # E 같은 호출 기준: 현재 경로는 같은 비교 결과 안에서 계획 경로와 가장 비슷한 대안으로 잡는다
-    provider = ((bundle.get("plan") or {}).get("route") or {}).get("provider")
+    route = (bundle.get("plan") or {}).get("route") or {}
+    provider, dist = route.get("provider"), route.get("distanceKm")
     same = [a for a in alts if a.get("provider") == provider] or alts
     base = min(same, key=lambda a: abs(a["driveMin"] - n_min)) if n_min else same[0]
+    # 고속도로 우선은 비교 결과에 없다. 거리가 다르면 다른 길이므로 계획 값을 기준으로 삼고 같은 제공자의 대안만 견준다
+    if n_min and dist and all(abs(a["distanceKm"] - dist) > max(3, dist * 0.03) for a in same):
+        base = {**route, "min": n_min, "idx": None}
+        alts = [{**a, "min": a["driveMin"], "other": a.get("provider") != provider} for a in alts]
     res["compared"], res["baseMin"] = True, base["min"]
     n_ref = n_min or base["min"]
     best, only_slower = None, True
@@ -993,9 +998,9 @@ def compare_routes(bundle, now, n_min):
         if a is base:
             continue
         why = []
-        live = _live(a)
+        live = _live(a) and not a.get("other")
         if not live:
-            why.append("교통 반영 부족")
+            why.append("제공자가 달라 견줄 수 없음" if a.get("other") else "교통 반영 부족")
         if a.get("tollWon") is None:
             why.append("통행료 없음")
         if (a.get("congestedPct") or 0) > (base.get("congestedPct") or 0):
@@ -1259,7 +1264,8 @@ def _brief_route(bundle, now, w1, fallback):
     # A(필요성)는 말에서 줄인 개수가 아니라 작업표 전체 개수로 본다(3-D).
     need = len(jams) + len(signs) >= 2 or any(w.get("highway", True) for w in works) or \
         (len(jams + signs) == 1 and any(e["key"] == (jams + signs)[0]["key"] for e in accidents))
-    need = need and not core
+    chosen = bundle.get("priority")     # 사용자가 고른 길(고속도로로, 무료도로로)이면 다른 길을 먼저 권하지 않는다
+    need = need and not core and not chosen
     proposal, alt_reasons = (None, ["짧은 답"]) if core else (None, ["ETA 없음"]) if n_min is None else decide_alternative(bundle, now, n_min, need)
     next_calls = []
     if any(_truncated(res) and (not res.get("dataWarning") or _measured_ok(res, now)) for _, res in congestion_sources(bundle)):
@@ -1287,6 +1293,7 @@ def _brief_route(bundle, now, w1, fallback):
                       "jam": len(jams), "slow": len(slows), "work": len(works), "accident": len(accidents),
                       "vmsJam": len(signs), "jamAll": len(jams) + len(signs), "hazard": len(hazards), "wet": len(wet), "unsure": len({x["key"] for x in unsure}),
                       "open": sum(h["open"] for h in hazards), "openWork": sum(h["open"] and h["kind"] == "제설" for h in hazards), "lack": warned[0], "old": warned[1], "notice": lack, "omitted": omitted,
+                      "clear": "✅" in (screen or ""), "distanceKm": ((plan or {}).get("route") or {}).get("distanceKm"),
                       "incidentRows": [[_screen_loc(x["road"], x["loc"]), x["kind"], x["lane"].strip()] for x in accidents if x["loc"]],
                       "unsureRows": [[_screen_loc(x["road"], x["loc"]), x["kind"], x.get("lane", "").strip()] for x in unsure if x["loc"]],
                       "workRows": [[_screen_loc(w["road"], w["loc"]), work_note(w)] for w in works],
