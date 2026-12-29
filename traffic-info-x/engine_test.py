@@ -344,7 +344,7 @@ SCREEN_EXAMPLE = re.compile(r"```example-screen (\S+)\n(.*?)\n```", re.S)
 EXAMPLE = re.compile(r"```example (\S+)\n(.*?)\n```", re.S)
 FORMAT_KO = {"3-A": "short", "3-B": "long", "3-C": "alt", "3-G": "core"}
 SHEET_KEY = {"N": "N", "지연": "delay", "M": "M", "정체": "jam", "서행": "slow", "공사": "work",
-             "전광판": "vmsJam", "사고": "accident", "안전": "hazard", "끝모름": "open", "더있음": "omitted", "확인": "unsure", "기준": "baseMin"}
+             "전광판": "vmsJam", "정체수": "jamAll", "사고": "accident", "안전": "hazard", "끝모름": "open", "더있음": "omitted", "확인": "unsure", "기준": "baseMin"}
 
 
 def _examples():

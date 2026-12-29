@@ -1285,7 +1285,7 @@ def _brief_route(bundle, now, w1, fallback):
         "decisions": {"N": n_min, "M": m_min, "delay": delay, "delaySource": delay_src, "core": core,
                       "routeRoads": sorted(roads), "mainRoad": main,
                       "jam": len(jams), "slow": len(slows), "work": len(works), "accident": len(accidents),
-                      "vmsJam": len(signs), "hazard": len(hazards), "wet": len(wet), "unsure": len({x["key"] for x in unsure}),
+                      "vmsJam": len(signs), "jamAll": len(jams) + len(signs), "hazard": len(hazards), "wet": len(wet), "unsure": len({x["key"] for x in unsure}),
                       "open": sum(h["open"] for h in hazards), "openWork": sum(h["open"] and h["kind"] == "제설" for h in hazards), "lack": warned[0], "old": warned[1], "notice": lack, "omitted": omitted,
                       "incidentRows": [[_screen_loc(x["road"], x["loc"]), x["kind"], x["lane"].strip()] for x in accidents if x["loc"]],
                       "unsureRows": [[_screen_loc(x["road"], x["loc"]), x["kind"], x.get("lane", "").strip()] for x in unsure if x["loc"]],

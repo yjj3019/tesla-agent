@@ -445,9 +445,12 @@ def check_screen(md: str, decisions: dict = None) -> list:
     if place("눈길|살얼음") & place("제설"):
         errs.append("같은 구간을 눈길과 제설로 두 번 적음")
     kinds = [x.split("|")[1] for x in rows[2:]]
-    order = [1 if "정체" in k else 2 if "서행" in k else 3 if "공사" in k else 0 for k in kinds if not re.search("눈길|살얼음|안개|강풍|빗길|침수|제설|젖은 노면", k)]
-    if order != sorted(order) and not any(UNSURE_NOTE in x for x in rows):
-        errs.append("표 순서가 다름 (사고·고장차, 정체, 서행, 공사 순)")
+    # 종류가 먼저다. 지나는 순서는 같은 종류 안에서만 쓴다(3-F)
+    rank = lambda x, k: (1 if UNSURE_NOTE in x else 0 if re.search("눈길|살얼음|안개|강풍|빗길|침수|제설|젖은 노면", k) else
+                         4 if "정체" in k else 5 if "서행" in k else 6 if "공사" in k else 3 if re.search("고장차|낙하물", k) else 2)
+    order = [rank(x, x.split("|")[1]) for x in rows[2:]]
+    if order != sorted(order):
+        errs.append("표가 종류 순서가 아님 (안전, 확인 필요, 사고, 고장차·낙하물, 정체, 서행, 공사 순. 지나는 순서는 같은 종류 안에서만)")
     if any(re.search("젖은 노면", x.split("|")[1]) and x.split("|")[3:4] != [" 얼 수 있음 "] for x in rows[2:]):
         errs.append("젖은 노면의 내용은 '얼 수 있음' (얼었다고 하지 않음)")
     if decisions and any("젖은 노면" in k for k in kinds) != bool(decisions.get("wet")):
@@ -486,6 +489,9 @@ def check_screen(md: str, decisions: dict = None) -> list:
     if line and "❔ 정체" in md:
         errs.append("정체를 확인하지 못했다면서 🚦 줄을 씀")
     if decisions:
+        span = re.match(rf"^\*\*🚗 ({DUR}) ~ ({DUR})", blocks[0])
+        if span and to_min(span.group(2)) - to_min(span.group(1)) != decisions.get("delay"):
+            errs.append(f"소요의 폭이 지연표와 다름: {decisions.get('delay')}분이어야 함 (정체수 {decisions.get('jamAll')}, 전광판 정체 포함)")
         stem = lambda r: re.sub(r"(?:고속도로|선)$", "", r)          # 호남선, 호남고속도로 어느 쪽으로 적어도 같은 도로다
         has = lambda r, note: any(stem(r) in x and (note or re.search(r"눈길|살얼음|안개|강풍|빗길|침수|제설|사고|고장차|낙하물", x)) and
                                   (UNSURE_NOTE in x) == note for x in rows)

@@ -728,6 +728,16 @@
         "영문 type은 돌발 상황이라고 말한다",
         "라운지 안내와 정체 문자는 돌발로 말하지 않는다"
       ]
+    },
+    {
+      "name": "sign_jam_delay_and_row_order",
+      "input": "판교역에서 청주시청까지 교통정보 요약해줘",
+      "context": "tmapJams는 비어 있고 signJams에 신갈 → 기흥 한 곳, 공사 네 곳, 통제(onRoute null). fixtures/real_pangyo_cheongju_sign_jam.json의 결과. 화면",
+      "assertions": [
+        "소요의 폭이 8분이다(1시간 41분 ~ 1시간 49분)",
+        "표가 통제, 정체, 공사 네 줄 순서다",
+        "정체 줄이 공사 줄 사이에 있지 않다"
+      ]
     }
   ]
 }
