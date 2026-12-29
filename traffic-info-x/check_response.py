@@ -27,10 +27,10 @@ NEARBY_S3 = "주변 5킬로미터 안의 정보입니다."
 NO_CAUSE = "확인된 사고나 공사는 없습니다."
 CORE_NONE = "확인된 사고나 눈길은 없습니다."      # 짧은 답(3-G)
 ARRIVAL_WET = re.compile(r"^도착 무렵 \S+(?:은|는) (?=.*(?:비|눈|소나기|빗방울)).+ 섭씨 (?:영하 )?\d+도입니다\.$")
-ACCIDENT = re.compile(r"^경로에 (.+)(?:이|가) 있(?:습니다|으나 위치는 확인되지 않았습니다)\.$")      # 사고 문장. 총평(HEAD)과 구별한다
-ACCIDENT_KIND = r"(사고|고장차|낙하물|통제)"
+ACCIDENT = re.compile(r"^경로에 (?!(?:정체|서행|공사) \d+곳)(.+)(?:이|가) 있(?:습니다|으나 위치는 확인되지 않았습니다)\.$")      # 사고 문장. 총평(HEAD)과 구별한다
+ACCIDENT_KIND = r"(사고|고장차|낙하물|통제|보행자)"
 HAZARD_KIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간은|(?:그 밖의 )?제설 작업 구간은"
-_UKIND = r"(?:눈길|살얼음|안개|강풍|빗길|침수|제설 작업|사고|고장차|낙하물|통제)"
+_UKIND = r"(?:제설 작업|돌발 상황|(?:(?:양방향 )?\d차로(?:와 \d차로)? )?통제|(?!공사|정체|서행)[가-힣]{2,8}?)"      # 처음 보는 돌발은 이름 그대로 말한다
 UNSURE = re.compile(rf"^경로 부근 \S+(?: \S+)?(?: 등 노선 \d+개)?의 {_UKIND}(?:이?나 {_UKIND})*도 확인이 필요합니다\.$")
 HAZARD_REST = re.compile(r"^그 밖에 (?:(?:눈길|살얼음|안개|강풍|빗길|침수) 주의 구간|제설 작업 구간)(?:, .+)?도 있습니다\.$")
 WET = re.compile(r"^노면이 젖어 얼 수 있는 구간(?:은 .*(?:구간|부근|곳)입니다|도 있습니다)\.$")      # 얼었다고 단정하지 않는다
@@ -58,7 +58,8 @@ VMS = re.compile(r"전광판에는 (.+?) 정체가 안내되어 있(?:고 |습�
 _TM = r"(?:오전|오후) \d{1,2}시(?: \d{1,2}분)? 티맵 "
 TMAP_CLEAR = "자료가 있는 구간에는 정체나 서행이 없습니다."
 TMAP_SHORT = "자료가 있는 구간에는 1킬로미터 이상 이어진 정체나 서행이 없습니다."      # 1킬로미터 미만인 것만 있음
-TMAP = re.compile(rf"^{_TM}(?:기준 (?:정체|서행) 구간은 .+입니다\.|{re.escape(TMAP_CLEAR)}|{re.escape(TMAP_SHORT)})")      # 티맵 정체. 언제 자료인지 함께 말한다
+TMAP_VMS = re.compile(rf"^{_TM}자료에는 (?:1킬로미터 이상 이어진 )?정체가 없지만 전광판에는 .+ 정체가 안내되어 있습니다\.")      # 전광판에만 있는 정체
+TMAP = re.compile(rf"^{_TM}(?:기준 (?:정체|서행) 구간은 .+입니다\.|{re.escape(TMAP_CLEAR)}|{re.escape(TMAP_SHORT)}|자료에는 .+없지만 전광판에는 )")      # 티맵 정체. 언제 자료인지 함께 말한다
 GAP = re.compile(r"^\S+(?: \S+)?(?:은|는) 정체 자료가 없습니다\.$")
 HEAD_NONE = "고속도로에 확인된 정체나 서행 구간은 없습니다."
 OVERVIEW = re.compile(r"^(?:경로는 .+|거리는 .+|통행료는 .+)입니다\.$")
@@ -126,7 +127,9 @@ def _seg_errors(s, mode):
     if s in FALLBACK_SEG.values():
         return ["다른 모드의 폴백 문장"]
     if TMAP.match(s) and (TMAP_CLEAR in s or TMAP_SHORT in s):
-        return errs
+        return ["전광판에 정체가 있는데 '정체나 서행이 없습니다'로 끊음 ('정체가 없지만 전광판에는 …'으로 이음)"] if VMS.search(s) else errs
+    if "없지만 전광판" in s and not TMAP_VMS.match(s):
+        errs.append("전광판에만 있는 정체는 '[시각] 티맵 자료에는 정체가 없지만 전광판에는 …'")
     if "티맵" in s and not TMAP.match(s):
         errs.append("티맵 정체는 '[시각] 티맵 기준 정체 구간은 …'으로 언제 자료인지 말해야 함")
     if not any(k in s for k in ("정체", "서행", "원활", "공사 구간은")):
@@ -172,7 +175,7 @@ def _is_weather(x):
 
 
 def _is_accident(x):
-    return x in (NO_CAUSE, CAUSE_NONE2) or bool(ACCIDENT.match(x) and re.search(ACCIDENT_KIND, x) and not HEAD.match(x))
+    return x in (NO_CAUSE, CAUSE_NONE2) or bool(ACCIDENT.match(x) and not re.search(r"공사|제설|정체|서행", x))
 
 
 def _is_seg(x):
@@ -404,7 +407,9 @@ def _proposal_errors(p, mode, jam, cons, base_text, n_min):
 TIME_BAR = "🟥🟩⬜"
 
 
-SCREEN_JAM = re.compile(r"^🚦 정체·서행: ((?:1km 이상은 )?없음 · )?(?:티맵|도로공사) (?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|시각 미확인) 자료(?: · .+(?:은|는) 자료 없음)?$")
+_AT = r"(?:(?:오전|오후) \d{1,2}시(?: \d{1,2}분)?|정오|자정|시각 미확인)"
+SCREEN_JAM = re.compile(rf"^🚦 정체·서행: (?:((?:1km 이상은 )?없음 · )?(?:티맵|도로공사) {_AT} 자료|전광판 {_AT} 자료 · 티맵 {_AT} 자료에는 (?:1km 이상은 )?없음)(?: · .+(?:은|는) 자료 없음)?$")
+SCREEN_VMS = "🚦 정체·서행: 전광판 "       # 정체가 전광판에만 있을 때
 UNSURE_NOTE = "지나는 길인지 확인 필요"
 OPEN_NOTE = "끝 확인 안 됨"
 SCREEN_OMITTED = re.compile(r"^➕ 그 밖에 돌발 정보 (\d+)건 \(내용은 받지 못함\)$")
@@ -440,7 +445,7 @@ def check_screen(md: str, decisions: dict = None) -> list:
     if place("눈길|살얼음") & place("제설"):
         errs.append("같은 구간을 눈길과 제설로 두 번 적음")
     kinds = [x.split("|")[1] for x in rows[2:]]
-    order = [0 if re.search("사고|고장차|낙하물|통제", k) else 1 if "정체" in k else 2 if "서행" in k else 3 for k in kinds if not re.search("눈길|살얼음|안개|강풍|빗길|침수|제설|젖은 노면", k)]
+    order = [1 if "정체" in k else 2 if "서행" in k else 3 if "공사" in k else 0 for k in kinds if not re.search("눈길|살얼음|안개|강풍|빗길|침수|제설|젖은 노면", k)]
     if order != sorted(order) and not any(UNSURE_NOTE in x for x in rows):
         errs.append("표 순서가 다름 (사고·고장차, 정체, 서행, 공사 순)")
     if any(re.search("젖은 노면", x.split("|")[1]) and x.split("|")[3:4] != [" 얼 수 있음 "] for x in rows[2:]):
@@ -476,17 +481,24 @@ def check_screen(md: str, decisions: dict = None) -> list:
         errs.append("🚦 줄 형식이 다름 (어디 자료이고 몇 시 것인지)")
     if line and ("없음 ·" in line) == bool(jam_rows):
         errs.append("🚦 줄이 표의 정체·서행과 어긋남")
+    if line and line.startswith(SCREEN_VMS) and not any("전광판" in x for x in jam_rows):
+        errs.append("🚦 줄에 전광판이라고 했는데 표에 전광판 정체가 없음")
     if line and "❔ 정체" in md:
         errs.append("정체를 확인하지 못했다면서 🚦 줄을 씀")
     if decisions:
         stem = lambda r: re.sub(r"(?:고속도로|선)$", "", r)          # 호남선, 호남고속도로 어느 쪽으로 적어도 같은 도로다
-        has = lambda r, note: any(stem(r) in x and re.search(r"눈길|살얼음|안개|강풍|빗길|침수|제설|사고|고장차|낙하물", x) and
+        has = lambda r, note: any(stem(r) in x and (note or re.search(r"눈길|살얼음|안개|강풍|빗길|침수|제설|사고|고장차|낙하물", x)) and
                                   (UNSURE_NOTE in x) == note for x in rows)
         errs += [f"표에 {r} 안전 정보 없음" for r in decisions.get("hazardRoads", []) if not has(r, False)]
         errs += [f"표에 {r} '확인 필요' 없음" for r in decisions.get("unsureRoads", []) if not has(r, True)]
         safe, want = sum(bool(re.search("눈길|살얼음|안개|강풍|빗길|침수|제설", x.split("|")[1])) and UNSURE_NOTE not in x for x in rows[2:]), decisions.get("hazard", 0)
         if safe < want and len(rows) < 10:
             errs.append(f"표에 빠진 안전 정보: {want}곳 가운데 {safe}곳만 있음")
+        # 사고 자리의 돌발(보행자, 통제, 처음 보는 종류 포함)은 종류마다 수가 맞아야 한다
+        named = lambda k: sum(x.split("|")[1].split()[-1:] == k.split()[-1:] and UNSURE_NOTE not in x for x in rows[2:])
+        want_kinds = [k for _, k, _ in decisions.get("incidentRows", [])]
+        if len(rows) < 10:
+            errs += [f"표에 빠진 돌발: {k} {want_kinds.count(k)}곳 가운데 {named(k)}곳만 있음" for k in dict.fromkeys(want_kinds) if named(k) < want_kinds.count(k)]
         if safe and not want:
             errs.append("결과에 없는 눈길·살얼음 등을 적음")
         if (told or [None])[0] != decisions.get("notice"):
@@ -514,9 +526,14 @@ def check_screen(md: str, decisions: dict = None) -> list:
                 errs.append("짧은 답에 정체·서행·공사 줄이나 막대를 씀")
             if (left is not None) != bool(want + decisions.get("work", 0)) or (left and not CORE_LEFT.match(left)):
                 errs.append("짧은 답에서 뺀 정체·서행·공사를 곳 수로 밝히지 않음")
+            hidden = {k for k, n in (("정체", decisions.get("jam", 0) + decisions.get("vmsJam", 0)), ("서행", decisions.get("slow", 0)), ("공사", decisions.get("work", 0))) if n}
+            if left and set(re.findall(r"정체|서행|공사", left)) != hidden:
+                errs.append(f"짧은 답에서 뺀 것의 종류가 다름: {', '.join(sorted(hidden))} (전광판에만 있는 정체도 센다)")
             if "없습니다" in "".join(x for x in blocks if x.startswith("✅")).replace("✅ 확인된 사고나 눈길이 없습니다.", ""):
                 errs.append("짧은 답에서 뺀 것을 없다고 함")
             known, want, line = False, 0, None
+        if line and decisions.get("vmsJam") and not decisions.get("jam", 0) + decisions.get("slow", 0) and not line.startswith(SCREEN_VMS):
+            errs.append("전광판에만 정체가 있으면 🚦 줄은 '전광판 [시각] 자료 · 티맵 [시각] 자료에는 없음'")
         if len(jam_rows) < want and len(rows) < 10:
             errs.append(f"표에 빠진 정체·서행: {want}곳 가운데 {len(jam_rows)}곳만 있음")
         if bool(line) != bool(known):

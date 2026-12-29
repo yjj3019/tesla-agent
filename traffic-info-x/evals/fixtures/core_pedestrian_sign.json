@@ -1,0 +1,255 @@
+{
+ "name": "core_pedestrian_sign",
+ "about": "짧은 답. real_seongnam_daejeon_pedestrian_sign과 같은 실제 결과다. 보행자와 통제는 남고 전광판 정체는 곳 수로 센다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-29T12:15:00+09:00",
+  "originName": "성남시청",
+  "destName": "대전시청",
+  "weatherOrigin": {
+   "tempC": 1,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T12:00",
+   "observed": {
+    "tempC": 1.7,
+    "at": "2026-12-29T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T14:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 147.8,
+    "driveMin": 126,
+    "tollWon": 8500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 83,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 47.9,
+   "chargingStops": [],
+   "stops": [
+    {
+     "name": "서울하이패스센터",
+     "direction": "부산",
+     "km": 12
+    },
+    {
+     "name": "기흥",
+     "direction": "부산",
+     "km": 26.9
+    },
+    {
+     "name": "안성휴게소 E-pit",
+     "direction": "부산",
+     "km": 53.6
+    },
+    {
+     "name": "망향휴게소",
+     "direction": "부산",
+     "km": 72.4
+    },
+    {
+     "name": "천안호두",
+     "direction": "부산",
+     "km": 91.5
+    },
+    {
+     "name": "죽암휴게소",
+     "direction": "부산",
+     "km": 127.9
+    },
+    {
+     "name": "신탄진휴게소",
+     "direction": "부산",
+     "km": 135.9
+    }
+   ],
+   "signJams": {
+    "collectedAt": "2026-12-29T12:13",
+    "items": [
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "section": "신갈(분) → 기흥",
+      "fromKm": 21.1,
+      "toKm": 28.6,
+      "lengthKm": 7.5,
+      "lengthBasis": "구간 거리",
+      "cause": null,
+      "signs": 2
+     }
+    ]
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-29T12:00",
+    "items": []
+   },
+   "events": [
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)대형화물차 고장처리중",
+     "startedAt": "2026-12-29T11:54",
+     "direction": "부산방향",
+     "point": "청주분기점부근(298K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 117.8,
+     "toKm": 117.8
+    },
+    {
+     "type": "고장차량",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)승용차 고장처리중",
+     "startedAt": "2026-12-29T11:42",
+     "direction": "부산방향",
+     "point": "옥산분기점부근(318K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 97.8,
+     "toKm": 97.8
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(진출로 갓길)시설물 설치 작업 중",
+     "startedAt": "2026-12-29T10:03",
+     "direction": "부산방향",
+     "point": "판교(407K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 8.7,
+     "toKm": 8.7
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)방음벽 설치 작업중",
+     "startedAt": "2026-12-29T09:04",
+     "direction": "부산방향",
+     "point": "천안(340.2K)-천안부근(338.4K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 75.6,
+     "toKm": 77.4
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(갓길)다이크 보수 작업중",
+     "startedAt": "2026-12-29T08:49",
+     "direction": "부산방향",
+     "point": "천안호두(휴)부근(321.9K)-옥산분기점부근(319.5K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 93.8,
+     "toKm": 96.2
+    },
+    {
+     "type": "공사",
+     "severity": "WARNING",
+     "road": "경부선",
+     "text": "(5차로)이동 청소 작업 중",
+     "startedAt": "2026-12-29T08:43",
+     "direction": "부산방향",
+     "point": "수원(392K)-안성(361K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 23.8,
+     "toKm": 54.8,
+     "blockedLanes": [
+      5
+     ]
+    },
+    {
+     "type": "통제",
+     "severity": "WARNING",
+     "road": "오송생명4로",
+     "text": "<통제>::오송생명4로::옥산교::옥산교차로::1차로::공사명: 청주시",
+     "startedAt": "2026-11-13T00:00",
+     "expectedEnd": "2026-12-31T00:00",
+     "sources": [
+      "국토부"
+     ],
+     "onRoute": null,
+     "fromKm": null,
+     "toKm": null,
+     "atKm": 107.5
+    },
+    {
+     "type": "터널내보행자",
+     "severity": "NORMAL",
+     "road": "경부선",
+     "text": "(갓길)보행자 처리중",
+     "startedAt": "2026-12-29T12:04",
+     "direction": "부산방향",
+     "point": "천안부근(339K)",
+     "sources": [
+      "국토부",
+      "도로공사"
+     ],
+     "onRoute": true,
+     "fromKm": 76.9,
+     "toKm": 76.9
+    }
+   ],
+   "trafficCoveragePct": 83.2,
+   "attribution": "TMAP; 한국도로공사; 국토교통부; 기상청"
+  },
+  "planAt": "2026-12-29T12:15",
+  "events": {
+   "total": 190,
+   "checkedAt": "2026-12-29T12:14"
+  },
+  "core": true
+ },
+ "expect": {
+  "format": "core",
+  "contains": [
+   "1차로 통제도 확인이 필요합니다.",
+   "천안 부근 갓길 보행자"
+  ],
+  "absent": [
+   "없습니다"
+  ],
+  "screenContains": [
+   "➕ 그 밖에 정체 1곳 · 공사 4곳",
+   "🚶 보행자"
+  ]
+ }
+}

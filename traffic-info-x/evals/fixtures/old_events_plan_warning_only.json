@@ -1,0 +1,118 @@
+{
+ "name": "old_events_plan_warning_only",
+ "about": "만든 입력. 오래된 자료 경고가 계획의 warnings에만 왔다(2026-12-29 서버 변경: 10분을 넘으면 여기에도 붙는다). 한 번만 말하고 사고가 없다고 하지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-29T12:15:00+09:00",
+  "originName": "성남시청",
+  "destName": "대전시청",
+  "weatherOrigin": {
+   "tempC": 1,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T12:00",
+   "observed": {
+    "tempC": 1.7,
+    "at": "2026-12-29T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T14:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [
+    "도로 이벤트 자료가 47분 전 것입니다. 지금 상황으로 말하지 마세요."
+   ],
+   "route": {
+    "distanceKm": 147.8,
+    "driveMin": 126,
+    "tollWon": 8500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 83,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 47.9,
+   "chargingStops": [],
+   "stops": [
+    {
+     "name": "서울하이패스센터",
+     "direction": "부산",
+     "km": 12
+    },
+    {
+     "name": "기흥",
+     "direction": "부산",
+     "km": 26.9
+    },
+    {
+     "name": "안성휴게소 E-pit",
+     "direction": "부산",
+     "km": 53.6
+    },
+    {
+     "name": "망향휴게소",
+     "direction": "부산",
+     "km": 72.4
+    },
+    {
+     "name": "천안호두",
+     "direction": "부산",
+     "km": 91.5
+    },
+    {
+     "name": "죽암휴게소",
+     "direction": "부산",
+     "km": 127.9
+    },
+    {
+     "name": "신탄진휴게소",
+     "direction": "부산",
+     "km": 135.9
+    }
+   ],
+   "signJams": {
+    "collectedAt": "2026-12-29T12:13",
+    "items": []
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-29T12:00",
+    "items": []
+   },
+   "events": [],
+   "trafficCoveragePct": 83.2,
+   "attribution": "TMAP; 한국도로공사; 국토교통부; 기상청"
+  },
+  "planAt": "2026-12-29T12:15",
+  "events": {
+   "total": 190,
+   "checkedAt": "2026-12-29T12:14"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "old": true,
+  "lack": false,
+  "contains": [
+   "오후 2시 20분 무렵입니다. 사고와 눈길 정보가 약 50분 전 자료라 지금과 다를 수 있습니다."
+  ],
+  "absent": [
+   "사고나 공사는 없습니다",
+   "다 받지",
+   "빠진"
+  ],
+  "screenContains": [
+   "⚠️ 사고와 눈길 정보가 약 50분 전"
+  ],
+  "screenAbsent": [
+   "✅"
+  ]
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "name": "sign_jam_beside_short_tmap",
+ "about": "만든 입력. 티맵에는 1km 미만 조각뿐이고 전광판에만 정체가 있다. '없습니다'로 끝내지 않는다",
+ "bundle": {
+  "mode": "route",
+  "now": "2026-12-29T12:15:00+09:00",
+  "originName": "성남시청",
+  "destName": "대전시청",
+  "weatherOrigin": {
+   "tempC": 1,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T12:00",
+   "observed": {
+    "tempC": 1.7,
+    "at": "2026-12-29T12:00"
+   }
+  },
+  "weatherDest": {
+   "tempC": 4,
+   "sky": "맑음",
+   "issuedAt": "2026-12-29T11:00",
+   "kind": "예보",
+   "forecastFor": "2026-12-29T14:00",
+   "observed": null
+  },
+  "plan": {
+   "warnings": [],
+   "route": {
+    "distanceKm": 147.8,
+    "driveMin": 126,
+    "tollWon": 8500,
+    "provider": "tmap",
+    "trafficBasis": "지금 교통",
+    "smoothPct": 83,
+    "congestedPct": 0
+   },
+   "feasible": true,
+   "arrivalSoc": 47.9,
+   "chargingStops": [],
+   "stops": [
+    {
+     "name": "서울하이패스센터",
+     "direction": "부산",
+     "km": 12
+    },
+    {
+     "name": "기흥",
+     "direction": "부산",
+     "km": 26.9
+    },
+    {
+     "name": "안성휴게소 E-pit",
+     "direction": "부산",
+     "km": 53.6
+    },
+    {
+     "name": "망향휴게소",
+     "direction": "부산",
+     "km": 72.4
+    },
+    {
+     "name": "천안호두",
+     "direction": "부산",
+     "km": 91.5
+    },
+    {
+     "name": "죽암휴게소",
+     "direction": "부산",
+     "km": 127.9
+    },
+    {
+     "name": "신탄진휴게소",
+     "direction": "부산",
+     "km": 135.9
+    }
+   ],
+   "signJams": {
+    "collectedAt": "2026-12-29T12:13",
+    "items": [
+     {
+      "road": "경부선",
+      "direction": "기점 방향",
+      "section": "신갈(분) → 기흥",
+      "fromKm": 21.1,
+      "toKm": 28.6,
+      "lengthKm": 7.5,
+      "lengthBasis": "구간 거리",
+      "cause": null,
+      "signs": 2
+     }
+    ]
+   },
+   "tmapJams": {
+    "observedAt": "2026-12-29T12:00",
+    "items": [
+     {
+      "road": "경부선",
+      "section": "안성IC → 북천안IC",
+      "level": "정체",
+      "fromKm": 60.0,
+      "toKm": 60.6,
+      "lengthKm": 0.6
+     }
+    ]
+   },
+   "events": [],
+   "trafficCoveragePct": 83.2,
+   "attribution": "TMAP; 한국도로공사; 국토교통부; 기상청"
+  },
+  "planAt": "2026-12-29T12:15",
+  "events": {
+   "total": 190,
+   "checkedAt": "2026-12-29T12:14"
+  }
+ },
+ "expect": {
+  "format": "long",
+  "jam": 0,
+  "vmsJam": 1,
+  "contains": [
+   "1킬로미터 이상 이어진 정체가 없지만 전광판에는 경부선 신갈 분기점에서 기흥 구간 정체가 안내되어 있습니다."
+  ],
+  "screenContains": [
+   "티맵 오후 12시 자료에는 1km 이상은 없음"
+  ],
+  "screenAbsent": [
+   "✅"
+  ]
+ }
+}

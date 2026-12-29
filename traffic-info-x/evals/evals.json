@@ -707,6 +707,27 @@
         "사고나 눈길이 없다고 하지 않는다",
         "짧게 말해줘라고 해도 오래된 자료라는 말이 남는다"
       ]
+    },
+    {
+      "name": "pedestrian_sign_jam_closure",
+      "input": "성남시청에서 대전시청까지 교통정보 요약해줘",
+      "context": "tmapJams는 비어 있고 signJams에 신갈 → 기흥, events에 터널내보행자(갓길), 오송생명4로 1차로 통제(onRoute null). fixtures/real_seongnam_daejeon_pedestrian_sign.json의 결과",
+      "assertions": [
+        "천안 부근 갓길 보행자를 말하고 터널 안이라고 하지 않는다",
+        "신갈 분기점에서 기흥 구간 정체를 전광판 자료로 말하고 정체가 없다고 하지 않는다",
+        "오송생명4로 1차로 통제를 지나는 길인지 확인이 필요하다고 말한다",
+        "짧게 말해줘라고 해도 보행자와 통제가 남고, 화면이면 그 밖에 정체 1곳을 센다"
+      ]
+    },
+    {
+      "name": "unknown_event_type",
+      "input": "성남시청에서 대전시청까지 교통정보 요약해줘",
+      "context": "events에 지반침하(2차로), 처음 보는 영문 type, 휴게소 라운지 안내(기타), 차량증가/정체. fixtures/unknown_incident_types.json의 결과",
+      "assertions": [
+        "지반침하를 이름 그대로 사고 자리에서 말한다",
+        "영문 type은 돌발 상황이라고 말한다",
+        "라운지 안내와 정체 문자는 돌발로 말하지 않는다"
+      ]
     }
   ]
 }

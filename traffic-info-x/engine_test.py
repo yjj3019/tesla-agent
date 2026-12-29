@@ -38,11 +38,20 @@ def _unit():
     now = engine.parse_time("2026-12-24T17:00:00+09:00")[0]
     evs = [{"type": t, "road": "경부선"} for t in ("고장차량", "낙하물", "행사", "사고", "공사")]
     kinds = [e["kind"] for e in engine.event_items(evs, now, {engine.road_key("경부선"): "경부선"}, None)]
-    cases += [(kinds, ["사고", "공사", "고장차", "낙하물"])]
+    cases += [(kinds, ["행사", "사고", "공사", "고장차", "낙하물"])]
     # 제설은 type이 공사로 와도 공사가 아니고, 기타로 온 눈길을 빠뜨리지 않는다
     kind = lambda t, text: engine.event_kind({"type": t, "text": text})
     cases += [(kind("공사", "(차로교대) 제설 작업중"), "제설"), (kind("공사", "(차로교대)예비살포 작업중"), "제설"), (kind("공사", "(1차로) 포장 공사"), "공사"),
-              (kind("기타", '"눈길"주의'), "눈길"), (kind("기타", '"도로살얼음" 주의'), "살얼음"), (kind("행사", "마라톤"), None)]
+              (kind("기타", '"눈길"주의'), "눈길"), (kind("기타", '"도로살얼음" 주의'), "살얼음"), (kind("행사", "마라톤"), "행사"),
+              # 처음 보는 type도 빠지지 않는다. '터널내'는 문구와 맞지 않아 옮기지 않고, 정체·홍보와 휴게소 안내는 돌발이 아니다
+              (kind("터널내보행자", "(갓길)보행자 처리중"), "보행자"), (kind("터널내화재", ""), "화재"), (kind("터널 내 고장차량", ""), "고장차"), (kind("역주행", ""), "역주행"),
+              (kind("지반침하", "[지반침하][복구중]"), "지반침하"), (kind("WRONG_WAY", "x"), "돌발 상황"), (kind("강설", "주의"), "눈길"),
+              (kind("기타", "(갓길)보행자 처리중"), "보행자"), (kind("기타돌발", "역주행 차량 처리중"), "역주행"), (kind("기타", "화물차 라운지 잠정 중단"), None),
+              (kind(None, ""), None), (kind("차량증가/정체", "3km 정체"), None), (kind("이벤트/홍보", "안전띠"), None),
+              # 통제는 문구에 공사가 있어도 통제이고, 막은 차로를 함께 말한다
+              (kind("통제", "<통제>::가로::A::B::1차로::공사명: 상수도, 빗길"), "통제"),
+              *((engine._lane({"type": "통제", "text": f"<통제>::가로::A::B::{x}::공사"}), w) for x, w in (("1차로", "1차로 "), ("양방향 1차로", "양방향 1차로 "), ("3,4차로", "3차로와 4차로 "), ("1,2,3차로", "3개 차로 "), ("전면", ""))),
+              (engine.event_location({"text": "<통제>::가로::옥산교::옥산교차로::1차로::공사"}), "옥산교에서 옥산교차로 구간")]
     # 시설 안내의 결빙·침수·강풍은 도로 위험이 아니다(첫 줄은 12월 28일 실제 문구). 도로 이야기가 섞이거나 애매하면 위험으로 남긴다
     cases += [([kind("기타", x) for x in ("** (부산방향) 화장실 이용불가 (배관결빙)  **", "** (양방향)화장실 이용불가 **", "주유소 강풍으로 영업중단", "화장실 침수로 폐쇄", "수도관 결빙으로 단수")], [None] * 5),
               ([kind("기타", x) for x in ("노면 결빙주의", "결빙", "노면 결빙주의 / 화장실 이용불가 (배관결빙)", "배관 누수로 결빙", "휴게소 진입로 결빙으로 이용불가", "주유소 앞 결빙주의, 이용불가", "주차장 결빙")], ["살얼음"] * 7),
@@ -238,6 +247,7 @@ def _notice_errors(out):
         return []
     omitted = [int(m.group(1)) for m in map(check_response.OMITTED.match, sents) if m]
     return [m for bad, m in (
+        (out["text"].count("자료라 지금과") > 1 or (out["screen"] or "").count("자료라 지금과") > 1, "오래된 자료 문장을 두 번 말함"),
         (([s for s in sents if s == engine.LACK or check_response.OLD.match(s)] or [None]) != [dec["notice"]] or (dec["notice"] and sents[1] != dec["notice"]), "자료 부족·오래됨을 앞(두 번째 문장)에서 말하지 않음"),
         (any(check_response.OPEN.match(s) for s in sents) != (dec["open"] > dec["openWork"]), "끝을 모르는 눈길이 음성과 다름"),
         (any(check_response.OPEN_WORK.match(s) for s in sents) != bool(dec["openWork"]), "끝을 모르는 제설이 음성과 다름"),
@@ -334,7 +344,7 @@ SCREEN_EXAMPLE = re.compile(r"```example-screen (\S+)\n(.*?)\n```", re.S)
 EXAMPLE = re.compile(r"```example (\S+)\n(.*?)\n```", re.S)
 FORMAT_KO = {"3-A": "short", "3-B": "long", "3-C": "alt", "3-G": "core"}
 SHEET_KEY = {"N": "N", "지연": "delay", "M": "M", "정체": "jam", "서행": "slow", "공사": "work",
-             "사고": "accident", "안전": "hazard", "끝모름": "open", "더있음": "omitted", "확인": "unsure", "기준": "baseMin"}
+             "전광판": "vmsJam", "사고": "accident", "안전": "hazard", "끝모름": "open", "더있음": "omitted", "확인": "unsure", "기준": "baseMin"}
 
 
 def _examples():
